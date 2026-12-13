@@ -7,8 +7,10 @@ import {
   Key,
   QrCode,
   ShieldCheck,
+  SignIn,
+  UserPlus,
 } from "@phosphor-icons/react";
-import { loginUser } from "../../auth";
+import { loginUser, registerUser } from "../../auth";
 import {
   confirmPasswordReset,
   requestPasswordResetOtp,
@@ -17,11 +19,19 @@ import {
 import { Alert } from "../../components/ui/UiKit";
 
 export default function LoginPage({ onLoginSuccess }) {
-  const [mode, setMode] = useState("login"); // login | request-otp | verify-otp | reset-password
+  const [mode, setMode] = useState("login"); // login | signup | request-otp | verify-otp | reset-password
 
-  // Login fields
+  // Sign In fields
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
+
+  // Sign Up (Student Registration) fields
+  const [regFullName, setRegFullName] = useState("");
+  const [regNumber, setRegNumber] = useState("");
+  const [regUsername, setRegUsername] = useState("");
+  const [regEmail, setRegEmail] = useState("");
+  const [regPassword, setRegPassword] = useState("");
+  const [regConfirmPassword, setRegConfirmPassword] = useState("");
 
   // Password reset OTP fields
   const [resetEmail, setResetEmail] = useState("");
@@ -49,6 +59,37 @@ export default function LoginPage({ onLoginSuccess }) {
       onLoginSuccess(user);
     } catch (err) {
       setError(err.message || "Unable to sign in.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function handleSignUp(event) {
+    event.preventDefault();
+    setError("");
+    setInfo("");
+
+    if (regPassword.length < 8) {
+      setError("Password must be at least 8 characters long.");
+      return;
+    }
+    if (regPassword !== regConfirmPassword) {
+      setError("Passwords do not match.");
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const user = await registerUser({
+        full_name: regFullName.trim(),
+        register_number: regNumber.trim(),
+        username: regUsername.trim(),
+        email: regEmail.trim() || null,
+        password: regPassword,
+      });
+      onLoginSuccess(user);
+    } catch (err) {
+      setError(err.message || "Unable to create account.");
     } finally {
       setLoading(false);
     }
@@ -118,6 +159,8 @@ export default function LoginPage({ onLoginSuccess }) {
       setLoading(false);
     }
   }
+
+  const isAuthTab = mode === "login" || mode === "signup";
 
   return (
     <div className="auth-shell">
@@ -207,15 +250,50 @@ export default function LoginPage({ onLoginSuccess }) {
       </aside>
 
       <main className="auth-form-pane">
-        <div className="auth-card">
+        <div className="auth-card" style={{ maxWidth: mode === "signup" ? "470px" : "430px" }}>
+          {isAuthTab && (
+            <div
+              role="tablist"
+              aria-label="Authentication mode"
+              style={{
+                display: "grid",
+                gridTemplateColumns: "1fr 1fr",
+                gap: "6px",
+                padding: "4px",
+                background: "var(--bg-muted)",
+                borderRadius: "var(--radius-md)",
+                marginBottom: "22px",
+              }}
+            >
+              <button
+                type="button"
+                role="tab"
+                aria-selected={mode === "login"}
+                className={`btn btn-sm ${mode === "login" ? "btn-primary" : "btn-ghost"}`}
+                onClick={() => switchMode("login")}
+              >
+                <SignIn size={15} /> Sign In
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={mode === "signup"}
+                className={`btn btn-sm ${mode === "signup" ? "btn-primary" : "btn-ghost"}`}
+                onClick={() => switchMode("signup")}
+              >
+                <UserPlus size={15} /> Sign Up
+              </button>
+            </div>
+          )}
+
           {mode === "login" && (
             <>
-              <div style={{ marginBottom: "24px" }}>
+              <div style={{ marginBottom: "20px" }}>
                 <h2 style={{ margin: 0, fontSize: "22px", fontWeight: 700, letterSpacing: "-0.02em" }}>
                   Sign in to ExamNova
                 </h2>
                 <p style={{ margin: "6px 0 0", color: "var(--ink-secondary)", fontSize: "13.5px" }}>
-                  Use your administrator or student credentials to continue.
+                  Use your administrator or student account credentials.
                 </p>
               </div>
 
@@ -265,6 +343,144 @@ export default function LoginPage({ onLoginSuccess }) {
                   {loading ? "Signing in..." : "Sign In"}
                 </button>
               </form>
+
+              <p style={{ margin: "18px 0 0", fontSize: "13px", color: "var(--ink-muted)", textAlign: "center" }}>
+                New student?{" "}
+                <button
+                  type="button"
+                  className="btn btn-ghost btn-sm"
+                  style={{ padding: "2px 6px", color: "var(--accent-primary)" }}
+                  onClick={() => switchMode("signup")}
+                >
+                  Create a student account
+                </button>
+              </p>
+            </>
+          )}
+
+          {mode === "signup" && (
+            <>
+              <div style={{ marginBottom: "18px" }}>
+                <h2 style={{ margin: 0, fontSize: "22px", fontWeight: 700, letterSpacing: "-0.02em" }}>
+                  Create Student Account
+                </h2>
+                <p style={{ margin: "6px 0 0", color: "var(--ink-secondary)", fontSize: "13.5px" }}>
+                  Register to access your examinations, seating allocations, and results.
+                </p>
+              </div>
+
+              {error && <Alert tone="danger">{error}</Alert>}
+
+              <form onSubmit={handleSignUp} style={{ display: "grid", gap: "13px" }}>
+                <div className="two-col-grid" style={{ gap: "12px" }}>
+                  <div className="form-field">
+                    <label htmlFor="reg-fullname">Full Name *</label>
+                    <input
+                      id="reg-fullname"
+                      className="input"
+                      type="text"
+                      value={regFullName}
+                      onChange={(e) => setRegFullName(e.target.value)}
+                      placeholder="Aarav Sharma"
+                      maxLength={100}
+                      required
+                    />
+                  </div>
+                  <div className="form-field">
+                    <label htmlFor="reg-number">Register No. *</label>
+                    <input
+                      id="reg-number"
+                      className="input mono"
+                      type="text"
+                      value={regNumber}
+                      onChange={(e) => setRegNumber(e.target.value)}
+                      placeholder="2026CS001"
+                      maxLength={30}
+                      required
+                    />
+                  </div>
+                </div>
+
+                <div className="two-col-grid" style={{ gap: "12px" }}>
+                  <div className="form-field">
+                    <label htmlFor="reg-username">Username *</label>
+                    <input
+                      id="reg-username"
+                      className="input"
+                      type="text"
+                      minLength={3}
+                      maxLength={100}
+                      value={regUsername}
+                      onChange={(e) => setRegUsername(e.target.value)}
+                      placeholder="aarav_sharma"
+                      autoComplete="username"
+                      required
+                    />
+                  </div>
+                  <div className="form-field">
+                    <label htmlFor="reg-email">Email</label>
+                    <input
+                      id="reg-email"
+                      className="input"
+                      type="email"
+                      maxLength={150}
+                      value={regEmail}
+                      onChange={(e) => setRegEmail(e.target.value)}
+                      placeholder="name@institution.edu"
+                    />
+                  </div>
+                </div>
+
+                <div className="two-col-grid" style={{ gap: "12px" }}>
+                  <div className="form-field">
+                    <label htmlFor="reg-password">Password *</label>
+                    <input
+                      id="reg-password"
+                      className="input"
+                      type="password"
+                      minLength={8}
+                      maxLength={128}
+                      value={regPassword}
+                      onChange={(e) => setRegPassword(e.target.value)}
+                      placeholder="Min 8 characters"
+                      autoComplete="new-password"
+                      required
+                    />
+                  </div>
+                  <div className="form-field">
+                    <label htmlFor="reg-confirm">Confirm Password *</label>
+                    <input
+                      id="reg-confirm"
+                      className="input"
+                      type="password"
+                      minLength={8}
+                      maxLength={128}
+                      value={regConfirmPassword}
+                      onChange={(e) => setRegConfirmPassword(e.target.value)}
+                      placeholder="Re-enter password"
+                      autoComplete="new-password"
+                      required
+                    />
+                  </div>
+                </div>
+
+                <button type="submit" className="btn btn-primary" disabled={loading} style={{ marginTop: "4px" }}>
+                  <UserPlus size={16} />
+                  {loading ? "Creating Account..." : "Create Account & Sign In"}
+                </button>
+              </form>
+
+              <p style={{ margin: "16px 0 0", fontSize: "13px", color: "var(--ink-muted)", textAlign: "center" }}>
+                Already have an account?{" "}
+                <button
+                  type="button"
+                  className="btn btn-ghost btn-sm"
+                  style={{ padding: "2px 6px", color: "var(--accent-primary)" }}
+                  onClick={() => switchMode("login")}
+                >
+                  Sign in here
+                </button>
+              </p>
             </>
           )}
 

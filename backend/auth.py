@@ -1,5 +1,6 @@
 
 import os
+import re
 from pathlib import Path
 from datetime import datetime, timedelta, timezone
 
@@ -10,7 +11,7 @@ from jose import JWTError, jwt
 from pydantic import BaseModel, Field
 from pwdlib import PasswordHash
 from sqlalchemy import text
-from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 
 from database import engine
 
@@ -59,6 +60,14 @@ def utc_now_naive():
 class LoginRequest(BaseModel):
     username: str
     password: str
+
+
+class RegisterRequest(BaseModel):
+    full_name: str = Field(min_length=2, max_length=100)
+    register_number: str = Field(min_length=1, max_length=30)
+    username: str = Field(min_length=3, max_length=100)
+    email: str | None = Field(default=None, max_length=150)
+    password: str = Field(min_length=8, max_length=128)
 
 
 class ChangePasswordRequest(BaseModel):
@@ -189,6 +198,161 @@ def login(request: LoginRequest):
             "must_change_password": must_change_password
         }
     }
+
+
+# --------------------------------------------------
+# STUDENT SELF-REGISTRATION (SIGN UP) ENDPOINT
+# --------------------------------------------------
+
+@router.post("/auth/register", status_code=201)
+def register_student_account(request: RegisterRequest):
+    full_name = request.full_name.strip()
+    register_number = request.register_number.strip()
+    username = request.username.strip()
+    email = request.email.strip().lower() if request.email else None
+
+    if len(full_name) < 2 or not register_number or len(username) < 3:
+        raise HTTPException(
+            status_code=400,
+            detail="Full name, register number, and username (min 3 characters) are required.",
+        )
+
+    if not re.fullmatch(r"[A-Za-z0-9_.-]+", username):
+        raise HTTPException(
+            status_code=400,
+            detail="Username may only contain letters, numbers, underscores, dots, or hyphens.",
+        )
+
+    if email == "":
+        email = None
+
+    if email and not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", email):
+        raise HTTPException(
+            status_code=400,
+            detail="Please enter a valid email address.",
+        )
+
+    hashed_password = password_hash.hash(request.password)
+
+    try:
+        with engine.begin() as connection:
+            if connection.execute(
+                text("SELECT user_id FROM users WHERE username = :username LIMIT 1"),
+                {"username": username},
+            ).first():
+                raise HTTPException(
+                    status_code=409,
+                    detail="This username is already taken.",
+                )
+
+            if connection.execute(
+                text("SELECT student_id FROM students WHERE register_number = :reg LIMIT 1"),
+                {"reg": register_number},
+            ).first():
+                raise HTTPException(
+                    status_code=409,
+                    detail="A student with this register number is already registered.",
+                )
+
+            if email:
+                email_taken_student = connection.execute(
+                    text("SELECT student_id FROM students WHERE LOWER(email) = :email LIMIT 1"),
+                    {"email": email},
+                ).first()
+                email_taken_user = connection.execute(
+                    text("SELECT user_id FROM users WHERE LOWER(email) = :email LIMIT 1"),
+                    {"email": email},
+                ).first()
+                if email_taken_student or email_taken_user:
+                    raise HTTPException(
+                        status_code=409,
+                        detail="This email address is already registered.",
+                    )
+
+            student_res = connection.execute(
+                text("""
+                    INSERT INTO students (register_number, full_name, email)
+                    VALUES (:register_number, :full_name, :email)
+                """),
+                {
+                    "register_number": register_number,
+                    "full_name": full_name,
+                    "email": email,
+                },
+            )
+            student_id = student_res.lastrowid
+
+            user_res = connection.execute(
+                text("""
+                    INSERT INTO users (
+                        username,
+                        password_hash,
+                        role,
+                        student_id,
+                        full_name,
+                        email,
+                        must_change_password,
+                        temporary_password_expires_at,
+                        token_version
+                    )
+                    VALUES (
+                        :username,
+                        :password_hash,
+                        'STUDENT',
+                        :student_id,
+                        :full_name,
+                        :email,
+                        0,
+                        NULL,
+                        0
+                    )
+                """),
+                {
+                    "username": username,
+                    "password_hash": hashed_password,
+                    "student_id": student_id,
+                    "full_name": full_name,
+                    "email": email,
+                },
+            )
+            user_id = user_res.lastrowid
+
+        access_token = create_access_token(
+            data={
+                "sub": str(user_id),
+                "username": username,
+                "role": "STUDENT",
+                "student_id": student_id,
+                "password_change_only": False,
+                "token_version": 0,
+            }
+        )
+
+        return {
+            "message": "Student account created successfully.",
+            "access_token": access_token,
+            "token_type": "bearer",
+            "must_change_password": False,
+            "user": {
+                "user_id": user_id,
+                "username": username,
+                "role": "STUDENT",
+                "student_id": student_id,
+                "must_change_password": False,
+            },
+        }
+    except HTTPException:
+        raise
+    except IntegrityError:
+        raise HTTPException(
+            status_code=409,
+            detail="Username, register number, or email already exists.",
+        )
+    except SQLAlchemyError:
+        raise HTTPException(
+            status_code=503,
+            detail="Could not register student account.",
+        )
 
 
 # --------------------------------------------------

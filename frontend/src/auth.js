@@ -27,6 +27,31 @@ export async function loginUser(username, password) {
   return data.user;
 }
 
+export async function registerUser(payload) {
+  const response = await fetch(`${API_BASE_URL}/auth/register`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(payload),
+  });
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(
+      data.detail || "Unable to create account. Please check your details."
+    );
+  }
+
+  if (!data.access_token || !data.user) {
+    throw new Error("Invalid registration response from server.");
+  }
+
+  sessionStorage.setItem(TOKEN_KEY, data.access_token);
+  return data.user;
+}
+
 export async function getCurrentUser() {
   const token = sessionStorage.getItem(TOKEN_KEY);
   if (!token) return null;

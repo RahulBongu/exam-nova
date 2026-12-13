@@ -37,6 +37,7 @@ def test_openapi_routes_registered():
     paths = app.openapi()["paths"]
     expected = [
         "/auth/login",
+        "/auth/register",
         "/auth/me",
         "/auth/change-password",
         "/students/",
@@ -158,3 +159,16 @@ def test_helper_functions():
     assert len(hash_token("sample-token")) == 64
     qr_b64 = create_qr_image("sample-token")
     assert isinstance(qr_b64, str) and len(qr_b64) > 50
+
+
+def test_register_rejects_short_password():
+    res = client.post(
+        "/auth/register",
+        json={
+            "full_name": "Test Student",
+            "register_number": "2026TEST01",
+            "username": "test_student",
+            "password": "123",
+        },
+    )
+    assert res.status_code == 422
