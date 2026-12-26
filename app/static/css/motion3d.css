@@ -1,0 +1,420 @@
+/* Smart ExamGuard — 3D Depth, Spotlight, Border Beam & GPU Motion Primitives (Offline-First) */
+
+@property --eg-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+/* ---------- Ambient & 3D Canvas Layers ---------- */
+.ambient-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.72;
+}
+
+[data-theme="dark"] .ambient-canvas {
+  opacity: 0.85;
+}
+
+.shield-canvas,
+canvas[data-eg-3d-shield] {
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: grab;
+}
+
+canvas[data-eg-3d-shield]:active {
+  cursor: grabbing;
+}
+
+/* ---------- Multi-Plane 3D Perspective Tilt ---------- */
+[data-tilt-3d] {
+  perspective: 1000px;
+  transform-style: preserve-3d;
+  --mx: 50%;
+  --my: 50%;
+}
+
+[data-tilt-3d] > .tilt-inner,
+.tilt-inner {
+  transform-style: preserve-3d;
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.z-layer-1 {
+  transform: translateZ(18px);
+}
+
+.z-layer-2 {
+  transform: translateZ(32px);
+}
+
+.z-layer-3 {
+  transform: translateZ(44px);
+}
+
+/* ---------- Cursor-Tracked Border & Surface Spotlight ---------- */
+[data-spotlight] {
+  position: relative;
+  --mx: 50%;
+  --my: 50%;
+  isolation: isolate;
+}
+
+/* 1px radial border spotlight via mask-composite */
+[data-spotlight]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  padding: 1px;
+  border-radius: inherit;
+  background: radial-gradient(
+    320px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(var(--spotlight-rgb, 29, 78, 216), var(--spotlight-border-alpha, 0.48)) 0%,
+    rgba(var(--spotlight-rgb, 29, 78, 216), 0.14) 36%,
+    transparent 72%
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity 260ms cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* Soft inner radial wash — z-index:-1 inside isolation:isolate keeps it strictly behind all content without overriding child position */
+[data-spotlight]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    420px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(var(--spotlight-rgb, 29, 78, 216), var(--spotlight-fill-alpha, 0.04)) 0%,
+    transparent 65%
+  );
+  opacity: 0;
+  transition: opacity 260ms cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+  z-index: -1;
+}
+
+[data-spotlight]:hover::before,
+[data-spotlight]:focus-within::before,
+[data-spotlight]:hover::after {
+  opacity: 1;
+}
+
+/* ---------- Animated Conic-Gradient Border Beam ---------- */
+@keyframes eg-border-beam-spin {
+  to {
+    --eg-angle: 360deg;
+  }
+}
+
+.border-beam {
+  position: relative;
+}
+
+.border-beam::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  padding: 1.5px;
+  border-radius: inherit;
+  background: conic-gradient(
+    from var(--eg-angle, 0deg),
+    transparent 0deg,
+    transparent 235deg,
+    rgba(59, 130, 246, 0.25) 270deg,
+    #3b82f6 318deg,
+    #93c5fd 340deg,
+    transparent 360deg
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  animation: eg-border-beam-spin 7.5s linear infinite;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.border-beam-ok::before {
+  background: conic-gradient(
+    from var(--eg-angle, 0deg),
+    transparent 0deg,
+    transparent 245deg,
+    rgba(16, 185, 129, 0.28) 280deg,
+    #10b981 325deg,
+    #6ee7b7 345deg,
+    transparent 360deg
+  );
+}
+
+.border-beam-subtle::before {
+  animation-duration: 11s;
+  opacity: 0.78;
+}
+
+/* ---------- SVG Animated Beam Flow ---------- */
+@keyframes eg-beam-dash {
+  from {
+    stroke-dashoffset: 64;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.beam-path-base {
+  fill: none;
+  stroke: var(--border-strong);
+  stroke-width: 1.75;
+  stroke-linecap: round;
+}
+
+.beam-path {
+  fill: none;
+  stroke: var(--primary-accent);
+  stroke-width: 2.25;
+  stroke-linecap: round;
+  stroke-dasharray: 12 52;
+  stroke-dashoffset: 64;
+  animation: eg-beam-dash 2.2s linear infinite;
+}
+
+.beam-path-slow {
+  animation-duration: 3.1s;
+}
+
+.beam-path-ok {
+  stroke: var(--ok-dot);
+}
+
+/* ---------- Live Status Pulse Dot (GPU-only halo) ---------- */
+@keyframes eg-pulse-ring {
+  0% {
+    transform: scale(1);
+    opacity: 0.65;
+  }
+  75%,
+  100% {
+    transform: scale(2.55);
+    opacity: 0;
+  }
+}
+
+.pulse-dot {
+  position: relative;
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ok-dot);
+  flex-shrink: 0;
+}
+
+.pulse-dot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: inherit;
+  animation: eg-pulse-ring 2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  pointer-events: none;
+}
+
+.pulse-dot-blue { background: var(--info-dot); }
+.pulse-dot-amber { background: var(--warn-dot); }
+.pulse-dot-red { background: var(--bad-dot); }
+
+/* ---------- Gentle Vertical Float (optional decorative chips) ---------- */
+@keyframes eg-float-y {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(0, -5px, 0); }
+}
+
+.float-gentle {
+  animation: eg-float-y 6s ease-in-out infinite;
+  will-change: transform;
+}
+
+.float-gentle-delay {
+  animation: eg-float-y 6.8s ease-in-out -2.4s infinite;
+  will-change: transform;
+}
+
+/* ---------- Magnetic Button Physics ---------- */
+[data-magnetic] {
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), background 150ms cubic-bezier(0.22, 1, 0.36, 1), border-color 150ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+/* ---------- Ring Progress Animation ---------- */
+[data-ring-progress] {
+  transition: stroke-dashoffset 880ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ---------- Scroll Reveal (Progressive Enhancement + Safety Fallback) ---------- */
+@keyframes eg-reveal-safety {
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+[data-reveal] {
+  opacity: 0;
+  transform: translate3d(0, 16px, 0);
+  transition: opacity 560ms cubic-bezier(0.22, 1, 0.36, 1), transform 620ms cubic-bezier(0.22, 1, 0.36, 1);
+  animation: eg-reveal-safety 480ms cubic-bezier(0.22, 1, 0.36, 1) 1.35s forwards;
+  will-change: opacity, transform;
+}
+
+[data-reveal="scale"] {
+  transform: translate3d(0, 12px, 0) scale(0.97);
+}
+
+[data-reveal="left"] {
+  transform: translate3d(-18px, 0, 0);
+}
+
+[data-reveal="right"] {
+  transform: translate3d(18px, 0, 0);
+}
+
+[data-reveal-delay="1"] { transition-delay: 60ms; animation-delay: 1.41s; }
+[data-reveal-delay="2"] { transition-delay: 120ms; animation-delay: 1.47s; }
+[data-reveal-delay="3"] { transition-delay: 180ms; animation-delay: 1.53s; }
+[data-reveal-delay="4"] { transition-delay: 240ms; animation-delay: 1.59s; }
+
+[data-reveal].is-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+  animation: none;
+  will-change: auto;
+}
+
+/* ---------- Calm Student Exam Mode Isolation ---------- */
+#exam-root [data-tilt-3d],
+#exam-root .tilt-inner,
+#exam-root .z-layer-1,
+#exam-root .z-layer-2,
+#exam-root .z-layer-3,
+#exam-root [data-reveal],
+#exam-root [data-magnetic],
+.exam-layout [data-tilt-3d],
+.exam-layout .tilt-inner,
+.exam-layout [data-reveal],
+.exam-layout [data-magnetic] {
+  transform: none !important;
+  opacity: 1 !important;
+  animation: none !important;
+  perspective: none !important;
+  will-change: auto !important;
+}
+
+#exam-root [data-spotlight]::before,
+#exam-root [data-spotlight]::after,
+#exam-root .border-beam::before,
+.exam-layout [data-spotlight]::before,
+.exam-layout [data-spotlight]::after,
+.exam-layout .border-beam::before {
+  display: none !important;
+}
+
+/* ---------- Touch & Small Screen Safety ---------- */
+@media (max-width: 768px) {
+  [data-tilt-3d],
+  [data-tilt-3d] > .tilt-inner,
+  .tilt-inner,
+  .z-layer-1,
+  .z-layer-2,
+  .z-layer-3 {
+    perspective: none !important;
+    transform-style: flat !important;
+    transform: none !important;
+  }
+
+  .float-gentle,
+  .float-gentle-delay {
+    animation: none;
+  }
+}
+
+@media (hover: none) and (pointer: coarse) {
+  [data-spotlight]::before,
+  [data-spotlight]::after {
+    display: none;
+  }
+  [data-tilt-3d] > .tilt-inner,
+  .tilt-inner {
+    transform: none !important;
+  }
+}
+
+/* ---------- Accessibility: Reduced Motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+    animation: none !important;
+  }
+
+  [data-tilt-3d],
+  [data-tilt-3d] > .tilt-inner,
+  .tilt-inner,
+  .z-layer-1,
+  .z-layer-2,
+  .z-layer-3,
+  [data-magnetic],
+  .seat-grid.iso-3d,
+  .seat-grid.iso-3d .seat-cell:hover {
+    transform: none !important;
+    perspective: none !important;
+  }
+
+  .border-beam::before,
+  .beam-path,
+  .pulse-dot::after,
+  .float-gentle,
+  .float-gentle-delay,
+  .btn-glare::after {
+    animation: none !important;
+  }
+
+  .btn-glare::after {
+    display: none;
+  }
+}

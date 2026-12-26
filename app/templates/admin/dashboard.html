@@ -1,6 +1,55 @@
 {% extends "base.html" %}
 {% block title %}Admin Dashboard — {{ app_name }}{% endblock %}
 {% block topbar_label %}Administration Console{% endblock %}
+{% block head_extra %}
+<style>
+  .eg-admin-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+    gap: 20px;
+    align-items: start;
+  }
+  .eg-ring-card {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding: 16px;
+    border-radius: var(--radius);
+    background: var(--surface-subtle);
+    border: 1px solid var(--border);
+    margin: 12px 0 14px;
+  }
+  .eg-stat-value-row {
+    display: flex;
+    align-items: baseline;
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+  .eg-stat-sep {
+    font-size: 1.15rem;
+    font-weight: 500;
+    color: var(--ink-subtle);
+  }
+  .eg-stat-sub {
+    font-size: 1.15rem;
+    font-weight: 620;
+    color: var(--ink-muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .eg-empty-inline {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 28px 16px;
+    color: var(--ink-muted);
+    text-align: center;
+  }
+  @media (max-width: 1024px) {
+    .eg-admin-grid { grid-template-columns: 1fr; }
+  }
+</style>
+{% endblock %}
 {% block content %}
 <div class="page-header">
   <div>
@@ -8,42 +57,167 @@
     <p>Institution-wide operations, examination status, incident workload, and local system health.</p>
   </div>
   <div class="flex-row">
-    <a class="btn btn-primary" href="{{ url_for('admin.students') }}">Register students</a>
-    <a class="btn" href="{{ url_for('admin.teachers') }}">Manage teachers</a>
+    <a class="btn btn-primary btn-glare" href="{{ url_for('admin.students') }}" data-magnetic>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
+      <span>Register students</span>
+    </a>
+    <a class="btn" href="{{ url_for('admin.teachers') }}">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      <span>Manage teachers</span>
+    </a>
   </div>
 </div>
 
-<div class="stat-strip">
-  <div class="stat-tile"><div class="stat-label">Active Teachers</div><div class="stat-value">{{ stats.teachers }}</div></div>
-  <div class="stat-tile"><div class="stat-label">Active Students</div><div class="stat-value">{{ stats.students }}</div></div>
-  <div class="stat-tile"><div class="stat-label">Classes / Subjects</div><div class="stat-value">{{ stats.classes }} / {{ stats.subjects }}</div></div>
-  <div class="stat-tile"><div class="stat-label">Exams (Active / Total)</div><div class="stat-value">{{ stats.exams_active }} / {{ stats.exams_upcoming + stats.exams_active + stats.exams_completed }}</div></div>
-  <div class="stat-tile"><div class="stat-label">Open Incidents</div><div class="stat-value">{{ stats.open_incidents }}</div></div>
-  <div class="stat-tile"><div class="stat-label">Cameras Active</div><div class="stat-value">{{ stats.cameras_active }} / {{ stats.cameras_total }}</div></div>
+{% set total_exams = stats.exams_upcoming + stats.exams_active + stats.exams_completed %}
+<div class="stat-strip" style="grid-template-columns:repeat(auto-fit,minmax(280px,1fr));" data-reveal>
+  <div class="stat-tile" data-spotlight>
+    <div class="stat-tile-head">
+      <div class="stat-label">Active Teachers</div>
+      <span class="stat-icon-chip" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+      </span>
+    </div>
+    <div class="stat-value tabular" data-countup="{{ stats.teachers }}">{{ stats.teachers }}</div>
+  </div>
+
+  <div class="stat-tile" data-spotlight>
+    <div class="stat-tile-head">
+      <div class="stat-label">Active Students</div>
+      <span class="stat-icon-chip" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+      </span>
+    </div>
+    <div class="stat-value tabular" data-countup="{{ stats.students }}">{{ stats.students }}</div>
+  </div>
+
+  <div class="stat-tile" data-spotlight>
+    <div class="stat-tile-head">
+      <div class="stat-label">Classes / Subjects</div>
+      <span class="stat-icon-chip chip-purple" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
+      </span>
+    </div>
+    <div class="eg-stat-value-row">
+      <span class="stat-value tabular" data-countup="{{ stats.classes }}">{{ stats.classes }}</span>
+      <span class="eg-stat-sep">/</span>
+      <span class="eg-stat-sub tabular" data-countup="{{ stats.subjects }}">{{ stats.subjects }}</span>
+    </div>
+  </div>
+
+  <div class="stat-tile" data-spotlight>
+    <div class="stat-tile-head">
+      <div class="stat-label">Exams (Active / Total)</div>
+      <span class="stat-icon-chip {% if stats.exams_active > 0 %}chip-ok{% endif %}" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="15" x2="15" y2="15"/><line x1="9" y1="11" x2="11" y2="11"/></svg>
+      </span>
+    </div>
+    <div class="eg-stat-value-row">
+      <span class="stat-value tabular" data-countup="{{ stats.exams_active }}">{{ stats.exams_active }}</span>
+      <span class="eg-stat-sep">/</span>
+      <span class="eg-stat-sub tabular" data-countup="{{ total_exams }}">{{ total_exams }}</span>
+    </div>
+  </div>
+
+  <div class="stat-tile" data-spotlight>
+    <div class="stat-tile-head">
+      <div class="stat-label">Open Incidents</div>
+      <span class="stat-icon-chip {% if stats.open_incidents > 0 %}chip-warn{% else %}chip-ok{% endif %}" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      </span>
+    </div>
+    <div class="stat-value tabular" data-countup="{{ stats.open_incidents }}">{{ stats.open_incidents }}</div>
+  </div>
+
+  <div class="stat-tile" data-spotlight>
+    <div class="stat-tile-head">
+      <div class="stat-label">Cameras Active</div>
+      <span class="stat-icon-chip {% if stats.cameras_active > 0 %}chip-ok{% else %}chip-slate{% endif %}" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="m23 7-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
+      </span>
+    </div>
+    <div class="eg-stat-value-row">
+      <span class="stat-value tabular" data-countup="{{ stats.cameras_active }}">{{ stats.cameras_active }}</span>
+      <span class="eg-stat-sep">/</span>
+      <span class="eg-stat-sub tabular" data-countup="{{ stats.cameras_total }}">{{ stats.cameras_total }}</span>
+    </div>
+  </div>
 </div>
 
-<div class="grid-2">
-  <div class="panel">
+{% set ready_checks = (1 if vision.browser_mediapipe_ready else 0) + (1 if vision.face_landmarker_ready else 0) + (1 if vision.object_detector_ready else 0) + (1 if vision.yunet_sface_ready else 0) %}
+{% set total_assets = vision.assets|length if vision.assets else 0 %}
+{% set ready_assets = vision.assets|selectattr('ready')|list|length if vision.assets else 0 %}
+{% set ring_pct = ((ready_assets / total_assets) * 100)|round(0)|int if total_assets > 0 else ((ready_checks / 4) * 100)|round(0)|int %}
+{% set ring_circ = 238.76 %}
+{% set ring_offset = (ring_circ * (1 - (ring_pct / 100)))|round(2) %}
+
+<div class="eg-admin-grid" data-reveal data-reveal-delay="1">
+  <div class="panel" data-spotlight>
     <div class="panel-header">
-      <h3>Optional Vision &amp; Model Status</h3>
+      <div class="flex-row" style="gap:8px;">
+        <svg width="17" height="17" style="color:var(--primary);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+        <h3>Optional Vision &amp; Model Status</h3>
+      </div>
       <a class="btn btn-sm" href="{{ url_for('admin.security_health') }}">Full health</a>
     </div>
-    <p class="text-subtle">Core exam administration runs normally even when CV models or cameras are unavailable.</p>
-    <div class="table-wrap mt-2">
+    <p class="text-subtle mb-0">Core exam administration runs normally even when CV models or cameras are unavailable.</p>
+
+    <div class="eg-ring-card">
+      <div class="ring-gauge">
+        <svg class="ring-gauge-svg" viewBox="0 0 96 96" role="img" aria-label="Local vision readiness {{ ring_pct }} percent">
+          <circle class="ring-gauge-track" cx="48" cy="48" r="38"></circle>
+          <circle class="ring-gauge-fill {% if ring_pct == 100 %}ring-ok{% elif ring_pct > 0 %}{% else %}ring-warn{% endif %}"
+                  cx="48" cy="48" r="38"
+                  stroke-dasharray="{{ ring_circ }}"
+                  stroke-dashoffset="{{ ring_offset }}"
+                  data-ring-progress="{{ ring_pct }}"></circle>
+        </svg>
+        <div class="ring-gauge-center">
+          <span class="ring-gauge-value" data-countup="{{ ring_pct }}" data-suffix="%">{{ ring_pct }}%</span>
+          <span class="ring-gauge-label">Ready</span>
+        </div>
+      </div>
+      <div>
+        <div style="font-weight:620;color:var(--ink);">
+          {% if total_assets > 0 %}
+            <span class="tabular">{{ ready_assets }} / {{ total_assets }}</span> local assets verified
+          {% else %}
+            <span class="tabular">{{ ready_checks }} / 4</span> model pipelines ready
+          {% endif %}
+        </div>
+        <div class="text-subtle mt-1">Zero runtime external AI calls. Assets are inspected offline against SHA-256 manifests.</div>
+      </div>
+    </div>
+
+    <div class="table-wrap">
       <table>
         <tbody>
-          <tr><td>MediaPipe Tasks Vision (JS/WASM)</td><td>{% if vision.browser_mediapipe_ready %}<span class="badge badge-ok">Ready</span>{% else %}<span class="badge badge-warn">Unavailable</span>{% endif %}</td></tr>
-          <tr><td>Face Landmarker Model</td><td>{% if vision.face_landmarker_ready %}<span class="badge badge-ok">Ready</span>{% else %}<span class="badge badge-warn">Unavailable</span>{% endif %}</td></tr>
-          <tr><td>Object Detector Model</td><td>{% if vision.object_detector_ready %}<span class="badge badge-ok">Ready</span>{% else %}<span class="badge badge-warn">Unavailable</span>{% endif %}</td></tr>
-          <tr><td>YuNet / SFace ID Models</td><td>{% if vision.yunet_sface_ready %}<span class="badge badge-ok">Ready</span>{% else %}<span class="badge">Not installed</span>{% endif %}</td></tr>
+          <tr>
+            <td>MediaPipe Tasks Vision (JS/WASM)</td>
+            <td style="text-align:right;">{% if vision.browser_mediapipe_ready %}<span class="badge badge-ok"><span class="status-dot"></span>Ready</span>{% else %}<span class="badge badge-warn"><span class="status-dot"></span>Unavailable</span>{% endif %}</td>
+          </tr>
+          <tr>
+            <td>Face Landmarker Model</td>
+            <td style="text-align:right;">{% if vision.face_landmarker_ready %}<span class="badge badge-ok"><span class="status-dot"></span>Ready</span>{% else %}<span class="badge badge-warn"><span class="status-dot"></span>Unavailable</span>{% endif %}</td>
+          </tr>
+          <tr>
+            <td>Object Detector Model</td>
+            <td style="text-align:right;">{% if vision.object_detector_ready %}<span class="badge badge-ok"><span class="status-dot"></span>Ready</span>{% else %}<span class="badge badge-warn"><span class="status-dot"></span>Unavailable</span>{% endif %}</td>
+          </tr>
+          <tr>
+            <td>YuNet / SFace ID Models</td>
+            <td style="text-align:right;">{% if vision.yunet_sface_ready %}<span class="badge badge-ok"><span class="status-dot"></span>Ready</span>{% else %}<span class="badge"><span class="status-dot"></span>Not installed</span>{% endif %}</td>
+          </tr>
         </tbody>
       </table>
     </div>
   </div>
 
-  <div class="panel">
+  <div class="panel" data-spotlight>
     <div class="panel-header">
-      <h3>Recent Audit Events</h3>
+      <div class="flex-row" style="gap:8px;">
+        <svg width="17" height="17" style="color:var(--primary);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8v4l3 3"/><circle cx="12" cy="12" r="9"/></svg>
+        <h3>Recent Audit Events</h3>
+      </div>
       <a class="btn btn-sm" href="{{ url_for('admin.audit_logs') }}">View all</a>
     </div>
     <div class="table-wrap">
@@ -52,12 +226,19 @@
         <tbody>
           {% for log in recent_audits %}
           <tr>
-            <td class="mono tabular">{{ log.created_at.strftime('%m-%d %H:%M') }}</td>
-            <td><code class="mono">{{ log.action }}</code></td>
-            <td>{{ log.summary }}</td>
+            <td class="mono tabular" style="white-space:nowrap;color:var(--ink-muted);">{{ log.created_at.strftime('%m-%d %H:%M') }}</td>
+            <td><span class="badge badge-mono">{{ log.action }}</span></td>
+            <td style="color:var(--ink);">{{ log.summary }}</td>
           </tr>
           {% else %}
-          <tr><td colspan="3" class="text-subtle">No audit entries recorded yet.</td></tr>
+          <tr>
+            <td colspan="3">
+              <div class="eg-empty-inline">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                <span>No audit entries recorded yet.</span>
+              </div>
+            </td>
+          </tr>
           {% endfor %}
         </tbody>
       </table>

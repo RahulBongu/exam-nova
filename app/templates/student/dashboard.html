@@ -1,36 +1,188 @@
 {% extends "base.html" %}
 {% block title %}Student Dashboard — {{ app_name }}{% endblock %}
 {% block topbar_label %}Student Portal{% endblock %}
+{% block head_extra %}
+<style>
+  .eg-result-row {
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .eg-result-row:last-child { border-bottom: none; }
+  .eg-ann-card {
+    padding: 12px 14px;
+    border-radius: var(--radius-sm);
+    background: var(--surface-subtle);
+    border: 1px solid var(--border);
+    margin-top: 10px;
+  }
+  .eg-empty-inline {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 28px 16px;
+    color: var(--ink-muted);
+    text-align: center;
+  }
+</style>
+{% endblock %}
 {% block content %}
 <div class="page-header">
-  <div><h1>Welcome, {{ current_user.full_name }}</h1><p class="mono">{{ current_user.student_profile.roll_number if current_user.student_profile else current_user.username }}{% if current_user.student_profile and current_user.student_profile.academic_class %} · {{ current_user.student_profile.academic_class.code }}{% endif %}</p></div>
-  <a class="btn btn-primary" href="{{ url_for('exams.my_exams') }}">View my exams</a>
-</div>
-<div class="stat-strip">
-  <div class="stat-tile"><div class="stat-label">Assigned Exams</div><div class="stat-value">{{ assignments|length }}</div></div>
-  <div class="stat-tile"><div class="stat-label">Published Results</div><div class="stat-value">{{ published_results|length }}</div></div>
-  <div class="stat-tile"><div class="stat-label">Unread Notifications</div><div class="stat-value">{{ unread_count }}</div></div>
-  <div class="stat-tile"><div class="stat-label">Open Support Tickets</div><div class="stat-value">{{ open_tickets }}</div></div>
-</div>
-<div class="grid-2">
-  <div class="panel">
-    <h3>Your assigned examinations</h3>
-    <div class="table-wrap mt-2"><table><thead><tr><th>Exam</th><th>Duration</th><th>Status</th><th></th></tr></thead><tbody>
-      {% for a in assignments[:6] %}
-      <tr><td>{{ a.exam.title }}<div class="text-subtle mono">{{ a.exam.code }}</div></td><td class="tabular">{{ a.exam.duration_minutes }} min</td><td><span class="badge badge-info">{{ a.exam.status }}</span></td>
-        <td>{% if a.exam.status in ('published', 'active') %}<a class="btn btn-sm btn-primary" href="{{ url_for('exams.preflight', exam_id=a.exam.id) }}">Open</a>{% else %}<span class="text-subtle">Scheduled</span>{% endif %}</td></tr>
-      {% else %}<tr><td colspan="4" class="text-subtle">No exams assigned yet.</td></tr>{% endfor %}
-    </tbody></table></div>
+  <div>
+    <h1>Welcome, {{ current_user.full_name }}</h1>
+    <div class="flex-row mt-2" style="gap:8px;">
+      <span class="badge badge-mono">{{ current_user.student_profile.roll_number if current_user.student_profile else current_user.username }}</span>
+      {% if current_user.student_profile and current_user.student_profile.academic_class %}
+      <span class="badge badge-info">{{ current_user.student_profile.academic_class.code }}</span>
+      {% endif %}
+    </div>
   </div>
-  <div class="panel">
-    <h3>Announcements &amp; Recent Results</h3>
-    {% for r in published_results %}
-    <div class="between" style="padding:8px 0;border-bottom:1px solid var(--border);"><span>{{ r.exam.title }}</span><strong class="mono tabular">{{ r.obtained_marks }} / {{ r.max_marks }}</strong></div>
-    {% endfor %}
+  <a class="btn btn-primary btn-glare" href="{{ url_for('exams.my_exams') }}" data-magnetic>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+    <span>View my exams</span>
+  </a>
+</div>
+
+<div class="stat-strip" data-reveal>
+  <div class="stat-tile" data-spotlight>
+    <div class="stat-tile-head">
+      <div class="stat-label">Assigned Exams</div>
+      <span class="stat-icon-chip" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+      </span>
+    </div>
+    <div class="stat-value tabular" data-countup="{{ assignments|length }}">{{ assignments|length }}</div>
+  </div>
+
+  <div class="stat-tile" data-spotlight>
+    <div class="stat-tile-head">
+      <div class="stat-label">Published Results</div>
+      <span class="stat-icon-chip {% if published_results|length > 0 %}chip-ok{% endif %}" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+      </span>
+    </div>
+    <div class="stat-value tabular" data-countup="{{ published_results|length }}">{{ published_results|length }}</div>
+  </div>
+
+  <div class="stat-tile" data-spotlight>
+    <div class="stat-tile-head">
+      <div class="stat-label">Unread Notifications</div>
+      <span class="stat-icon-chip chip-purple" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+      </span>
+    </div>
+    <div class="stat-value tabular" data-countup="{{ unread_count }}">{{ unread_count }}</div>
+  </div>
+
+  <div class="stat-tile" data-spotlight>
+    <div class="stat-tile-head">
+      <div class="stat-label">Open Support Tickets</div>
+      <span class="stat-icon-chip chip-slate" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      </span>
+    </div>
+    <div class="stat-value tabular" data-countup="{{ open_tickets }}">{{ open_tickets }}</div>
+  </div>
+</div>
+
+{% if student_notices %}
+<div class="alert alert-info mb-3" data-reveal>
+  <div class="flex-row" style="gap:10px;">
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+    <span>You have <strong>{{ student_notices|length }}</strong> neutral review notice{{ '' if student_notices|length == 1 else 's' }} available to view or respond to.</span>
+  </div>
+  <a class="btn btn-sm" href="{{ url_for('incidents.my_notices') }}">View notices</a>
+</div>
+{% endif %}
+
+<div class="grid-2" data-reveal data-reveal-delay="1">
+  <div class="panel" data-spotlight>
+    <div class="panel-header">
+      <div class="flex-row" style="gap:8px;">
+        <svg width="17" height="17" style="color:var(--primary);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="7" y1="9" x2="17" y2="9"/><line x1="7" y1="13" x2="13" y2="13"/></svg>
+        <h3>Your assigned examinations</h3>
+      </div>
+      <a class="btn btn-sm" href="{{ url_for('exams.my_exams') }}">All exams</a>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Exam</th><th>Duration</th><th>Status</th><th></th></tr></thead>
+        <tbody>
+          {% for a in assignments[:6] %}
+          <tr>
+            <td>
+              <div style="font-weight:600;color:var(--ink);">{{ a.exam.title }}</div>
+              <div class="text-subtle mono">{{ a.exam.code }}</div>
+            </td>
+            <td class="tabular" style="white-space:nowrap;">{{ a.exam.duration_minutes }} min</td>
+            <td>
+              <span class="badge {% if a.exam.status == 'active' %}badge-ok{% elif a.exam.status == 'published' %}badge-info{% else %}{% endif %}">
+                <span class="status-dot"></span>{{ a.exam.status }}
+              </span>
+            </td>
+            <td style="text-align:right;">
+              {% if a.exam.status in ('published', 'active') %}
+              <a class="btn btn-sm btn-primary" href="{{ url_for('exams.preflight', exam_id=a.exam.id) }}">Start pre-check</a>
+              {% else %}
+              <span class="badge">Scheduled</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% else %}
+          <tr>
+            <td colspan="4">
+              <div class="eg-empty-inline">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                <span>No exams assigned yet.</span>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="panel" data-spotlight>
+    <div class="panel-header">
+      <div class="flex-row" style="gap:8px;">
+        <svg width="17" height="17" style="color:var(--primary);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        <h3>Announcements &amp; Recent Results</h3>
+      </div>
+    </div>
+
+    {% if published_results %}
+    <div class="mb-2">
+      {% for r in published_results %}
+      {% set pct = ((r.obtained_marks / r.max_marks) * 100)|round(0)|int if r.max_marks else 0 %}
+      <div class="eg-result-row">
+        <div class="between">
+          <span style="font-weight:560;color:var(--ink);">{{ r.exam.title }}</span>
+          <strong class="mono tabular" style="color:var(--ink);">{{ r.obtained_marks }} / {{ r.max_marks }}</strong>
+        </div>
+        <div class="bar-track mt-1" style="height:7px;">
+          <div class="bar-fill bar-fill-ok" style="width: {{ [pct, 100]|min }}%;"></div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
     {% for ann in announcements[:3] %}
-    <div style="margin-top:10px;"><strong>{{ ann.title }}</strong><p class="text-subtle mb-0">{{ ann.body }}</p></div>
+    <div class="eg-ann-card">
+      <div class="flex-row" style="gap:7px;">
+        <svg width="14" height="14" style="color:var(--primary);flex-shrink:0;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        <strong style="font-size:0.92rem;color:var(--ink);">{{ ann.title }}</strong>
+      </div>
+      <p class="text-subtle mb-0 mt-1">{{ ann.body }}</p>
+    </div>
     {% else %}
-    {% if not published_results %}<p class="text-subtle mt-2">No announcements or published results yet.</p>{% endif %}
+    {% if not published_results %}
+    <div class="eg-empty-inline">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M8 15h8"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>
+      <span>No announcements or published results yet.</span>
+    </div>
+    {% endif %}
     {% endfor %}
   </div>
 </div>

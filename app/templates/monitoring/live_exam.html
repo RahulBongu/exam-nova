@@ -1,5 +1,54 @@
 {% extends "base.html" %}
 {% block title %}Live Monitor: {{ exam.code }} — {{ app_name }}{% endblock %}
+{% block topbar_label %}Live Monitoring Console{% endblock %}
+{% block head_extra %}
+<style>
+  .eg-telemetry-group {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  .eg-telemetry-stat {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 0.84rem;
+    color: #cbd5e1;
+  }
+  .eg-telemetry-stat strong {
+    color: #f8fafc;
+    font-variant-numeric: tabular-nums;
+    font-weight: 680;
+  }
+  .eg-telemetry-divider {
+    width: 1px;
+    height: 16px;
+    background: rgba(148, 163, 184, 0.24);
+  }
+  .eg-progress-track {
+    height: 5px;
+    border-radius: 999px;
+    background: rgba(148, 163, 184, 0.16);
+    overflow: hidden;
+    margin-top: 3px;
+  }
+  .eg-progress-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: #3b82f6;
+  }
+  .eg-monitor-empty {
+    grid-column: 1 / -1;
+    padding: 36px 20px;
+    text-align: center;
+    border-radius: var(--radius);
+    border: 1px dashed rgba(148, 163, 184, 0.28);
+    background: #131c31;
+    color: #cbd5e1;
+  }
+</style>
+{% endblock %}
 {% block content %}
 <div class="page-header" id="monitor-root" data-exam-id="{{ exam.id }}">
   <div>
@@ -7,32 +56,66 @@
     <p>Events are observations marked <strong>needs review</strong>. Snapshots shown here are transient in-memory previews only.</p>
   </div>
   <div class="flex-row">
-    <span id="socket-status" class="badge badge-info">HTTP refresh mode</span>
-    <span class="badge {% if vision.face_landmarker_ready %}badge-ok{% else %}badge-warn{% endif %}">CV: {{ 'Local ready' if vision.face_landmarker_ready else 'Unavailable (browser signals active)' }}</span>
-    <input type="search" id="monitor-search" placeholder="Filter students..." style="width:190px;">
+    <span id="socket-status" class="badge badge-info"><span class="status-dot"></span>HTTP refresh mode</span>
+    <span class="badge {% if vision.face_landmarker_ready %}badge-ok{% else %}badge-warn{% endif %}"><span class="status-dot"></span>CV: {{ 'Local ready' if vision.face_landmarker_ready else 'Unavailable (browser signals active)' }}</span>
+    <input type="search" id="monitor-search" placeholder="Filter students..." aria-label="Filter students" style="width:210px;">
   </div>
 </div>
 
+{% set connected_count = student_cards|selectattr('conn_state', 'equalto', 'connected')|list|length %}
+{% set absent_count = student_cards|selectattr('conn_state', 'equalto', 'heartbeat_absent')|list|length %}
+{% set submitted_count = student_cards|selectattr('conn_state', 'equalto', 'submitted')|list|length %}
+
 <div class="monitor-console">
+  <div class="monitor-telemetry">
+    <div class="eg-telemetry-group">
+      <div class="flex-row" style="gap:8px;flex-wrap:nowrap;">
+        <span class="pulse-dot" aria-hidden="true"></span>
+        <strong class="monitor-strong" style="font-size:0.9rem;">Live Telemetry</strong>
+      </div>
+      <span class="eg-telemetry-divider" aria-hidden="true"></span>
+      <span class="eg-telemetry-stat">Assigned <strong>{{ student_cards|length }}</strong></span>
+      <span class="eg-telemetry-stat">Connected <strong style="color:#6ee7b7;">{{ connected_count }}</strong></span>
+      <span class="eg-telemetry-stat">Heartbeat absent <strong style="color:#fecaca;">{{ absent_count }}</strong></span>
+      <span class="eg-telemetry-stat">Submitted <strong style="color:#bfdbfe;">{{ submitted_count }}</strong></span>
+      <span class="eg-telemetry-stat">Events <strong>{{ events|length }}</strong></span>
+    </div>
+    <div class="flex-row" style="gap:8px;">
+      <span class="badge badge-mono">6s auto-refresh</span>
+      <span class="badge">Transient RAM only</span>
+    </div>
+  </div>
+
   <div>
-    <div class="between mb-0" style="margin-bottom:12px;">
+    <div class="between mb-2">
       <h3>Assigned Students ({{ student_cards|length }})</h3>
-      <span class="text-subtle monitor-muted">Auto-refresh every 6s</span>
+      <span class="monitor-muted" style="font-size:0.82rem;">Filtered live as you type</span>
     </div>
     <div class="cam-grid">
       {% for card in student_cards %}
+      {% set pct = ((card.answered_count / card.total_q) * 100)|round(0)|int if card.total_q else 0 %}
       <div class="cam-tile" data-student-id="{{ card.student.id }}" data-search="{{ card.student.full_name }} {{ card.roll }}">
         <div class="cam-frame">
           <img id="snap-img-{{ card.student.id }}" src="{{ url_for('monitoring.get_live_snapshot', exam_id=exam.id, student_id=card.student.id) }}" alt="Transient preview for {{ card.student.full_name }}" style="{% if not card.snap_present %}display:none;{% endif %}" onerror="this.style.display='none';document.getElementById('snap-ph-{{ card.student.id }}').style.display='block';">
           <span id="snap-ph-{{ card.student.id }}" style="{% if card.snap_present %}display:none;{% endif %}">{% if card.exempt %}Exempt from camera{% elif card.conn_state == 'not_started' %}Not started{% elif card.conn_state == 'submitted' %}Submitted{% else %}No live frame yet{% endif %}</span>
         </div>
         <div class="cam-meta">
-          <div class="between">
-            <strong class="monitor-strong">{{ card.student.full_name }}</strong>
-            <span class="badge {% if card.conn_state == 'connected' %}badge-ok{% elif card.conn_state == 'heartbeat_absent' %}badge-bad{% elif card.conn_state == 'submitted' %}badge-info{% else %}{% endif %}">{{ card.conn_state.replace('_', ' ') }}</span>
+          <div class="between" style="gap:6px;flex-wrap:nowrap;">
+            <strong class="monitor-strong" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{{ card.student.full_name }}</strong>
+            <span class="badge {% if card.conn_state == 'connected' %}badge-ok{% elif card.conn_state == 'heartbeat_absent' %}badge-bad{% elif card.conn_state == 'submitted' %}badge-info{% else %}{% endif %}">
+              <span class="status-dot"></span>{{ card.conn_state.replace('_', ' ') }}
+            </span>
           </div>
-          <div class="monitor-muted mono tabular">{{ card.roll }} · {{ card.answered_count }}/{{ card.total_q }} answered</div>
-          {% if card.hb_age is not none %}<div class="monitor-muted tabular">Last heartbeat: {{ card.hb_age }}s ago</div>{% endif %}
+          <div class="between monitor-muted mono tabular" style="font-size:0.78rem;">
+            <span>{{ card.roll }}</span>
+            <span>{{ card.answered_count }}/{{ card.total_q }} answered</span>
+          </div>
+          <div class="eg-progress-track" aria-hidden="true">
+            <div class="eg-progress-fill" style="width: {{ [pct, 100]|min }}%;"></div>
+          </div>
+          {% if card.hb_age is not none %}
+          <div class="monitor-muted tabular" style="font-size:0.77rem;">Last heartbeat: {{ card.hb_age }}s ago</div>
+          {% endif %}
           <form method="post" action="{{ url_for('monitoring.send_student_warning', exam_id=exam.id, student_id=card.student.id) }}" class="mt-1">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <input type="hidden" name="message" value="Friendly reminder: please remain focused on the exam window and reach out via Help if you encounter technical issues.">
@@ -41,38 +124,44 @@
         </div>
       </div>
       {% else %}
-      <div class="monitor-muted">No students assigned to this exam.</div>
+      <div class="eg-monitor-empty">No students assigned to this exam.</div>
       {% endfor %}
     </div>
   </div>
 
-  <div>
-    <div class="between" style="margin-bottom:10px;">
-      <h3>Observed Events</h3>
+  <div class="monitor-feed-col">
+    <div class="between mb-2">
+      <div class="flex-row" style="gap:8px;flex-wrap:nowrap;">
+        <svg width="16" height="16" style="color:#93c5fd;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        <h3>Observed Events</h3>
+      </div>
       <a class="btn btn-sm monitor-btn" href="{{ url_for('incidents.index', exam_id=exam.id) }}">All cases</a>
     </div>
     <div id="alert-feed" class="alert-feed">
       {% for ev in events %}
       <div class="feed-item">
         <div class="between">
-          <span class="badge {% if ev.severity == 'high' %}badge-bad{% elif ev.severity == 'medium' %}badge-warn{% else %}badge-info{% endif %}">{{ ev.severity }}</span>
+          <div class="flex-row" style="gap:5px;">
+            <span class="badge {% if ev.severity == 'high' %}badge-bad{% elif ev.severity == 'medium' %}badge-warn{% else %}badge-info{% endif %}"><span class="status-dot"></span>{{ ev.severity }}</span>
+            <span class="badge">needs review</span>
+          </div>
           <span class="monitor-muted mono tabular" style="font-size:0.75rem;">{{ ev.observed_at.strftime('%H:%M:%S') }}</span>
         </div>
-        <div class="monitor-strong" style="font-weight:600;margin-top:6px;">{{ ev.summary }}</div>
+        <div class="monitor-strong" style="font-weight:600;margin-top:7px;">{{ ev.summary }}</div>
         <div class="monitor-muted" style="font-size:0.79rem;margin-top:4px;">{{ ev.student.full_name if ev.student else 'Hall' }} · {{ ev.source }}</div>
-        <div class="flex-row mt-1" style="gap:6px;">
+        <div class="flex-row mt-2" style="gap:6px;">
           {% if not ev.acknowledged %}
           <form method="post" action="{{ url_for('monitoring.acknowledge_event', event_id=ev.id) }}">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <button type="submit" class="btn btn-sm monitor-btn">Acknowledge</button>
           </form>
           {% else %}
-          <span class="badge badge-ok">Ack'd</span>
+          <span class="badge badge-ok"><span class="status-dot"></span>Ack'd</span>
           {% endif %}
         </div>
       </div>
       {% else %}
-      <div class="monitor-muted" style="font-size:0.86rem;">No review events recorded for this exam yet.</div>
+      <div class="monitor-muted" style="font-size:0.86rem;padding:12px 4px;text-align:center;">No review events recorded for this exam yet.</div>
       {% endfor %}
     </div>
   </div>

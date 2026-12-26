@@ -1,32 +1,168 @@
 {% extends "base.html" %}
 {% block title %}Collusion Review Report: {{ exam.code }} — {{ app_name }}{% endblock %}
+{% block topbar_label %}Statistical Similarity Review{% endblock %}
+{% block head_extra %}
+<style>
+  .eg-formula-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 12px;
+    margin-top: 14px;
+  }
+  .eg-term-card {
+    padding: 12px 14px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: var(--surface);
+  }
+  .eg-term-key {
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    font-weight: 650;
+    color: var(--primary-ink);
+  }
+  .eg-term-desc {
+    font-size: 0.8rem;
+    color: var(--ink-muted);
+    margin-top: 4px;
+    line-height: 1.45;
+  }
+  .eg-equation-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding: 14px 16px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    font-family: var(--font-mono);
+    font-size: 0.94rem;
+    color: var(--ink);
+  }
+  .eg-frac {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    line-height: 1.25;
+  }
+  .eg-frac-num {
+    padding: 0 8px 3px;
+    border-bottom: 1.5px solid var(--ink);
+    font-weight: 650;
+  }
+  .eg-frac-den {
+    padding: 3px 8px 0;
+    color: var(--ink-muted);
+  }
+  .eg-empty-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+</style>
+{% endblock %}
 {% block content %}
 <div class="page-header">
-  <div><h1>Statistical Similarity Report (Needs Review) — {{ exam.title }}</h1><p>Teacher/admin-only report. Similarity is <strong>not proof of cheating</strong> and requires human review.</p></div>
-  <a class="btn" href="{{ url_for('exams.exam_detail', exam_id=exam.id) }}">Back to exam</a>
+  <div>
+    <h1>Statistical Similarity Report (Needs Review) — {{ exam.title }}</h1>
+    <p>Teacher/admin-only report. Similarity is <strong>not proof of cheating</strong> and requires human review.</p>
+  </div>
+  <a class="btn" href="{{ url_for('exams.exam_detail', exam_id=exam.id) }}">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+    <span>Back to exam</span>
+  </a>
 </div>
-<div class="alert alert-info mb-0" style="margin-bottom:18px;">
-  <span><strong>Rule &amp; denominator:</strong> Compares pairs taking the same canonical ExamVersion using stable <code>option_key</code> IDs (never visible option letters). Flags a pair when <strong>W_shared_same &ge; {{ report.min_shared_wrong }}</strong> AND <strong>(W_shared_same / W_both_wrong) &ge; {{ (report.min_ratio * 100)|int }}%</strong>, where <code>W_both_wrong</code> is the count of objective questions both students answered incorrectly. Pairs evaluated: <strong>{{ report.pairs_checked }}</strong>.</span>
+
+<div class="panel" data-spotlight>
+  <div class="panel-header" style="margin-bottom:10px;">
+    <div class="flex-row" style="gap:8px;">
+      <svg width="17" height="17" style="color:var(--primary);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+      <h3>Conservative Review Rule &amp; Denominator</h3>
+    </div>
+    <span class="badge badge-info tabular">{{ report.pairs_checked }} pairs evaluated</span>
+  </div>
+
+  <div class="formula-box">
+    <div class="eg-equation-row">
+      <span><strong>W_shared_same</strong> &ge; {{ report.min_shared_wrong }}</span>
+      <span class="badge">AND</span>
+      <span class="eg-frac">
+        <span class="eg-frac-num">W_shared_same</span>
+        <span class="eg-frac-den">W_both_wrong</span>
+      </span>
+      <span>&ge; <strong>{{ (report.min_ratio * 100)|int }}%</strong></span>
+    </div>
+
+    <div class="eg-formula-grid">
+      <div class="eg-term-card">
+        <div class="eg-term-key">W_shared_same</div>
+        <div class="eg-term-desc">Objective items where both students picked the exact same wrong <code class="mono">option_key</code>.</div>
+      </div>
+      <div class="eg-term-card">
+        <div class="eg-term-key">W_both_wrong</div>
+        <div class="eg-term-desc">Objective questions both students answered incorrectly (same or different option).</div>
+      </div>
+      <div class="eg-term-card">
+        <div class="eg-term-key">Canonical Comparison</div>
+        <div class="eg-term-desc">Pairs share the same canonical ExamVersion; matched by stable ID, never visible option letters.</div>
+      </div>
+      <div class="eg-term-card">
+        <div class="eg-term-key">Human Review Gate</div>
+        <div class="eg-term-desc">Flags only prioritize review queues. No automated penalty or misconduct label is applied.</div>
+      </div>
+    </div>
+  </div>
 </div>
 
 {% for p in report.flagged_pairs %}
-<div class="panel">
-  <div class="between">
+<div class="panel" data-spotlight data-reveal>
+  <div class="between" style="gap:12px;">
     <div>
-      <h3>{{ p.student_a_name }} ({{ p.student_a_roll }}) &amp; {{ p.student_b_name }} ({{ p.student_b_roll }})</h3>
-      <p class="text-subtle mb-0">Sets: {{ p.student_a_set }} / {{ p.student_b_set }}{% if p.student_a_seat and p.student_b_seat %} · Seats: {{ p.student_a_seat }} / {{ p.student_b_seat }} (distance: {{ p.seat_distance }}){% endif %}</p>
+      <h3>{{ p.student_a_name }} <span class="badge badge-mono">{{ p.student_a_roll }}</span> &amp; {{ p.student_b_name }} <span class="badge badge-mono">{{ p.student_b_roll }}</span></h3>
+      <div class="flex-row mt-2" style="gap:8px;">
+        <span class="badge">Sets: {{ p.student_a_set }} / {{ p.student_b_set }}</span>
+        {% if p.student_a_seat and p.student_b_seat %}
+        <span class="badge badge-mono">Seats: {{ p.student_a_seat }} / {{ p.student_b_seat }}</span>
+        <span class="badge">Distance: {{ p.seat_distance }}</span>
+        {% endif %}
+      </div>
     </div>
-    <span class="badge badge-warn">{{ p.shared_same_wrong }} / {{ p.both_wrong }} shared wrong ({{ (p.ratio * 100)|round(1) }}%) — needs review</span>
+    <span class="badge badge-warn tabular"><span class="status-dot"></span>{{ p.shared_same_wrong }} / {{ p.both_wrong }} shared wrong ({{ (p.ratio * 100)|round(1) }}%) — needs review</span>
   </div>
-  <div class="table-wrap mt-2">
-    <table><thead><tr><th>Question</th><th>Shared Selected Wrong Option</th><th>Correct Option (Teacher View)</th></tr></thead><tbody>
-      {% for mq in p.matched_questions %}
-      <tr><td>{{ mq.prompt_text }}</td><td>{{ mq.selected_texts|join(', ') }}</td><td>{{ mq.correct_texts|join(', ') }}</td></tr>
-      {% endfor %}
-    </tbody></table>
+
+  <div class="mt-2">
+    <div class="between text-subtle" style="font-size:0.79rem;">
+      <span>Shared wrong ratio</span>
+      <span class="tabular">{{ (p.ratio * 100)|round(1) }}% (review threshold: {{ (report.min_ratio * 100)|int }}%)</span>
+    </div>
+    <div class="bar-track mt-1" style="height:8px;">
+      <div class="bar-fill bar-fill-warn" style="width: {{ [(p.ratio * 100)|round(1), 100]|min }}%;"></div>
+    </div>
+  </div>
+
+  <div class="table-wrap mt-3">
+    <table>
+      <thead><tr><th>Question</th><th>Shared Selected Wrong Option</th><th>Correct Option (Teacher View)</th></tr></thead>
+      <tbody>
+        {% for mq in p.matched_questions %}
+        <tr>
+          <td style="color:var(--ink);font-weight:500;">{{ mq.prompt_text }}</td>
+          <td><span class="badge badge-warn">{{ mq.selected_texts|join(', ') }}</span></td>
+          <td><span class="badge badge-ok">{{ mq.correct_texts|join(', ') }}</span></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
   </div>
 </div>
 {% else %}
-<div class="empty-state">No pairs met the conservative review threshold ({{ report.min_shared_wrong }}+ shared wrong &amp; &ge;{{ (report.min_ratio * 100)|int }}%).</div>
+<div class="empty-state eg-empty-card" data-reveal>
+  <svg width="28" height="28" style="color:var(--ok-ink);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+  <div style="font-weight:600;color:var(--ink);">No pairs met the conservative review threshold</div>
+  <div>Threshold: {{ report.min_shared_wrong }}+ shared wrong answers &amp; &ge;{{ (report.min_ratio * 100)|int }}% overlap across {{ report.pairs_checked }} checked pair{{ '' if report.pairs_checked == 1 else 's' }}.</div>
+</div>
 {% endfor %}
 {% endblock %}

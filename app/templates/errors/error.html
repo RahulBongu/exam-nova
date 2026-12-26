@@ -1,15 +1,40 @@
 {% extends "base.html" %}
 {% block title %}{{ code }} — {{ title }} | {{ app_name }}{% endblock %}
 {% block content %}
-<div class="panel" style="max-width:560px;margin:48px auto;text-align:center;padding:36px;">
-  <div class="mono text-subtle" style="font-size:1.1rem;margin-bottom:8px;">HTTP {{ code }}</div>
-  <h1>{{ title }}</h1>
-  <p class="mt-2" style="margin-inline:auto;">{{ message }}</p>
-  <div class="flex-row mt-3" style="justify-content:center;">
-    <a class="btn btn-primary" href="{{ url_for('main.index') }}">Return home</a>
-    {% if not current_user.is_authenticated %}
-    <a class="btn" href="{{ url_for('auth.login') }}">Sign in</a>
-    {% endif %}
+<div class="auth-wrap backdrop-section">
+  <div class="bg-grid-pattern" aria-hidden="true"></div>
+  <div class="ambient-orb" aria-hidden="true"></div>
+
+  <div data-tilt-3d data-tilt-max="4" style="position:relative;z-index:2;width:100%;max-width:520px;">
+    <div class="error-card tilt-inner">
+      <div style="display:flex;justify-content:center;margin-bottom:16px;">
+        <span class="stat-icon-chip {% if code == 403 %}chip-warn{% elif code == 404 %}chip-slate{% else %}chip-bad{% endif %}" style="width:52px;height:52px;border-radius:14px;" aria-hidden="true">
+          {% if code == 403 %}
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" style="width:24px;height:24px;"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          {% elif code == 404 %}
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" style="width:24px;height:24px;"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          {% else %}
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" style="width:24px;height:24px;"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          {% endif %}
+        </span>
+      </div>
+      <div style="margin-bottom:12px;">
+        <span class="badge badge-mono tabular" style="font-size:0.82rem;padding:4px 12px;">HTTP {{ code }}</span>
+      </div>
+      <h1>{{ title }}</h1>
+      <p class="mt-2" style="margin-inline:auto;">{{ message }}</p>
+      <div class="flex-row mt-3" style="justify-content:center;">
+        <a class="btn btn-primary btn-glare btn-arrow" href="{{ url_for('main.index') }}">
+          <span>Return home</span>
+          <span class="btn-arrow-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+          </span>
+        </a>
+        {% if not current_user.is_authenticated %}
+        <a class="btn" href="{{ url_for('auth.login') }}">Sign in</a>
+        {% endif %}
+      </div>
+    </div>
   </div>
 </div>
 {% endblock %}

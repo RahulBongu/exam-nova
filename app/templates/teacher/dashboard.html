@@ -1,42 +1,183 @@
 {% extends "base.html" %}
 {% block title %}Teacher Dashboard — {{ app_name }}{% endblock %}
 {% block topbar_label %}Teacher &amp; Invigilator Portal{% endblock %}
+{% block head_extra %}
+<style>
+  .eg-event-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 12px;
+  }
+  .eg-event-card {
+    padding: 12px 14px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: var(--surface-subtle);
+    transition: border-color 150ms ease, background 150ms ease;
+  }
+  .eg-event-card:hover {
+    border-color: var(--border-strong);
+    background: var(--surface);
+  }
+  .eg-empty-inline {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 28px 16px;
+    color: var(--ink-muted);
+    text-align: center;
+  }
+</style>
+{% endblock %}
 {% block content %}
 <div class="page-header">
-  <div><h1>Teacher Dashboard</h1><p>Manage assigned classes, exams, live monitoring, offline halls, incidents, and grading.</p></div>
+  <div>
+    <h1>Teacher Dashboard</h1>
+    <p>Manage assigned classes, exams, live monitoring, offline halls, incidents, and grading.</p>
+  </div>
   <div class="flex-row">
-    <a class="btn btn-primary" href="{{ url_for('exams.manage_exams') }}">Manage exams</a>
-    <a class="btn" href="{{ url_for('incidents.index') }}">Review incidents</a>
+    <a class="btn btn-primary btn-glare" href="{{ url_for('exams.manage_exams') }}" data-magnetic>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
+      <span>Manage exams</span>
+    </a>
+    <a class="btn" href="{{ url_for('incidents.index') }}">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+      <span>Review incidents</span>
+    </a>
   </div>
 </div>
-<div class="stat-strip">
-  <div class="stat-tile"><div class="stat-label">Assigned Exams</div><div class="stat-value">{{ exams|length }}</div></div>
-  <div class="stat-tile"><div class="stat-label">Active / Published</div><div class="stat-value">{{ active_exams_count }}</div></div>
-  <div class="stat-tile"><div class="stat-label">Completed</div><div class="stat-value">{{ completed_exams_count }}</div></div>
-  <div class="stat-tile"><div class="stat-label">Incidents Needing Review</div><div class="stat-value">{{ open_incidents }}</div></div>
-  <div class="stat-tile"><div class="stat-label">Open Support Tickets</div><div class="stat-value">{{ pending_tickets }}</div></div>
+
+<div class="stat-strip" data-reveal>
+  <div class="stat-tile" data-spotlight>
+    <div class="stat-tile-head">
+      <div class="stat-label">Assigned Exams</div>
+      <span class="stat-icon-chip" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+      </span>
+    </div>
+    <div class="stat-value tabular" data-countup="{{ exams|length }}">{{ exams|length }}</div>
+  </div>
+
+  <div class="stat-tile" data-spotlight>
+    <div class="stat-tile-head">
+      <div class="stat-label">Active / Published</div>
+      <span class="stat-icon-chip {% if active_exams_count > 0 %}chip-ok{% endif %}" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
+      </span>
+    </div>
+    <div class="stat-value tabular" data-countup="{{ active_exams_count }}">{{ active_exams_count }}</div>
+  </div>
+
+  <div class="stat-tile" data-spotlight>
+    <div class="stat-tile-head">
+      <div class="stat-label">Completed</div>
+      <span class="stat-icon-chip chip-slate" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+      </span>
+    </div>
+    <div class="stat-value tabular" data-countup="{{ completed_exams_count }}">{{ completed_exams_count }}</div>
+  </div>
+
+  <div class="stat-tile" data-spotlight>
+    <div class="stat-tile-head">
+      <div class="stat-label">Incidents Needing Review</div>
+      <span class="stat-icon-chip {% if open_incidents > 0 %}chip-warn{% else %}chip-ok{% endif %}" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      </span>
+    </div>
+    <div class="stat-value tabular" data-countup="{{ open_incidents }}">{{ open_incidents }}</div>
+  </div>
+
+  <div class="stat-tile" data-spotlight>
+    <div class="stat-tile-head">
+      <div class="stat-label">Open Support Tickets</div>
+      <span class="stat-icon-chip chip-purple" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      </span>
+    </div>
+    <div class="stat-value tabular" data-countup="{{ pending_tickets }}">{{ pending_tickets }}</div>
+  </div>
 </div>
-<div class="grid-2">
-  <div class="panel">
-    <h3>Your examinations</h3>
-    <div class="table-wrap mt-2">
-      <table><thead><tr><th>Code</th><th>Title</th><th>Status</th><th>Links</th></tr></thead><tbody>
-        {% for e in exams[:8] %}
-        <tr><td class="mono">{{ e.code }}</td><td>{{ e.title }}</td><td><span class="badge badge-info">{{ e.status }}</span></td>
-          <td class="flex-row" style="gap:6px;"><a class="btn btn-sm" href="{{ url_for('exams.exam_detail', exam_id=e.id) }}">Open</a><a class="btn btn-sm" href="{{ url_for('monitoring.live_exam', exam_id=e.id) }}">Monitor</a></td></tr>
-        {% else %}<tr><td colspan="4" class="text-subtle">No exams assigned yet.</td></tr>{% endfor %}
-      </tbody></table>
+
+<div class="grid-2" data-reveal data-reveal-delay="1">
+  <div class="panel" data-spotlight>
+    <div class="panel-header">
+      <div class="flex-row" style="gap:8px;">
+        <svg width="17" height="17" style="color:var(--primary);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="7" y1="9" x2="17" y2="9"/><line x1="7" y1="13" x2="13" y2="13"/></svg>
+        <h3>Your examinations</h3>
+      </div>
+      <a class="btn btn-sm" href="{{ url_for('exams.manage_exams') }}">All exams</a>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Code</th><th>Title</th><th>Status</th><th>Links</th></tr></thead>
+        <tbody>
+          {% for e in exams[:8] %}
+          <tr>
+            <td><span class="badge badge-mono">{{ e.code }}</span></td>
+            <td style="font-weight:560;color:var(--ink);">{{ e.title }}</td>
+            <td>
+              <span class="badge {% if e.status == 'active' %}badge-ok{% elif e.status == 'published' %}badge-info{% elif e.status == 'draft' %}badge-warn{% else %}{% endif %}">
+                <span class="status-dot"></span>{{ e.status }}
+              </span>
+            </td>
+            <td>
+              <div class="flex-row" style="gap:6px;flex-wrap:nowrap;">
+                <a class="btn btn-sm" href="{{ url_for('exams.exam_detail', exam_id=e.id) }}">Open</a>
+                <a class="btn btn-sm" href="{{ url_for('monitoring.live_exam', exam_id=e.id) }}">Monitor</a>
+              </div>
+            </td>
+          </tr>
+          {% else %}
+          <tr>
+            <td colspan="4">
+              <div class="eg-empty-inline">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                <span>No exams assigned yet.</span>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
     </div>
   </div>
-  <div class="panel">
-    <h3>Recent observed events (needs review)</h3>
-    <div class="table-wrap mt-2">
-      <table><thead><tr><th>Time</th><th>Severity</th><th>Summary</th></tr></thead><tbody>
-        {% for ev in recent_events %}
-        <tr><td class="mono tabular">{{ ev.observed_at.strftime('%m-%d %H:%M') }}</td><td><span class="badge {% if ev.severity == 'high' %}badge-bad{% elif ev.severity == 'medium' %}badge-warn{% else %}badge-info{% endif %}">{{ ev.severity }}</span></td><td>{{ ev.summary }}</td></tr>
-        {% else %}<tr><td colspan="3" class="text-subtle">No recent events.</td></tr>{% endfor %}
-      </tbody></table>
+
+  <div class="panel" data-spotlight>
+    <div class="panel-header">
+      <div class="flex-row" style="gap:8px;">
+        <svg width="17" height="17" style="color:var(--primary);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        <h3>Recent observed events (needs review)</h3>
+      </div>
+      <a class="btn btn-sm" href="{{ url_for('incidents.index') }}">Queue</a>
     </div>
+    <p class="text-subtle mb-0">Signals are neutral observations queued for human review — never automatic penalties.</p>
+
+    {% if recent_events %}
+    <div class="eg-event-list">
+      {% for ev in recent_events %}
+      <div class="eg-event-card">
+        <div class="between">
+          <div class="flex-row" style="gap:6px;">
+            <span class="badge {% if ev.severity == 'high' %}badge-bad{% elif ev.severity == 'medium' %}badge-warn{% else %}badge-info{% endif %}">
+              <span class="status-dot"></span>{{ ev.severity }}
+            </span>
+            <span class="badge">needs review</span>
+          </div>
+          <span class="mono tabular text-subtle">{{ ev.observed_at.strftime('%m-%d %H:%M') }}</span>
+        </div>
+        <div style="margin-top:6px;font-size:0.9rem;color:var(--ink);font-weight:500;">{{ ev.summary }}</div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="eg-empty-inline mt-2">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+      <span>No recent events recorded.</span>
+    </div>
+    {% endif %}
   </div>
 </div>
 {% endblock %}

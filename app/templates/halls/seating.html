@@ -1,76 +1,187 @@
 {% extends "base.html" %}
 {% block title %}Seating &amp; Papers: {{ hall.code }} — {{ app_name }}{% endblock %}
+{% block topbar_label %}Offline Hall &amp; Seating Matrix{% endblock %}
+{% block head_extra %}
+<style>
+  .eg-set-legend {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .eg-set-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 3px;
+    display: inline-block;
+    border: 1px solid rgba(15, 23, 42, 0.2);
+  }
+  .eg-set-dot-A { background: #3b82f6; }
+  .eg-set-dot-B { background: #10b981; }
+  .eg-set-dot-C { background: #f59e0b; }
+  .eg-set-dot-D { background: #8b5cf6; }
+  .eg-trace-chip {
+    display: inline-block;
+    margin-top: 6px;
+    padding: 2px 6px;
+    border-radius: 4px;
+    background: rgba(15, 23, 42, 0.06);
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.01em;
+    word-break: break-all;
+  }
+  [data-theme="dark"] .eg-trace-chip {
+    background: rgba(15, 23, 42, 0.48);
+  }
+</style>
+{% endblock %}
 {% block content %}
 <div class="page-header">
-  <div><h1>{{ hall.name }} ({{ hall.code }}) — {{ exam.title }}</h1><p>2&times;2 invariant: <code class="mono">set_index = 2*(r%2) + (c%2)</code> gives distinct sets to horizontal, vertical, and diagonal neighbors.</p></div>
+  <div>
+    <h1>{{ hall.name }} ({{ hall.code }}) — {{ exam.title }}</h1>
+    <p>2&times;2 invariant: <code class="mono">set_index = 2*(r%2) + (c%2)</code> gives distinct sets to horizontal, vertical, and diagonal neighbors.</p>
+  </div>
   <div class="flex-row no-print">
-    <a class="btn" href="{{ url_for('halls.seating_chart_pdf', exam_id=exam.id, hall_id=hall.id) }}">Seating PDF</a>
-    <a class="btn" href="{{ url_for('halls.attendance', exam_id=exam.id) }}">QR Attendance</a>
-    <a class="btn" href="{{ url_for('halls.trace_lookup') }}">Trace Code</a>
+    <a class="btn" href="{{ url_for('halls.seating_chart_pdf', exam_id=exam.id, hall_id=hall.id) }}">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      <span>Seating PDF</span>
+    </a>
+    <a class="btn" href="{{ url_for('halls.attendance', exam_id=exam.id) }}">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><line x1="14" y1="14" x2="14" y2="14.01"/><line x1="18" y1="14" x2="21" y2="14"/><line x1="14" y1="18" x2="18" y2="18"/><line x1="21" y1="18" x2="21" y2="21"/></svg>
+      <span>QR Attendance</span>
+    </a>
+    <a class="btn" href="{{ url_for('halls.trace_lookup') }}">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <span>Trace Code</span>
+    </a>
   </div>
 </div>
 
-<div class="panel no-print">
-  <div class="flex-row" style="gap:10px;">
-    <form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="auto_seat"><button class="btn btn-primary" type="submit">Auto-assign students to seats</button></form>
-    <form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="generate_papers"><button class="btn" type="submit">Generate Sets A/B/C/D &amp; Trace Codes</button></form>
-    <button class="btn" type="button" onclick="window.print()">Print chart</button>
+<div class="panel no-print" data-spotlight>
+  <div class="between" style="gap:12px;">
+    <div class="flex-row" style="gap:10px;">
+      <form method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="action" value="auto_seat">
+        <button class="btn btn-primary btn-glare" type="submit">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+          <span>Auto-assign students to seats</span>
+        </button>
+      </form>
+      <form method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="action" value="generate_papers">
+        <button class="btn" type="submit">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
+          <span>Generate Sets A/B/C/D &amp; Trace Codes</span>
+        </button>
+      </form>
+      <button class="btn" type="button" onclick="window.print()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+        <span>Print chart</span>
+      </button>
+    </div>
+
+    <button class="btn btn-sm" type="button" data-toggle-iso-seats="#seating-matrix" data-label-flat="3D Isometric View" data-label-iso="Flat 2D View" aria-pressed="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 2 7l10 5 10-5-10-5z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></svg>
+      <span data-toggle-label>3D Isometric View</span>
+    </button>
   </div>
 </div>
 
 <div class="panel">
-  <h3>Seating Matrix ({{ hall.rows }} &times; {{ hall.cols }})</h3>
-  <div class="seat-grid" style="grid-template-columns: repeat({{ hall.cols }}, minmax(140px, 1fr));">
-    {% for row in grid %}
-      {% for cell in row %}
-      {% set tc = trace_by_seat.get(cell.seat.id) if cell.seat else none %}
-      <div class="seat-cell seat-set-{{ cell.set_label }}">
-        <div class="between"><strong class="mono">{{ cell.seat.seat_label if cell.seat else '' }}</strong><span class="badge">Set {{ cell.set_label }}</span></div>
-        {% if cell.assignment %}
-          <div style="margin-top:6px;font-weight:600;">{{ cell.assignment.student.full_name }}</div>
-          <div class="mono text-subtle">{{ cell.assignment.student.student_profile.roll_number if cell.assignment.student.student_profile else cell.assignment.student.username }}</div>
-          {% if tc %}
-          <div class="mt-1"><a class="btn btn-sm no-print" href="{{ url_for('halls.download_paper_pdf', trace_id=tc.id) }}">Paper PDF</a></div>
-          <div class="mono text-subtle mt-1" style="font-size:0.7rem;">{{ tc.trace_code }}</div>
-          {% endif %}
-        {% else %}
-          <div class="text-subtle mt-1">Empty</div>
-        {% endif %}
-      </div>
-      {% endfor %}
-    {% endfor %}
-  </div>
-</div>
-
-<div class="grid-2 no-print">
-  <div class="panel">
-    <h3>Camera sources &amp; hall monitor</h3>
-    <p class="text-subtle">Configured sources are disconnected until started. Video fixtures are labelled <strong>Simulated</strong>.</p>
-    <div class="table-wrap mt-2">
-      <table><thead><tr><th>Camera</th><th>Status</th><th>Control</th></tr></thead><tbody>
-        {% for c in cameras %}
-        {% set st = cam_statuses.get(c.id) %}
-        <tr>
-          <td>{{ c.name }}{% if c.is_simulated_fixture %} <span class="badge badge-warn">Simulated</span>{% endif %}<div class="text-subtle mono">{{ c.source_type }}: {{ c.source_uri }}</div></td>
-          <td><span class="badge">{{ st.status if st else c.last_status }}</span>{% if st and st.last_error %}<div class="text-subtle">{{ st.last_error }}</div>{% endif %}</td>
-          <td>
-            {% if can_manage_cams %}
-            <div class="flex-row" style="gap:6px;">
-              <form method="post" action="{{ url_for('halls.start_camera', camera_id=c.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="exam_id" value="{{ exam.id }}"><button class="btn btn-sm btn-primary" type="submit">Start</button></form>
-              <form method="post" action="{{ url_for('halls.stop_camera', camera_id=c.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-sm" type="submit">Stop</button></form>
-            </div>
-            {% else %}<span class="text-subtle">View only</span>{% endif %}
-          </td>
-        </tr>
-        {% else %}<tr><td colspan="3" class="text-subtle">No cameras mapped to this hall. Offline exams work normally without cameras.</td></tr>{% endfor %}
-      </tbody></table>
+  <div class="panel-header" style="margin-bottom:8px;">
+    <div class="flex-row" style="gap:10px;">
+      <h3>Seating Matrix ({{ hall.rows }} &times; {{ hall.cols }})</h3>
+      <span class="badge tabular">{{ assignments|length }} seated</span>
+    </div>
+    <div class="eg-set-legend no-print" aria-label="Paper set legend">
+      <span class="badge"><span class="eg-set-dot eg-set-dot-A" style="margin-right:6px;"></span>Set A</span>
+      <span class="badge"><span class="eg-set-dot eg-set-dot-B" style="margin-right:6px;"></span>Set B</span>
+      <span class="badge"><span class="eg-set-dot eg-set-dot-C" style="margin-right:6px;"></span>Set C</span>
+      <span class="badge"><span class="eg-set-dot eg-set-dot-D" style="margin-right:6px;"></span>Set D</span>
     </div>
   </div>
 
-  <div class="panel">
-    <h3>Log manual invigilator observation</h3>
+  <div class="seat-grid-viewport">
+    <div id="seating-matrix" class="seat-grid" style="grid-template-columns: repeat({{ hall.cols }}, minmax(150px, 1fr));">
+      {% for row in grid %}
+        {% for cell in row %}
+        {% set tc = trace_by_seat.get(cell.seat.id) if cell.seat else none %}
+        <div class="seat-cell seat-set-{{ cell.set_label }}">
+          <div class="between" style="gap:6px;flex-wrap:nowrap;">
+            <strong class="mono">{{ cell.seat.seat_label if cell.seat else '' }}</strong>
+            <span class="badge">Set {{ cell.set_label }}</span>
+          </div>
+          {% if cell.assignment %}
+            <div style="margin-top:8px;font-weight:620;line-height:1.3;">{{ cell.assignment.student.full_name }}</div>
+            <div class="mono text-subtle" style="margin-top:2px;">{{ cell.assignment.student.student_profile.roll_number if cell.assignment.student.student_profile else cell.assignment.student.username }}</div>
+            {% if tc %}
+            <div class="mt-2"><a class="btn btn-sm no-print" href="{{ url_for('halls.download_paper_pdf', trace_id=tc.id) }}">Paper PDF</a></div>
+            <div class="eg-trace-chip">{{ tc.trace_code }}</div>
+            {% endif %}
+          {% else %}
+            <div class="text-subtle mt-2" style="font-style:italic;">Empty</div>
+          {% endif %}
+        </div>
+        {% endfor %}
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<div class="grid-2 no-print" data-reveal>
+  <div class="panel" data-spotlight>
+    <div class="panel-header" style="margin-bottom:8px;">
+      <div class="flex-row" style="gap:8px;">
+        <svg width="17" height="17" style="color:var(--primary);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m23 7-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
+        <h3>Camera sources &amp; hall monitor</h3>
+      </div>
+    </div>
+    <p class="text-subtle mb-0">Configured sources are disconnected until started. Video fixtures are labelled <strong>Simulated</strong>.</p>
+    <div class="table-wrap mt-2">
+      <table>
+        <thead><tr><th>Camera</th><th>Status</th><th>Control</th></tr></thead>
+        <tbody>
+          {% for c in cameras %}
+          {% set st = cam_statuses.get(c.id) %}
+          <tr>
+            <td>
+              <div style="font-weight:560;color:var(--ink);">{{ c.name }}{% if c.is_simulated_fixture %} <span class="badge badge-warn">Simulated</span>{% endif %}</div>
+              <div class="text-subtle mono">{{ c.source_type }}: {{ c.source_uri }}</div>
+            </td>
+            <td>
+              <span class="badge {% if (st.status if st else c.last_status) == 'active' %}badge-ok{% endif %}"><span class="status-dot"></span>{{ st.status if st else c.last_status }}</span>
+              {% if st and st.last_error %}<div class="text-subtle mt-1">{{ st.last_error }}</div>{% endif %}
+            </td>
+            <td>
+              {% if can_manage_cams %}
+              <div class="flex-row" style="gap:6px;flex-wrap:nowrap;">
+                <form method="post" action="{{ url_for('halls.start_camera', camera_id=c.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="exam_id" value="{{ exam.id }}"><button class="btn btn-sm btn-primary" type="submit">Start</button></form>
+                <form method="post" action="{{ url_for('halls.stop_camera', camera_id=c.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-sm" type="submit">Stop</button></form>
+              </div>
+              {% else %}<span class="text-subtle">View only</span>{% endif %}
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="3" class="text-subtle">No cameras mapped to this hall. Offline exams work normally without cameras.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="panel" data-spotlight>
+    <div class="panel-header" style="margin-bottom:8px;">
+      <div class="flex-row" style="gap:8px;">
+        <svg width="17" height="17" style="color:var(--primary);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+        <h3>Log manual invigilator observation</h3>
+      </div>
+    </div>
     <form method="post" action="{{ url_for('halls.log_manual_incident', exam_id=exam.id) }}" class="mt-2">
-      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="hall_id" value="{{ hall.id }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="hall_id" value="{{ hall.id }}">
       <div class="form-grid">
         <div class="field"><label>Student (optional)</label><select name="student_user_id"><option value="">— Unknown / General —</option>{% for a in assignments %}<option value="{{ a.student_user_id }}">{{ a.student.full_name }} ({{ a.seat.seat_label }})</option>{% endfor %}</select></div>
         <div class="field"><label>Priority</label><select name="priority"><option value="low">Low</option><option value="medium" selected>Medium</option><option value="high">High</option></select></div>
@@ -81,12 +192,18 @@
   </div>
 </div>
 
-<div class="panel no-print">
-  <h3>Seat polygon zone editor (for optional hall CV)</h3>
+<div class="panel no-print" data-spotlight>
+  <div class="panel-header" style="margin-bottom:6px;">
+    <div class="flex-row" style="gap:8px;">
+      <svg width="17" height="17" style="color:var(--primary);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 22 8.5 22 15.5 12 22 2 15.5 2 8.5 12 2"/></svg>
+      <h3>Seat polygon zone editor (for optional hall CV)</h3>
+    </div>
+  </div>
   <form method="post" class="flex-row mt-2">
-    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="save_zone">
-    <select name="seat_id" style="width:130px;">{% for s in hall.seats %}<option value="{{ s.id }}">{{ s.seat_label }}</option>{% endfor %}</select>
-    <input type="text" name="zone_polygon_json" style="flex:1;" placeholder='[[0.1,0.1],[0.3,0.1],[0.3,0.35],[0.1,0.35]]' value='[[0.05,0.05],[0.25,0.05],[0.25,0.30],[0.05,0.30]]'>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="action" value="save_zone">
+    <select name="seat_id" style="width:140px;">{% for s in hall.seats %}<option value="{{ s.id }}">{{ s.seat_label }}</option>{% endfor %}</select>
+    <input type="text" name="zone_polygon_json" style="flex:1;min-width:240px;" class="mono" placeholder='[[0.1,0.1],[0.3,0.1],[0.3,0.35],[0.1,0.35]]' value='[[0.05,0.05],[0.25,0.05],[0.25,0.30],[0.05,0.30]]'>
     <button class="btn btn-sm" type="submit">Save zone</button>
   </form>
 </div>

@@ -1,43 +1,210 @@
 {% extends "base.html" %}
 {% block title %}Reports &amp; Analytics — {{ app_name }}{% endblock %}
+{% block topbar_label %}Reports &amp; Analytics{% endblock %}
+{% block head_extra %}
+<style>
+  .eg-dist-layout {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    margin-top: 12px;
+  }
+  .eg-dist-bars {
+    flex: 1;
+    min-width: 0;
+  }
+  .eg-export-btns {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  @media (max-width: 640px) {
+    .eg-dist-layout {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+  }
+</style>
+{% endblock %}
 {% block content %}
-<div class="page-header"><div><h1>Reports &amp; Analytics</h1><p>Database-backed outcomes, incident review breakdowns, and permission-scoped exports.</p></div></div>
-<div class="stat-strip">
-  <div class="stat-tile"><div class="stat-label">Scoped Exams</div><div class="stat-value">{{ exams|length }}</div></div>
-  <div class="stat-tile"><div class="stat-label">Recorded Results</div><div class="stat-value">{{ total_results }}</div></div>
-  <div class="stat-tile"><div class="stat-label">Mean Percentage</div><div class="stat-value">{{ avg_pct }}%</div></div>
-  <div class="stat-tile"><div class="stat-label">Total Incidents</div><div class="stat-value">{{ total_incidents }}</div></div>
+<div class="page-header">
+  <div>
+    <h1>Reports &amp; Analytics</h1>
+    <p>Database-backed outcomes, incident review breakdowns, and permission-scoped exports.</p>
+  </div>
+  <span class="badge badge-info tabular"><span class="status-dot"></span>{{ exams|length }} scoped exam{{ '' if exams|length == 1 else 's' }}</span>
 </div>
-<div class="grid-2">
-  <div class="panel">
-    <h3>Score Distribution</h3>
-    {% set max_b = ([grade_buckets['0-39'], grade_buckets['40-59'], grade_buckets['60-79'], grade_buckets['80-100']]|max) or 1 %}
-    {% for label, count in grade_buckets.items() %}
-    <div class="mt-2">
-      <div class="between text-subtle"><span>{{ label }}%</span><span class="tabular">{{ count }}</span></div>
-      <div class="bar-track mt-1"><div class="bar-fill" style="width: {{ (count / max_b * 100)|round(1) }}%;"></div></div>
+
+<div class="stat-strip" data-reveal>
+  <div class="stat-tile" data-spotlight>
+    <div class="stat-tile-head">
+      <div class="stat-label">Scoped Exams</div>
+      <span class="stat-icon-chip" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+      </span>
     </div>
-    {% endfor %}
+    <div class="stat-value tabular" data-countup="{{ exams|length }}">{{ exams|length }}</div>
   </div>
-  <div class="panel">
-    <h3>Incident Review Outcomes</h3>
-    <div class="table-wrap mt-2"><table><thead><tr><th>Status</th><th>Count</th></tr></thead><tbody>
-      {% for k, v in status_counts.items() %}<tr><td>{{ k.replace('_', ' ') }}</td><td class="tabular">{{ v }}</td></tr>
-      {% else %}<tr><td colspan="2" class="text-subtle">No incidents recorded yet.</td></tr>{% endfor %}
-    </tbody></table></div>
+
+  <div class="stat-tile" data-spotlight>
+    <div class="stat-tile-head">
+      <div class="stat-label">Recorded Results</div>
+      <span class="stat-icon-chip chip-ok" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+      </span>
+    </div>
+    <div class="stat-value tabular" data-countup="{{ total_results }}">{{ total_results }}</div>
+  </div>
+
+  <div class="stat-tile" data-spotlight>
+    <div class="stat-tile-head">
+      <div class="stat-label">Mean Percentage</div>
+      <span class="stat-icon-chip chip-purple" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="5" x2="5" y2="19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg>
+      </span>
+    </div>
+    <div class="stat-value tabular" data-countup="{{ avg_pct }}" data-decimals="1" data-suffix="%">{{ avg_pct }}%</div>
+  </div>
+
+  <div class="stat-tile" data-spotlight>
+    <div class="stat-tile-head">
+      <div class="stat-label">Total Incidents</div>
+      <span class="stat-icon-chip {% if total_incidents > 0 %}chip-warn{% else %}chip-slate{% endif %}" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      </span>
+    </div>
+    <div class="stat-value tabular" data-countup="{{ total_incidents }}">{{ total_incidents }}</div>
   </div>
 </div>
-<div class="panel">
-  <h3>Exam Exports (Audited)</h3>
-  <div class="table-wrap mt-2"><table><thead><tr><th>Exam</th><th>Results</th><th>Incidents</th><th>Attendance</th></tr></thead><tbody>
-    {% for e in exams %}
-    <tr>
-      <td>{{ e.code }} — {{ e.title }}</td>
-      <td><a class="btn btn-sm" href="{{ url_for('reports.export_results', exam_id=e.id, format='csv') }}">CSV</a> <a class="btn btn-sm" href="{{ url_for('reports.export_results', exam_id=e.id, format='xlsx') }}">XLSX</a> <a class="btn btn-sm" href="{{ url_for('reports.export_results', exam_id=e.id, format='pdf') }}">PDF</a></td>
-      <td><a class="btn btn-sm" href="{{ url_for('reports.export_incidents', exam_id=e.id, format='csv') }}">CSV</a> <a class="btn btn-sm" href="{{ url_for('reports.export_incidents', exam_id=e.id, format='pdf') }}">PDF</a></td>
-      <td><a class="btn btn-sm" href="{{ url_for('reports.export_attendance', exam_id=e.id, format='csv') }}">CSV</a> <a class="btn btn-sm" href="{{ url_for('reports.export_attendance', exam_id=e.id, format='xlsx') }}">XLSX</a></td>
-    </tr>
-    {% else %}<tr><td colspan="4" class="text-subtle">No exams available to export.</td></tr>{% endfor %}
-  </tbody></table></div>
+
+{% set ring_pct = [[avg_pct|round(0)|int, 0]|max, 100]|min %}
+{% set ring_circ = 301.59 %}
+{% set ring_offset = (ring_circ * (1 - (ring_pct / 100)))|round(2) %}
+{% set max_b = ([grade_buckets['0-39'], grade_buckets['40-59'], grade_buckets['60-79'], grade_buckets['80-100']]|max) or 1 %}
+
+<div class="grid-2" data-reveal data-reveal-delay="1">
+  <div class="panel" data-spotlight>
+    <div class="panel-header" style="margin-bottom:6px;">
+      <div class="flex-row" style="gap:8px;">
+        <svg width="17" height="17" style="color:var(--primary);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        <h3>Score Distribution</h3>
+      </div>
+      <span class="badge tabular">{{ total_results }} total</span>
+    </div>
+
+    <div class="eg-dist-layout">
+      <div class="ring-gauge ring-gauge-lg">
+        <svg class="ring-gauge-svg" viewBox="0 0 120 120" role="img" aria-label="Mean percentage {{ avg_pct }} percent">
+          <circle class="ring-gauge-track" cx="60" cy="60" r="48"></circle>
+          <circle class="ring-gauge-fill {% if avg_pct >= 60 %}ring-ok{% elif avg_pct >= 40 %}ring-warn{% else %}ring-bad{% endif %}"
+                  cx="60" cy="60" r="48"
+                  stroke-dasharray="{{ ring_circ }}"
+                  stroke-dashoffset="{{ ring_offset }}"
+                  data-ring-progress="{{ ring_pct }}"></circle>
+        </svg>
+        <div class="ring-gauge-center">
+          <span class="ring-gauge-value" style="font-size:1.25rem;" data-countup="{{ avg_pct }}" data-decimals="1" data-suffix="%">{{ avg_pct }}%</span>
+          <span class="ring-gauge-label">Mean score</span>
+        </div>
+      </div>
+
+      <div class="eg-dist-bars">
+        {% for label, count in grade_buckets.items() %}
+        {% set bar_cls = 'bar-fill-bad' if label == '0-39' else ('bar-fill-warn' if label == '40-59' else ('bar-fill-info' if label == '60-79' else 'bar-fill-ok')) %}
+        <div class="{% if not loop.first %}mt-2{% endif %}">
+          <div class="between text-subtle" style="font-size:0.83rem;">
+            <span style="font-weight:560;color:var(--ink);">{{ label }}%</span>
+            <span class="tabular">{{ count }} student{{ '' if count == 1 else 's' }}</span>
+          </div>
+          <div class="bar-track mt-1">
+            <div class="bar-fill {{ bar_cls }}" style="width: {{ (count / max_b * 100)|round(1) }}%;"></div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <div class="panel" data-spotlight>
+    <div class="panel-header" style="margin-bottom:8px;">
+      <div class="flex-row" style="gap:8px;">
+        <svg width="17" height="17" style="color:var(--primary);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        <h3>Incident Review Outcomes</h3>
+      </div>
+      <span class="badge tabular">{{ total_incidents }} total</span>
+    </div>
+    <div class="table-wrap mt-2">
+      <table>
+        <thead><tr><th>Status</th><th style="width:45%;">Share</th><th style="text-align:right;">Count</th></tr></thead>
+        <tbody>
+          {% for k, v in status_counts.items() %}
+          {% set share = ((v / total_incidents) * 100)|round(0)|int if total_incidents else 0 %}
+          <tr>
+            <td>
+              <span class="badge {% if k in ('false_positive', 'resolved', 'dismissed', 'cleared') %}badge-ok{% elif k in ('escalated',) %}badge-bad{% elif k in ('needs_review', 'under_review') %}badge-warn{% else %}badge-info{% endif %}">
+                <span class="status-dot"></span>{{ k.replace('_', ' ') }}
+              </span>
+            </td>
+            <td>
+              <div class="bar-track" style="height:7px;">
+                <div class="bar-fill" style="width: {{ share }}%;"></div>
+              </div>
+            </td>
+            <td class="tabular" style="text-align:right;font-weight:600;">{{ v }}</td>
+          </tr>
+          {% else %}
+          <tr><td colspan="3" class="text-subtle">No incidents recorded yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div class="panel" data-spotlight data-reveal data-reveal-delay="2">
+  <div class="panel-header" style="margin-bottom:8px;">
+    <div class="flex-row" style="gap:8px;">
+      <svg width="17" height="17" style="color:var(--primary);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      <h3>Exam Exports (Audited)</h3>
+    </div>
+    <span class="badge badge-mono">Every download logged</span>
+  </div>
+  <div class="table-wrap mt-2">
+    <table>
+      <thead><tr><th>Exam</th><th>Results</th><th>Incidents</th><th>Attendance</th></tr></thead>
+      <tbody>
+        {% for e in exams %}
+        <tr>
+          <td>
+            <div style="font-weight:600;color:var(--ink);">{{ e.title }}</div>
+            <div class="text-subtle mono">{{ e.code }}</div>
+          </td>
+          <td>
+            <div class="eg-export-btns">
+              <a class="btn btn-sm" href="{{ url_for('reports.export_results', exam_id=e.id, format='csv') }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span>CSV</span></a>
+              <a class="btn btn-sm" href="{{ url_for('reports.export_results', exam_id=e.id, format='xlsx') }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span>XLSX</span></a>
+              <a class="btn btn-sm" href="{{ url_for('reports.export_results', exam_id=e.id, format='pdf') }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span>PDF</span></a>
+            </div>
+          </td>
+          <td>
+            <div class="eg-export-btns">
+              <a class="btn btn-sm" href="{{ url_for('reports.export_incidents', exam_id=e.id, format='csv') }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span>CSV</span></a>
+              <a class="btn btn-sm" href="{{ url_for('reports.export_incidents', exam_id=e.id, format='pdf') }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span>PDF</span></a>
+            </div>
+          </td>
+          <td>
+            <div class="eg-export-btns">
+              <a class="btn btn-sm" href="{{ url_for('reports.export_attendance', exam_id=e.id, format='csv') }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span>CSV</span></a>
+              <a class="btn btn-sm" href="{{ url_for('reports.export_attendance', exam_id=e.id, format='xlsx') }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span>XLSX</span></a>
+            </div>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="4" class="text-subtle">No exams available to export.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
 </div>
 {% endblock %}

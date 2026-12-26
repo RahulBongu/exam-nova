@@ -2,25 +2,76 @@
 {% set public_chrome = true %}
 {% block title %}Privacy &amp; Monitoring Policy — {{ app_name }}{% endblock %}
 {% block public_content %}
-<div class="page-content" style="max-width:860px;">
-  <h1>Privacy &amp; Monitoring Policy</h1>
-  <p class="mt-2">Smart ExamGuard is built for transparent, proportionate academic integrity operations.</p>
-  <div class="panel mt-3">
-    <h3>What is collected during monitored online exams</h3>
-    <ul>
+<div class="page-content" style="max-width:880px;">
+  <div class="page-header" data-reveal>
+    <div style="display:flex;align-items:flex-start;gap:14px;">
+      <span class="stat-icon-chip" style="margin-top:2px;" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+      </span>
+      <div>
+        <h1>Privacy &amp; Monitoring Policy</h1>
+        <p>Smart ExamGuard is built for transparent, proportionate academic integrity operations.</p>
+      </div>
+    </div>
+    <span class="badge badge-info tabular">Default retention: {{ retention_days }} days</span>
+  </div>
+
+  <div class="editorial-card mb-3" data-spotlight data-reveal>
+    <div class="between mb-2">
+      <div class="flex-row" style="gap:10px;">
+        <span class="stat-icon-chip" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+        </span>
+        <h3 class="mb-0">What is collected during monitored online exams</h3>
+      </div>
+      <span class="badge">Disclosed pre-exam</span>
+    </div>
+    <ul style="margin:0;padding-left:20px;color:var(--ink-muted);display:flex;flex-direction:column;gap:8px;">
       <li>Exam interaction events such as tab visibility changes, fullscreen exits, clipboard shortcut attempts, session heartbeats, and concurrent sign-in conflicts.</li>
       <li>When camera monitoring is enabled and acknowledged: low-resolution live preview snapshots kept only in memory (not saved permanently) and a single JPEG snapshot for qualifying review events.</li>
       <li>If microphone level checks are enabled: transient local sound-level measurements only. Zero audio recordings are captured or transmitted.</li>
     </ul>
   </div>
-  <div class="panel">
-    <h3>Human review and retention</h3>
-    <p>Monitoring events are observations marked <strong>needs review</strong>, never proof of misconduct. No student is penalized, blocked, or re-graded automatically. Students may submit explanations or appeals on any formal notice.</p>
-    <p>Default evidence retention is <strong>{{ retention_days }} days</strong>. Expired evidence outside open/escalated cases and retention holds is purged by the retention command, leaving only non-sensitive deletion metadata.</p>
+
+  <div class="editorial-grid mb-3" data-reveal>
+    <div class="editorial-card" data-spotlight>
+      <div class="between mb-2">
+        <div class="flex-row" style="gap:10px;">
+          <span class="stat-icon-chip chip-ok" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+          </span>
+          <h3 class="mb-0">Human review and retention</h3>
+        </div>
+        <span class="badge badge-ok">No auto-penalties</span>
+      </div>
+      <p>Monitoring events are observations marked <strong>needs review</strong>, never proof of misconduct. No student is penalized, blocked, or re-graded automatically. Students may submit explanations or appeals on any formal notice.</p>
+      <p class="mb-0">Default evidence retention is <strong>{{ retention_days }} days</strong>. Expired evidence outside open/escalated cases and retention holds is purged by the retention command, leaving only non-sensitive deletion metadata.</p>
+    </div>
+
+    <div class="editorial-card" data-spotlight>
+      <div class="between mb-2">
+        <div class="flex-row" style="gap:10px;">
+          <span class="stat-icon-chip chip-warn" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          </span>
+          <h3 class="mb-0">Technical limitations</h3>
+        </div>
+        <span class="badge badge-warn">Plain disclosure</span>
+      </div>
+      <p class="mb-0">A standard web browser cannot reliably detect every external application, OS process, secondary screen, or device outside camera view. Smart ExamGuard discloses this plainly and never claims complete browser lockdown.</p>
+    </div>
   </div>
-  <div class="panel">
-    <h3>Technical limitations</h3>
-    <p>A standard web browser cannot reliably detect every external application, OS process, secondary screen, or device outside camera view. Smart ExamGuard discloses this plainly and never claims complete browser lockdown.</p>
+
+  <div class="flex-row mt-3" style="justify-content:space-between;" data-reveal>
+    <a class="btn btn-sm" href="{{ url_for('main.features') }}">Platform capabilities</a>
+    {% if not current_user.is_authenticated %}
+    <a class="btn btn-primary btn-sm btn-glare btn-arrow" href="{{ url_for('auth.login') }}">
+      <span>Sign in</span>
+      <span class="btn-arrow-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+      </span>
+    </a>
+    {% endif %}
   </div>
 </div>
 {% endblock %}

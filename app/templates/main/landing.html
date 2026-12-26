@@ -2,42 +2,348 @@
 {% set public_chrome = true %}
 {% block title %}Smart ExamGuard — Online &amp; Offline Examination Platform{% endblock %}
 {% block public_content %}
-<section class="hero">
-  <div>
-    <h1>Human-centered examination management for online and hall exams.</h1>
-    <p class="hero-lead">
-      Run scheduled online assessments, four-set printed hall examinations, QR attendance, anti-leak trace lookups, and calm review workflows in one local-first platform — with no cloud lock-in and no automated accusations.
-    </p>
-    <div class="hero-actions">
-      <a class="btn btn-primary" href="{{ url_for('auth.login', role='student') }}">Student sign in</a>
-      <a class="btn" href="{{ url_for('auth.login', role='teacher') }}">Teacher / Invigilator</a>
-      <a class="btn" href="{{ url_for('auth.login', role='admin') }}">Administrator</a>
+<div class="public-hero-wrap">
+  <div class="bg-grid-pattern" aria-hidden="true"></div>
+  <div class="ambient-orb" aria-hidden="true"></div>
+
+  <section class="hero backdrop-content">
+    <div data-reveal>
+      <h1>Examination integrity, designed for humans.</h1>
+      <p class="hero-lead">
+        Run scheduled online assessments, four-set printed hall examinations, QR attendance, anti-leak trace lookups, and calm human review in one offline-first platform — with no cloud lock-in and no automated accusations.
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn-primary btn-lg btn-glare btn-arrow" data-magnetic href="{{ url_for('auth.login', role='student') }}">
+          <span>Student sign in</span>
+          <span class="btn-arrow-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
+          </span>
+        </a>
+        <a class="btn btn-lg" data-magnetic href="{{ url_for('auth.login', role='teacher') }}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <span>Teacher / Invigilator</span>
+        </a>
+        <a class="btn btn-lg" data-magnetic href="{{ url_for('auth.login', role='admin') }}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+          <span>Administrator</span>
+        </a>
+      </div>
+      <div class="hero-meta-note" style="gap:8px 18px;">
+        <span style="display:inline-flex;align-items:center;gap:6px;">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          Institution-provisioned accounts
+        </span>
+        <span style="display:inline-flex;align-items:center;gap:6px;">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>
+          Public registration is disabled
+        </span>
+      </div>
     </div>
-    <p class="text-subtle mt-2">Accounts are provisioned by your institution. Public registration is disabled.</p>
+
+    <div data-tilt-3d data-reveal>
+      <div class="hero-stage tilt-inner">
+        <span class="stage-chip stage-chip-tl z-layer-2" style="align-self:flex-start;">
+          <span class="pulse-dot" aria-hidden="true"></span>
+          Human Review Only
+        </span>
+        <span class="stage-chip stage-chip-tr z-layer-1" style="align-self:flex-start;">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          Zero Cloud Keys
+        </span>
+
+        <div class="hero-stage-canvas">
+          <canvas data-eg-3d-shield width="520" height="360" aria-label="Interactive 3D orbital integrity shield visualization"></canvas>
+        </div>
+
+        <span class="stage-chip stage-chip-bl z-layer-1" style="align-self:flex-start;">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+          Local MediaPipe READY
+        </span>
+      </div>
+    </div>
+  </section>
+</div>
+
+<section class="preview-section" aria-label="Live console preview illustration" data-reveal>
+  <div class="preview-wrap">
+    <div data-tilt-3d data-tilt-max="3">
+      <div class="preview-frame border-beam border-beam-subtle tilt-inner">
+        <div class="preview-topbar">
+          <div class="flex-row" style="gap:10px;">
+            <span class="preview-dots" aria-hidden="true">
+              <span class="preview-dot"></span>
+              <span class="preview-dot"></span>
+              <span class="preview-dot"></span>
+            </span>
+            <span class="mono" style="font-size:0.78rem;color:#cbd5e1;">live-console &middot; Illustrative Preview</span>
+          </div>
+          <span style="font-size:0.76rem;color:#cbd5e1;display:inline-flex;align-items:center;gap:7px;">
+            <span class="pulse-dot" aria-hidden="true"></span>
+            Local LAN WebSocket
+          </span>
+        </div>
+
+        <div class="preview-body">
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;">
+            <div class="preview-tile">
+              <div style="aspect-ratio:16/8;border-radius:8px;background:#090f1d;border:1px solid rgba(148,163,184,0.14);display:flex;align-items:center;justify-content:center;color:#cbd5e1;margin-bottom:10px;">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M20 21a8 8 0 0 0-16 0"/></svg>
+              </div>
+              <div class="between" style="gap:6px;">
+                <span class="monitor-strong" style="font-size:0.85rem;font-weight:600;">Candidate 014</span>
+                <span class="mono" style="font-size:0.73rem;color:#6ee7b7;">Active</span>
+              </div>
+              <div class="mono monitor-muted" style="font-size:0.73rem;margin-top:2px;">Seat A-12 &middot; Q14/30</div>
+            </div>
+
+            <div class="preview-tile">
+              <div style="aspect-ratio:16/8;border-radius:8px;background:#090f1d;border:1px solid rgba(148,163,184,0.14);display:flex;align-items:center;justify-content:center;color:#cbd5e1;margin-bottom:10px;">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M20 21a8 8 0 0 0-16 0"/></svg>
+              </div>
+              <div class="between" style="gap:6px;">
+                <span class="monitor-strong" style="font-size:0.85rem;font-weight:600;">Candidate 019</span>
+                <span class="mono" style="font-size:0.73rem;color:#6ee7b7;">Active</span>
+              </div>
+              <div class="mono monitor-muted" style="font-size:0.73rem;margin-top:2px;">Seat B-04 &middot; Q11/30</div>
+            </div>
+
+            <div class="preview-tile" style="border-color:rgba(245,158,11,0.42);">
+              <div style="aspect-ratio:16/8;border-radius:8px;background:#090f1d;border:1px solid rgba(245,158,11,0.22);display:flex;align-items:center;justify-content:center;color:#fde68a;margin-bottom:10px;">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+              </div>
+              <div class="between" style="gap:6px;">
+                <span class="monitor-strong" style="font-size:0.85rem;font-weight:600;">Candidate 027</span>
+                <span class="mono" style="font-size:0.73rem;color:#fde68a;">Needs review</span>
+              </div>
+              <div class="mono monitor-muted" style="font-size:0.73rem;margin-top:2px;">Tab unfocused &middot; Pending check</div>
+            </div>
+
+            <div class="preview-tile">
+              <div style="aspect-ratio:16/8;border-radius:8px;background:#090f1d;border:1px solid rgba(148,163,184,0.14);display:flex;align-items:center;justify-content:center;color:#cbd5e1;margin-bottom:10px;">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M20 21a8 8 0 0 0-16 0"/></svg>
+              </div>
+              <div class="between" style="gap:6px;">
+                <span class="monitor-strong" style="font-size:0.85rem;font-weight:600;">Candidate 031</span>
+                <span class="mono" style="font-size:0.73rem;color:#6ee7b7;">Active</span>
+              </div>
+              <div class="mono monitor-muted" style="font-size:0.73rem;margin-top:2px;">Seat D-11 &middot; Q16/30</div>
+            </div>
+          </div>
+
+          <div class="preview-tile" style="background:#0d1426;display:flex;flex-direction:column;gap:10px;">
+            <div class="between">
+              <span class="monitor-strong" style="font-size:0.83rem;font-weight:650;">Review stream</span>
+              <span class="mono monitor-muted" style="font-size:0.72rem;">30s cooldown</span>
+            </div>
+            <div class="feed-item">
+              <div class="between">
+                <span class="monitor-strong" style="font-weight:600;">Tab unfocused</span>
+                <span class="mono" style="color:#fde68a;font-size:0.72rem;">Needs review</span>
+              </div>
+              <div class="monitor-muted" style="margin-top:4px;font-size:0.78rem;">Candidate 027 &middot; Human review required</div>
+            </div>
+            <div class="feed-item">
+              <div class="between">
+                <span class="monitor-strong" style="font-weight:600;">Heartbeat restored</span>
+                <span class="mono" style="color:#6ee7b7;font-size:0.72rem;">Logged</span>
+              </div>
+              <div class="monitor-muted" style="margin-top:4px;font-size:0.78rem;">Candidate 014 &middot; Session connected</div>
+            </div>
+            <div class="feed-item">
+              <div class="between">
+                <span class="monitor-strong" style="font-weight:600;">Retention policy</span>
+                <span class="mono" style="color:#bfdbfe;font-size:0.72rem;">Active</span>
+              </div>
+              <div class="monitor-muted" style="margin-top:4px;font-size:0.78rem;">Default expiry: 30 days</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="float-toast-card z-layer-2 float-gentle">
+      <span class="pulse-dot pulse-dot-amber" style="margin-top:5px;" aria-hidden="true"></span>
+      <div style="font-size:0.83rem;line-height:1.4;">
+        <div style="font-weight:640;color:var(--ink);">Tab unfocused &middot; Needs review</div>
+        <div class="text-subtle" style="font-size:0.78rem;">Pending human check &middot; Zero automatic penalties</div>
+      </div>
+    </div>
   </div>
-  <div class="principle-panel">
-    <h3>Design principles</h3>
-    <ul class="principle-list">
-      <li><span class="badge badge-info">Review only</span><span>Monitoring events are signals requiring human judgment — never automatic penalties or guilt labels.</span></li>
-      <li><span class="badge badge-ok">Local-first</span><span>Core exams, PDFs, QR check-in, reports, and grading operate offline with SQLite and local assets.</span></li>
-      <li><span class="badge">Least privilege</span><span>Strict server-side access checks isolate every role, class, exam, evidence file, and student record.</span></li>
-      <li><span class="badge">Privacy by default</span><span>No continuous webcam video or audio recording. Event evidence expires automatically under retention policy.</span></li>
-    </ul>
+  <p class="text-subtle mt-1" style="text-align:center;max-width:none;margin-inline:auto;">Illustrative mock interface showing neutral review wording. No live student data is shown.</p>
+</section>
+
+<section class="metrics-band" aria-label="Platform specifications" data-reveal>
+  <div class="metrics-grid">
+    <div class="metric-item">
+      <div class="metric-value" data-countup="3">3</div>
+      <div class="metric-label">Role Portals</div>
+      <div class="metric-sub">Student, Teacher / Invigilator, Admin</div>
+    </div>
+    <div class="metric-item">
+      <div class="metric-value" data-countup="4">4</div>
+      <div class="metric-label">Paper Sets (2&times;2)</div>
+      <div class="metric-sub">Neighbor-safe A / B / C / D invariant</div>
+    </div>
+    <div class="metric-item">
+      <div class="metric-value" data-countup="5">5</div>
+      <div class="metric-label">Question Types</div>
+      <div class="metric-sub">Single, multi, T/F, short &amp; long answer</div>
+    </div>
+    <div class="metric-item">
+      <div class="metric-value" data-countup="30">30</div>
+      <div class="metric-label">Days Default Retention</div>
+      <div class="metric-sub">Automatic purge outside active holds</div>
+    </div>
   </div>
 </section>
 
-<section class="feature-grid" aria-label="Core modules">
-  <div class="section-band">
-    <h3>Online Examination Engine</h3>
-    <p class="mt-1">Question banks with five question types, immutable attempt snapshots, option shuffling by stable IDs, authoritative server timers, autosave, and audited grading.</p>
+<section class="section-container" aria-label="Core modules">
+  <div class="between section-heading" style="max-width:none;" data-reveal>
+    <div>
+      <h2>Unified workflows for digital and paper halls</h2>
+      <p class="mb-0">One role-isolated data model spans authoring, live observation, physical seating, and audited reporting.</p>
+    </div>
+    <a class="btn btn-sm" href="{{ url_for('main.features') }}">Compare capabilities</a>
   </div>
-  <div class="section-band">
-    <h3>Offline Halls &amp; Paper Tracing</h3>
-    <p class="mt-1">2&times;2 A/B/C/D seating patterns, ReportLab printable exam PDFs with QR and faint watermarks, teacher-only trace-code lookups, and OpenCV QR attendance with manual fallback.</p>
+
+  <div class="bento-grid" data-reveal>
+    <article class="bento-card bento-span-2" data-spotlight data-tilt-3d data-tilt-max="4">
+      <div class="tilt-inner">
+        <div>
+          <div class="bento-card-head">
+            <span class="bento-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8"/><path d="M8 17h5"/></svg>
+            </span>
+            <span class="badge badge-info">Online Exams</span>
+          </div>
+          <h3 class="mt-2">Online Exam Engine</h3>
+          <p class="mt-1 mb-0">Immutable attempt snapshots ensure question-bank edits never disturb live sittings. Stable option IDs keep shuffled answers consistent for autosave, authoritative server timers, negative marking, and audited grading.</p>
+        </div>
+        <div class="bento-visual">
+          <div class="between" style="gap:8px;margin-bottom:8px;">
+            <span class="mono" style="font-size:0.78rem;color:var(--ink-muted);">attempt_snapshot.locked</span>
+            <span class="badge badge-ok badge-mono">Autosave OK</span>
+          </div>
+          <div class="flex-row" style="gap:6px;">
+            <span class="badge badge-mono">Single / Multi</span>
+            <span class="badge badge-mono">True / False</span>
+            <span class="badge badge-mono">Short / Long</span>
+            <span class="badge badge-mono">Server timer</span>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <article class="bento-card" data-spotlight data-tilt-3d data-tilt-max="5">
+      <div class="tilt-inner">
+        <div>
+          <div class="bento-card-head">
+            <span class="bento-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 12h18"/><path d="M12 3v18"/></svg>
+            </span>
+            <span class="badge">Offline Halls</span>
+          </div>
+          <h3 class="mt-2">Offline Halls &amp; Watermarked PDFs</h3>
+          <p class="mt-1 mb-0">Four-set seating guarantees no orthogonal neighbor shares the same paper set. Printable ReportLab PDFs include QR trace codes and faint watermarks with manual check-in fallback.</p>
+        </div>
+        <div class="bento-visual" style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+          <div style="display:grid;grid-template-columns:repeat(2,42px);gap:6px;" aria-label="2 by 2 paper set matrix">
+            <span class="seat-set-A mono" style="text-align:center;padding:7px 0;border-radius:6px;border:1px solid #93c5fd;font-size:0.78rem;font-weight:700;">A</span>
+            <span class="seat-set-B mono" style="text-align:center;padding:7px 0;border-radius:6px;border:1px solid #6ee7b7;font-size:0.78rem;font-weight:700;">B</span>
+            <span class="seat-set-C mono" style="text-align:center;padding:7px 0;border-radius:6px;border:1px solid #fcd34d;font-size:0.78rem;font-weight:700;">C</span>
+            <span class="seat-set-D mono" style="text-align:center;padding:7px 0;border-radius:6px;border:1px solid #c4b5fd;font-size:0.78rem;font-weight:700;">D</span>
+          </div>
+          <code class="mono" style="font-size:0.76rem;">2*(r%2)+(c%2)</code>
+        </div>
+      </div>
+    </article>
+
+    <article class="bento-card" data-spotlight data-tilt-3d data-tilt-max="5">
+      <div class="tilt-inner">
+        <div>
+          <div class="bento-card-head">
+            <span class="bento-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>
+            </span>
+            <span class="badge badge-warn">Review Lifecycle</span>
+          </div>
+          <h3 class="mt-2">Fair Review Lifecycle</h3>
+          <p class="mt-1 mb-0">Every observation is marked for human judgment — never automatic penalties or guilt labels. Private evidence, student responses, and conservative similarity reports stay access-controlled.</p>
+        </div>
+        <div class="bento-visual">
+          <div class="flex-row" style="gap:6px;">
+            <span class="badge">Observed</span>
+            <span class="text-subtle" aria-hidden="true">&rarr;</span>
+            <span class="badge badge-warn">Needs review</span>
+            <span class="text-subtle" aria-hidden="true">&rarr;</span>
+            <span class="badge badge-ok">Decision</span>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <article class="bento-card bento-span-2" data-spotlight>
+      <div>
+        <div class="bento-card-head">
+          <span class="bento-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          </span>
+          <span class="badge badge-ok">Local Pipeline</span>
+        </div>
+        <h3 class="mt-2">Local Vision Pipeline</h3>
+        <p class="mt-1 mb-0">Optional local MediaPipe checks and browser signals stay on your institutional network with 30-second cooldowns and zero cloud keys. When hardware or models are absent, exams degrade gracefully without blocking candidates.</p>
+      </div>
+
+      <div class="bento-visual pipeline-wrap">
+        <svg class="pipeline-svg" viewBox="0 0 680 108" role="img" aria-label="Flow from Student to Local Check to Live Console to Human Review">
+          <path d="M 122 54 C 155 54, 158 54, 192 54" class="beam-path-base"/>
+          <path d="M 122 54 C 155 54, 158 54, 192 54" class="beam-path"/>
+          <path d="M 312 54 C 344 54, 348 54, 378 54" class="beam-path-base"/>
+          <path d="M 312 54 C 344 54, 348 54, 378 54" class="beam-path beam-path-slow"/>
+          <path d="M 498 54 C 526 54, 530 54, 554 54" class="beam-path-base"/>
+          <path d="M 498 54 C 526 54, 530 54, 554 54" class="beam-path beam-path-ok"/>
+
+          <g>
+            <rect x="8" y="22" width="114" height="64" rx="12" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="1.2"/>
+            <text x="65" y="49" text-anchor="middle" fill="var(--ink)" font-size="12" font-weight="650">Student</text>
+            <text x="65" y="67" text-anchor="middle" fill="var(--ink-subtle)" font-size="10">Browser events</text>
+          </g>
+          <g>
+            <rect x="192" y="22" width="120" height="64" rx="12" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="1.2"/>
+            <text x="252" y="49" text-anchor="middle" fill="var(--ink)" font-size="12" font-weight="650">Local Check</text>
+            <text x="252" y="67" text-anchor="middle" fill="var(--ink-subtle)" font-size="10">MediaPipe / 30s</text>
+          </g>
+          <g>
+            <rect x="378" y="22" width="120" height="64" rx="12" fill="var(--surface)" stroke="var(--primary)" stroke-width="1.4"/>
+            <text x="438" y="49" text-anchor="middle" fill="var(--ink)" font-size="12" font-weight="650">Live Console</text>
+            <text x="438" y="67" text-anchor="middle" fill="var(--ink-subtle)" font-size="10">Memory preview</text>
+          </g>
+          <g>
+            <rect x="554" y="22" width="118" height="64" rx="12" fill="var(--surface)" stroke="var(--ok-border)" stroke-width="1.4"/>
+            <text x="613" y="49" text-anchor="middle" fill="var(--ink)" font-size="12" font-weight="650">Human Review</text>
+            <text x="613" y="67" text-anchor="middle" fill="var(--ink-subtle)" font-size="10">Appealable log</text>
+          </g>
+        </svg>
+      </div>
+    </article>
   </div>
-  <div class="section-band">
-    <h3>Fair Incident Review &amp; Collusion Checks</h3>
-    <p class="mt-1">Structured review lifecycle, private access-controlled evidence, student response/appeal workflows, and conservative statistical review reports over stable option keys.</p>
+</section>
+
+<section class="cta-band" data-reveal>
+  <div class="cta-band-inner" data-spotlight>
+    <div>
+      <h2>Transparent by policy, local by architecture.</h2>
+      <p class="mt-1 mb-0">Review data collection limits, retention rules, and online versus offline capabilities before your next sitting.</p>
+    </div>
+    <div class="flex-row">
+      <a class="btn" href="{{ url_for('main.privacy') }}">Privacy policy</a>
+      <a class="btn btn-primary btn-glare btn-arrow" data-magnetic href="{{ url_for('auth.login') }}">
+        <span>Sign in</span>
+        <span class="btn-arrow-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+        </span>
+      </a>
+    </div>
   </div>
 </section>
 {% endblock %}

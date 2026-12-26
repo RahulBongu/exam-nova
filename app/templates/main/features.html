@@ -2,30 +2,202 @@
 {% set public_chrome = true %}
 {% block title %}Features — {{ app_name }}{% endblock %}
 {% block public_content %}
-<div class="page-content" style="max-width:1040px;">
-  <div class="page-header">
-    <div>
-      <h1>Platform capabilities</h1>
-      <p>Unified data model across online exams, physical halls, monitoring signals, and academic reporting.</p>
+<div class="backdrop-section">
+  <div class="bg-grid-pattern" aria-hidden="true"></div>
+  <div class="ambient-orb" aria-hidden="true"></div>
+
+  <div class="page-content backdrop-content" style="max-width:1120px;">
+    <div class="page-header" data-reveal>
+      <div>
+        <h1>Platform capabilities</h1>
+        <p>Unified data model across online exams, physical halls, monitoring signals, and academic reporting.</p>
+      </div>
+      <div class="flex-row">
+        <a class="btn" href="{{ url_for('main.privacy') }}">Privacy policy</a>
+        <a class="btn btn-primary btn-glare btn-arrow" data-magnetic href="{{ url_for('auth.login') }}">
+          <span>Sign in</span>
+          <span class="btn-arrow-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+          </span>
+        </a>
+      </div>
     </div>
-    <a class="btn btn-primary" href="{{ url_for('auth.login') }}">Sign in</a>
-  </div>
-  <div class="grid-2">
-    <div class="panel">
-      <h3>Academic &amp; Role Administration</h3>
-      <p class="mt-1">Departments, classes, subjects, teacher assignments, student enrollments, CSV bulk import with row-level validation, audit logs, and optional TOTP two-factor authentication.</p>
+
+    <div class="bento-grid" data-reveal>
+      <article class="bento-card bento-span-2" data-spotlight data-tilt-3d data-tilt-max="4">
+        <div class="tilt-inner">
+          <div>
+            <div class="bento-card-head">
+              <span class="bento-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+              </span>
+              <span class="badge">Administration</span>
+            </div>
+            <h3 class="mt-2">Academic &amp; Role Administration</h3>
+            <p class="mt-1 mb-0">Departments, classes, subjects, teacher assignments, student enrollments, CSV bulk import with row-level validation, audit logs, and optional TOTP two-factor authentication.</p>
+          </div>
+          <div class="flex-row" style="gap:6px;">
+            <span class="badge badge-mono">CSV validation</span>
+            <span class="badge badge-mono">Least privilege</span>
+            <span class="badge badge-mono">Optional TOTP 2FA</span>
+          </div>
+        </div>
+      </article>
+
+      <article class="bento-card" data-spotlight data-tilt-3d data-tilt-max="5">
+        <div class="tilt-inner">
+          <div>
+            <div class="bento-card-head">
+              <span class="bento-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+              </span>
+              <span class="badge badge-info">Authoring</span>
+            </div>
+            <h3 class="mt-2">Question Bank &amp; Randomized Papers</h3>
+            <p class="mt-1 mb-0">Single/multiple choice, true/false, short and long answers, negative marking, randomized pools, deterministic per-student ordering, and immutable snapshots so edits never disturb active attempts.</p>
+          </div>
+        </div>
+      </article>
+
+      <article class="bento-card" data-spotlight data-tilt-3d data-tilt-max="5">
+        <div class="tilt-inner">
+          <div>
+            <div class="bento-card-head">
+              <span class="bento-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+              </span>
+              <span class="badge badge-warn">Monitoring</span>
+            </div>
+            <h3 class="mt-2">Honest Monitoring &amp; Live Console</h3>
+            <p class="mt-1 mb-0">Browser visibility, fullscreen, clipboard, heartbeat, and concurrent-login signals with 30-second cooldowns. Optional local webcam/object checks degrade gracefully when models or hardware are absent.</p>
+          </div>
+        </div>
+      </article>
+
+      <article class="bento-card bento-span-2" data-spotlight data-tilt-3d data-tilt-max="4">
+        <div class="tilt-inner">
+          <div>
+            <div class="bento-card-head">
+              <span class="bento-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M3 15h18"/><path d="M9 3v18"/><path d="M15 3v18"/></svg>
+              </span>
+              <span class="badge badge-ok">Offline Halls</span>
+            </div>
+            <h3 class="mt-2">Offline Seating, PDFs &amp; QR Attendance</h3>
+            <p class="mt-1 mb-0">Four-set neighbor invariant (<code>2*(r%2)+(c%2)</code>), printable seating charts, watermarked exam PDFs with QR trace codes, paper response CSV import, and OpenCV QR decoding with manual backup.</p>
+          </div>
+          <div class="flex-row" style="gap:6px;">
+            <span class="badge badge-mono">Set A / B / C / D</span>
+            <span class="badge badge-mono">ReportLab PDFs</span>
+            <span class="badge badge-mono">QR trace lookup</span>
+            <span class="badge badge-mono">Manual fallback</span>
+          </div>
+        </div>
+      </article>
     </div>
-    <div class="panel">
-      <h3>Question Bank &amp; Randomized Papers</h3>
-      <p class="mt-1">Single/multiple choice, true/false, short and long answers, negative marking, randomized pools, per-student deterministic ordering, and immutable snapshots so edits never disturb active attempts.</p>
+
+    <div class="panel mt-3" data-spotlight data-reveal>
+      <div class="panel-header">
+        <div>
+          <h2>Signal-to-decision integrity pipeline</h2>
+          <p class="mb-0 mt-1">All automated events terminate at a human reviewer with documented policy retention.</p>
+        </div>
+        <span class="badge badge-ok">Local LAN</span>
+      </div>
+      <div class="pipeline-wrap">
+        <svg class="pipeline-svg" viewBox="0 0 840 128" role="img" aria-label="Four-stage signal-to-decision pipeline diagram">
+          <path d="M 192 64 L 228 64" class="beam-path-base"/>
+          <path d="M 192 64 L 228 64" class="beam-path"/>
+          <path d="M 404 64 L 440 64" class="beam-path-base"/>
+          <path d="M 404 64 L 440 64" class="beam-path beam-path-slow"/>
+          <path d="M 616 64 L 652 64" class="beam-path-base"/>
+          <path d="M 616 64 L 652 64" class="beam-path beam-path-ok"/>
+
+          <g>
+            <rect x="12" y="24" width="180" height="80" rx="12" fill="var(--surface-subtle)" stroke="var(--border-strong)" stroke-width="1.2"/>
+            <text x="102" y="53" text-anchor="middle" fill="var(--ink)" font-size="13" font-weight="650">1. Client Signal</text>
+            <text x="102" y="73" text-anchor="middle" fill="var(--ink-subtle)" font-size="11">Focus, fullscreen, heartbeat</text>
+            <text x="102" y="89" text-anchor="middle" fill="var(--ink-subtle)" font-size="10">Optional local MediaPipe</text>
+          </g>
+          <g>
+            <rect x="228" y="24" width="176" height="80" rx="12" fill="var(--surface-subtle)" stroke="var(--border-strong)" stroke-width="1.2"/>
+            <text x="316" y="53" text-anchor="middle" fill="var(--ink)" font-size="13" font-weight="650">2. Policy Filter</text>
+            <text x="316" y="73" text-anchor="middle" fill="var(--ink-subtle)" font-size="11">30-second event cooldown</text>
+            <text x="316" y="89" text-anchor="middle" fill="var(--ink-subtle)" font-size="10">Zero audio recording</text>
+          </g>
+          <g>
+            <rect x="440" y="24" width="176" height="80" rx="12" fill="var(--surface-subtle)" stroke="var(--primary)" stroke-width="1.4"/>
+            <text x="528" y="53" text-anchor="middle" fill="var(--ink)" font-size="13" font-weight="650">3. Live Console</text>
+            <text x="528" y="73" text-anchor="middle" fill="var(--ink-subtle)" font-size="11">In-memory preview tiles</text>
+            <text x="528" y="89" text-anchor="middle" fill="var(--ink-subtle)" font-size="10">Needs review tag only</text>
+          </g>
+          <g>
+            <rect x="652" y="24" width="176" height="80" rx="12" fill="var(--surface-subtle)" stroke="var(--ok-border)" stroke-width="1.4"/>
+            <text x="740" y="53" text-anchor="middle" fill="var(--ink)" font-size="13" font-weight="650">4. Human Review</text>
+            <text x="740" y="73" text-anchor="middle" fill="var(--ink-subtle)" font-size="11">Notice, appeal &amp; decision</text>
+            <text x="740" y="89" text-anchor="middle" fill="var(--ink-subtle)" font-size="10">Auto-purge on retention</text>
+          </g>
+        </svg>
+      </div>
     </div>
-    <div class="panel">
-      <h3>Honest Monitoring &amp; Live Console</h3>
-      <p class="mt-1">Browser visibility, fullscreen, clipboard, heartbeat, and concurrent-login signals with 30-second cooldowns. Optional local webcam/object checks degrade gracefully when models or hardware are absent.</p>
-    </div>
-    <div class="panel">
-      <h3>Offline Seating, PDFs &amp; QR Attendance</h3>
-      <p class="mt-1">Four-set neighbor invariant (<code>2*(r%2)+(c%2)</code>), printable seating charts, watermarked exam PDFs with QR trace codes, paper response CSV import, and OpenCV QR decoding with manual backup.</p>
+
+    <div class="panel mt-3" data-reveal>
+      <div class="panel-header">
+        <div>
+          <h2>Online vs. Offline vs. Shared Operations</h2>
+          <p class="mb-0 mt-1">Exact operational coverage across both delivery modes.</p>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Capability</th>
+              <th>Online Mode</th>
+              <th>Offline Hall Mode</th>
+              <th>Shared Operations</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Question bank &amp; snapshots</strong></td>
+              <td><span class="badge badge-ok">Immutable attempt lock</span></td>
+              <td><span class="badge badge-ok">4-set paper generation</span></td>
+              <td>Shared question bank &amp; marks</td>
+            </tr>
+            <tr>
+              <td><strong>Anti-copy ordering</strong></td>
+              <td>Per-student shuffle by stable ID</td>
+              <td><code>2*(r%2)+(c%2)</code> seat matrix</td>
+              <td>Stable option keys for grading</td>
+            </tr>
+            <tr>
+              <td><strong>Delivery &amp; timing</strong></td>
+              <td>Authoritative server timer &amp; autosave</td>
+              <td>Watermarked ReportLab exam PDFs</td>
+              <td>Scheduled windows per class</td>
+            </tr>
+            <tr>
+              <td><strong>Leak tracing &amp; attendance</strong></td>
+              <td>Concurrent-login &amp; heartbeat checks</td>
+              <td>QR trace codes &amp; OpenCV check-in</td>
+              <td>Manual invigilator fallback</td>
+            </tr>
+            <tr>
+              <td><strong>Monitoring signals</strong></td>
+              <td>Visibility, fullscreen, optional webcam</td>
+              <td>Manual hall observation entries</td>
+              <td>Neutral &ldquo;needs review&rdquo; queue</td>
+            </tr>
+            <tr>
+              <td><strong>Review, appeals &amp; exports</strong></td>
+              <td>Collusion check &amp; event evidence</td>
+              <td>Paper response CSV import</td>
+              <td>Appeals, audit log, CSV/XLSX/PDF</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
     </div>
   </div>
 </div>
