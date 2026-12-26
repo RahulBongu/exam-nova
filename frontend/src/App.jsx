@@ -1,0 +1,816 @@
+import { Suspense, lazy, useEffect, useState } from "react";
+
+import {
+  getStudents,
+  getExams,
+  getRooms,
+  getRegistrations,
+  getAttendance,
+  getSeatingAssignments,
+  generateSeating,
+  generateQrCodes,
+  markManualAttendance,
+  correctAttendance,
+} from "./api";
+import { getCurrentUser, logoutUser } from "./auth";
+import { EMPTY_DATA, getList, getExamId, getExamMode } from "./lib/utils";
+import { Icon } from "./components/icons";
+
+import Login from "./Login";
+
+// Pages are lazy-loaded so heavy libraries (PDF/QR) stay out of the
+// initial bundle and only download when their page is opened.
+const page = (importer, name) =>
+  lazy(() => importer().then((module) => ({ default: module[name] })));
+
+const DashboardPage = page(() => import("./pages/admin/DashboardPage"), "DashboardPage");
+const StudentsPage = page(() => import("./pages/admin/StudentsPage"), "StudentsPage");
+const AddStudentPage = page(() => import("./pages/admin/AddStudentPage"), "AddStudentPage");
+const ExamsPage = page(() => import("./pages/admin/ExamsPage"), "ExamsPage");
+const RoomsPage = page(() => import("./pages/admin/RoomsPage"), "RoomsPage");
+const RegistrationsPage = page(
+  () => import("./pages/admin/RegistrationsPage"),
+  "RegistrationsPage"
+);
+const SeatingPage = page(() => import("./pages/admin/SeatingPage"), "SeatingPage");
+const QrCodesPage = page(() => import("./pages/admin/QrCodesPage"), "QrCodesPage");
+const QrVerificationPage = page(
+  () => import("./pages/admin/QrVerificationPage"),
+  "QrVerificationPage"
+);
+const AttendancePage = page(() => import("./pages/admin/AttendancePage"), "AttendancePage");
+const OnlineExamPage = page(() => import("./pages/admin/OnlineExamPage"), "OnlineExamPage");
+const OnlineResultsPage = page(
+  () => import("./pages/admin/OnlineResultsPage"),
+  "OnlineResultsPage"
+);
+const AnalyticsPage = page(() => import("./pages/admin/AnalyticsPage"), "AnalyticsPage");
+const AdminManagementPage = page(
+  () => import("./pages/admin/AdminManagementPage"),
+  "AdminManagementPage"
+);
+const PasswordChangePage = page(
+  () => import("./pages/admin/PasswordChangePage"),
+  "PasswordChangePage"
+);
+
+const StudentProfilePage = page(
+  () => import("./pages/student/StudentProfilePage"),
+  "StudentProfilePage"
+);
+const StudentExaminationsPage = page(
+  () => import("./pages/student/StudentExaminationsPage"),
+  "StudentExaminationsPage"
+);
+const StudentOnlineExamPage = page(
+  () => import("./pages/student/StudentOnlineExamPage"),
+  "StudentOnlineExamPage"
+);
+const StudentResultsPage = page(
+  () => import("./pages/student/StudentResultsPage"),
+  "StudentResultsPage"
+);
+
+function PageLoading() {
+  return (
+    <div className="ledger-sheet" role="status" aria-label="Loading page">
+      <div className="sheet-header">
+        <h3>Loading register</h3>
+        <span className="sheet-meta">Please wait</span>
+      </div>
+      <div className="skeleton-rows">
+        <span className="skeleton-line" />
+        <span className="skeleton-line short" />
+        <span className="skeleton-line" />
+      </div>
+    </div>
+  );
+}
+
+import "./App.css";
+
+const ADMIN_NAVIGATION = [
+  { label: "Dashboard", icon: "dashboard", group: "Register" },
+  { label: "Students", icon: "students", group: "Register" },
+  { label: "Add Student", icon: "studentAdd", group: "Register" },
+  { label: "Exams", icon: "exams", group: "Register" },
+  { label: "Rooms", icon: "rooms", group: "Register" },
+  { label: "Registrations", icon: "registrations", group: "Register" },
+  { label: "Seating Assignments", icon: "seating", group: "Hall & Attendance" },
+  { label: "QR Codes", icon: "qr", group: "Hall & Attendance" },
+  { label: "QR Verification", icon: "scan", group: "Hall & Attendance" },
+  { label: "Attendance", icon: "attendance", group: "Hall & Attendance" },
+  { label: "Online Examination", icon: "online", group: "Online & Insights" },
+  { label: "Online Results", icon: "results", group: "Online & Insights" },
+  { label: "Performance Analytics", icon: "analytics", group: "Online & Insights" },
+  { label: "Admin Management", icon: "admin", group: "Administration" },
+];
+
+const STUDENT_NAVIGATION = [
+  { label: "My Examinations", icon: "exams" },
+  { label: "My Results", icon: "results" },
+  { label: "My Profile", icon: "user" },
+];
+
+function isAdminRole(user) {
+  return user?.role === "ADMIN" || user?.role === "SUPER_ADMIN";
+}
+
+function passwordChangeRequiredFor(user) {
+  return user?.must_change_password === true || Number(user?.must_change_password) === 1;
+}
+
+function SidebarShell({ heading, navigation, activePage, onNavigate, footerLabel }) {
+  const groups = [];
+  navigation.forEach((item) => {
+    const groupName = item.group || heading;
+    let group = groups.find((entry) => entry.name === groupName);
+    if (!group) {
+      group = { name: groupName, items: [] };
+      groups.push(group);
+    }
+    group.items.push(item);
+  });
+
+  return (
+    <aside className="sidebar">
+      <div className="brand">
+        <div className="brand-logo">E</div>
+        <div>
+          <h2>ExamNova</h2>
+          <p>{footerLabel}</p>
+        </div>
+      </div>
+
+      <nav className="sidebar-nav" aria-label={heading}>
+        {groups.map((group, index) => (
+          <div key={group.name}>
+            {index > 0 && <div className="nav-group-divider" aria-hidden="true" />}
+            <p className="menu-heading">{group.name}</p>
+            {group.items.map((item) => (
+              <button
+                key={item.label}
+                type="button"
+                className={`nav-item ${activePage === item.label ? "active" : ""}`}
+                onClick={() => onNavigate(item.label)}
+                aria-current={activePage === item.label ? "page" : undefined}
+              >
+                <span className="nav-icon">
+                  <Icon name={item.icon} size={18} />
+                </span>
+                {item.label}
+              </button>
+            ))}
+          </div>
+        ))}
+      </nav>
+
+      <div className="sidebar-footer">
+        <span>Examination Office</span>
+        <strong>2026</strong>
+      </div>
+    </aside>
+  );
+}
+
+function PageHeader({ breadcrumb, title, currentUser, onLogout, roleLabel }) {
+  return (
+    <header className="page-header">
+      <div>
+        <p className="breadcrumb">{breadcrumb}</p>
+        <h1>{title}</h1>
+      </div>
+
+      <div className="admin-profile">
+        <div className="admin-avatar" aria-hidden="true">
+          {(currentUser?.username || "U").charAt(0).toUpperCase()}
+        </div>
+        <div className="admin-profile-text">
+          <strong>{currentUser?.username || "User"}</strong>
+          <p>{roleLabel || currentUser?.role}</p>
+        </div>
+        <button type="button" className="secondary-button small-button" onClick={onLogout}>
+          <span className="button-icon">
+            <Icon name="logout" size={16} />
+          </span>
+          Logout
+        </button>
+      </div>
+    </header>
+  );
+}
+
+export default function App() {
+  const [activePage, setActivePage] = useState("Dashboard");
+  const [studentActivePage, setStudentActivePage] = useState("My Examinations");
+  const [studentSelectedExam, setStudentSelectedExam] = useState(null);
+  const [dashboardData, setDashboardData] = useState(EMPTY_DATA);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
+
+  const [currentUser, setCurrentUser] = useState(null);
+  const [authLoading, setAuthLoading] = useState(true);
+
+  const [generatingSeating, setGeneratingSeating] = useState(false);
+  const [seatingMessage, setSeatingMessage] = useState("");
+  const [seatingError, setSeatingError] = useState("");
+
+  const [selectedQrExamId, setSelectedQrExamId] = useState("");
+  const [qrCodes, setQrCodes] = useState([]);
+  const [generatingQr, setGeneratingQr] = useState(false);
+  const [qrMessage, setQrMessage] = useState("");
+  const [qrError, setQrError] = useState("");
+
+  const [markingAttendanceKey, setMarkingAttendanceKey] = useState(null);
+  const [manualAttendanceMessage, setManualAttendanceMessage] = useState("");
+  const [manualAttendanceError, setManualAttendanceError] = useState("");
+
+  const [correctingAttendanceKey, setCorrectingAttendanceKey] = useState(null);
+  const [attendanceCorrectionMessage, setAttendanceCorrectionMessage] = useState("");
+  const [attendanceCorrectionError, setAttendanceCorrectionError] = useState("");
+
+  async function loadDashboard() {
+    try {
+      setLoadError("");
+
+      const [
+        studentsResponse,
+        examsResponse,
+        roomsResponse,
+        registrationsResponse,
+        attendanceResponse,
+      ] = await Promise.all([
+        getStudents(),
+        getExams(),
+        getRooms(),
+        getRegistrations(),
+        getAttendance(),
+      ]);
+
+      const exams = getList(examsResponse, ["exams", "data"]);
+      const rooms = getList(roomsResponse, ["rooms", "data"]);
+
+      const offlineExam = exams.find((exam) => getExamMode(exam) === "OFFLINE");
+
+      let assignments = [];
+
+      if (offlineExam) {
+        const seatingResponse = await getSeatingAssignments(Number(getExamId(offlineExam)));
+
+        assignments = getList(seatingResponse, ["assignments", "seating", "data"]);
+      }
+
+      setDashboardData({
+        students: getList(studentsResponse, ["students", "data"]),
+        exams,
+        rooms,
+        registrations: getList(registrationsResponse, ["registrations", "data"]),
+        assignments,
+        attendance: getList(attendanceResponse, ["attendance", "data"]),
+      });
+
+      if (exams.length > 0) {
+        const onlineExam = exams.find((exam) => getExamMode(exam) === "ONLINE");
+
+        setSelectedQrExamId(
+          (previous) => previous || String(getExamId(onlineExam ?? exams[0]))
+        );
+      }
+    } catch (error) {
+      console.error("Dashboard loading error:", error);
+      setLoadError(
+        "Unable to load ExamNova data. Check that the backend and database are running."
+      );
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function checkSession() {
+      try {
+        const user = await getCurrentUser();
+
+        if (!cancelled && user) {
+          setCurrentUser(user);
+
+          if (!passwordChangeRequiredFor(user) && isAdminRole(user)) {
+            await loadDashboard();
+          } else {
+            setLoading(false);
+          }
+        }
+      } catch (error) {
+        console.error("Session validation error:", error);
+      } finally {
+        if (!cancelled) {
+          setAuthLoading(false);
+        }
+      }
+    }
+
+    checkSession();
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  async function handleLoginSuccess(user) {
+    setCurrentUser(user);
+
+    if (!passwordChangeRequiredFor(user) && isAdminRole(user)) {
+      setLoading(true);
+      setLoadError("");
+      await loadDashboard();
+    } else {
+      setLoading(false);
+    }
+  }
+
+  async function handlePasswordChanged() {
+    setCurrentUser((previous) => ({
+      ...previous,
+      must_change_password: false,
+    }));
+
+    if (isAdminRole(currentUser)) {
+      setLoading(true);
+      setLoadError("");
+      await loadDashboard();
+    } else {
+      setLoading(false);
+    }
+  }
+
+  function handleLogout() {
+    logoutUser();
+    setCurrentUser(null);
+    setDashboardData(EMPTY_DATA);
+    setActivePage("Dashboard");
+    setStudentActivePage("My Examinations");
+    setStudentSelectedExam(null);
+    setLoadError("");
+    setLoading(true);
+  }
+
+  async function handleGenerateSeating() {
+    const offlineExam = dashboardData.exams.find(
+      (exam) => getExamMode(exam) === "OFFLINE"
+    );
+
+    if (!offlineExam) {
+      setSeatingError("No offline examination is available for seating generation.");
+      return;
+    }
+
+    const examId = Number(getExamId(offlineExam));
+
+    try {
+      setGeneratingSeating(true);
+      setSeatingMessage("");
+      setSeatingError("");
+
+      const result = await generateSeating(examId);
+
+      const seatingResponse = await getSeatingAssignments(examId);
+
+      const assignments = getList(seatingResponse, ["assignments", "seating", "data"]);
+
+      setDashboardData((previous) => ({
+        ...previous,
+        assignments,
+      }));
+
+      setSeatingMessage(result.message ?? "Seating generation completed successfully.");
+    } catch (error) {
+      console.error("Seating generation error:", error);
+      setSeatingError(error.message ?? "Unable to generate seating assignments.");
+    } finally {
+      setGeneratingSeating(false);
+    }
+  }
+
+  async function handleGenerateQrCodes() {
+    if (!selectedQrExamId) {
+      setQrError("Please select an examination first.");
+      return;
+    }
+
+    try {
+      setGeneratingQr(true);
+      setQrMessage("");
+      setQrError("");
+      setQrCodes([]);
+
+      const result = await generateQrCodes(Number(selectedQrExamId));
+
+      const generatedCodes = getList(result, ["qr_codes", "data"]);
+
+      setQrCodes(generatedCodes);
+      setQrMessage(
+        result.message ??
+          `${generatedCodes.length} QR codes generated successfully.`
+      );
+
+      if (generatedCodes.length === 0) {
+        setQrMessage(
+          result.message ??
+            "No QR codes were returned. Check the exam registrations."
+        );
+      }
+    } catch (error) {
+      console.error("QR generation error:", error);
+      setQrError(error.message ?? "Unable to generate QR codes.");
+    } finally {
+      setGeneratingQr(false);
+    }
+  }
+
+  async function handleMarkManualAttendance(examId, studentId) {
+    const key = `${examId}:${studentId}`;
+
+    try {
+      setMarkingAttendanceKey(key);
+      setManualAttendanceMessage("");
+      setManualAttendanceError("");
+
+      const result = await markManualAttendance(examId, studentId);
+
+      const attendanceResponse = await getAttendance();
+
+      const updatedAttendance = getList(attendanceResponse, ["attendance", "data"]);
+
+      setDashboardData((previous) => ({
+        ...previous,
+        attendance: updatedAttendance,
+      }));
+
+      setManualAttendanceMessage(
+        result.message ?? "Manual attendance recorded successfully."
+      );
+    } catch (error) {
+      console.error("Manual attendance error:", error);
+      setManualAttendanceError(error.message ?? "Unable to mark manual attendance.");
+    } finally {
+      setMarkingAttendanceKey(null);
+    }
+  }
+
+  async function handleCorrectAttendance(attendanceId, attendanceStatus, actionKey) {
+    try {
+      setCorrectingAttendanceKey(actionKey);
+      setAttendanceCorrectionMessage("");
+      setAttendanceCorrectionError("");
+
+      const result = await correctAttendance(attendanceId, attendanceStatus);
+
+      const attendanceResponse = await getAttendance();
+
+      const updatedAttendance = getList(attendanceResponse, ["attendance", "data"]);
+
+      setDashboardData((previous) => ({
+        ...previous,
+        attendance: updatedAttendance,
+      }));
+
+      setAttendanceCorrectionMessage(
+        result.message ?? "Attendance status updated successfully."
+      );
+    } catch (error) {
+      console.error("Attendance correction error:", error);
+      setAttendanceCorrectionError(
+        error.message ?? "Unable to update attendance status."
+      );
+    } finally {
+      setCorrectingAttendanceKey(null);
+    }
+  }
+
+  function renderPage() {
+    switch (activePage) {
+      case "Admin Management":
+        if (currentUser?.role !== "SUPER_ADMIN") {
+          return (
+            <section className="page-placeholder">
+              <span className="placeholder-icon">
+                <Icon name="seal" size={30} />
+              </span>
+              <h2>Access restricted</h2>
+              <p>Only SUPER_ADMIN users can access Admin Management.</p>
+            </section>
+          );
+        }
+        return <AdminManagementPage />;
+
+      case "Students":
+        return (
+          <StudentsPage
+            students={dashboardData.students}
+            onStudentsChanged={loadDashboard}
+          />
+        );
+
+      case "Add Student":
+        return <AddStudentPage onStudentCreated={loadDashboard} />;
+
+      case "Exams":
+        return (
+          <ExamsPage exams={dashboardData.exams} onExamCreated={loadDashboard} />
+        );
+
+      case "Rooms":
+        return (
+          <RoomsPage rooms={dashboardData.rooms} onRoomsChanged={loadDashboard} />
+        );
+
+      case "Registrations":
+        return (
+          <RegistrationsPage
+            registrations={dashboardData.registrations}
+            students={dashboardData.students}
+            exams={dashboardData.exams}
+            onRegistrationCreated={loadDashboard}
+          />
+        );
+
+      case "Seating Assignments":
+        return (
+          <>
+            <div className="ledger-sheet">
+              <div className="sheet-header">
+                <div>
+                  <h3>Seating Management</h3>
+                  <span className="sheet-meta">
+                    Generate and refresh seat assignments for offline examinations
+                  </span>
+                </div>
+                <button
+                  className="primary-button"
+                  onClick={handleGenerateSeating}
+                  disabled={generatingSeating || loading}
+                >
+                  {generatingSeating ? "Generating..." : "Generate Seating"}
+                </button>
+              </div>
+              {(seatingMessage || seatingError) && (
+                <div className="sheet-body">
+                  {seatingMessage && (
+                    <p role="status" className="success-message">
+                      {seatingMessage}
+                    </p>
+                  )}
+                  {seatingError && (
+                    <p role="alert" className="error-message">
+                      {seatingError}
+                    </p>
+                  )}
+                </div>
+              )}
+            </div>
+
+            <SeatingPage
+              assignments={dashboardData.assignments}
+              rooms={dashboardData.rooms}
+              students={dashboardData.students}
+            />
+          </>
+        );
+
+      case "QR Codes":
+        return (
+          <QrCodesPage
+            exams={dashboardData.exams}
+            students={dashboardData.students}
+            selectedExamId={selectedQrExamId}
+            setSelectedExamId={(value) => {
+              setSelectedQrExamId(value);
+              setQrCodes([]);
+              setQrMessage("");
+              setQrError("");
+            }}
+            qrCodes={qrCodes}
+            generatingQr={generatingQr}
+            qrMessage={qrMessage}
+            qrError={qrError}
+            onGenerate={handleGenerateQrCodes}
+          />
+        );
+
+      case "QR Verification":
+        return (
+          <QrVerificationPage
+            students={dashboardData.students}
+            exams={dashboardData.exams}
+          />
+        );
+
+      case "Attendance":
+        return (
+          <AttendancePage
+            attendance={dashboardData.attendance}
+            exams={dashboardData.exams}
+            students={dashboardData.students}
+            registrations={dashboardData.registrations}
+            onMarkManualAttendance={handleMarkManualAttendance}
+            onCorrectAttendance={handleCorrectAttendance}
+            markingAttendanceKey={markingAttendanceKey}
+            correctingAttendanceKey={correctingAttendanceKey}
+            manualAttendanceMessage={manualAttendanceMessage}
+            manualAttendanceError={manualAttendanceError}
+            attendanceCorrectionMessage={attendanceCorrectionMessage}
+            attendanceCorrectionError={attendanceCorrectionError}
+          />
+        );
+
+      case "Online Examination":
+        return (
+          <OnlineExamPage
+            exams={dashboardData.exams}
+            students={dashboardData.students}
+            registrations={dashboardData.registrations}
+          />
+        );
+
+      case "Online Results":
+        return (
+          <OnlineResultsPage
+            exams={dashboardData.exams}
+            registrations={dashboardData.registrations}
+          />
+        );
+
+      case "Performance Analytics":
+        return (
+          <AnalyticsPage exams={dashboardData.exams} students={dashboardData.students} />
+        );
+
+      default:
+        return <DashboardPage data={dashboardData} onNavigate={setActivePage} />;
+    }
+  }
+
+  if (authLoading) {
+    return (
+      <div className="login-page">
+        <div className="auth-loading" role="status">
+          <span className="brand-logo">E</span>
+          <p>Checking your session</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (!currentUser) {
+    return <Login onLoginSuccess={handleLoginSuccess} />;
+  }
+
+  if (passwordChangeRequiredFor(currentUser)) {
+    return (
+      <Suspense
+        fallback={
+          <div className="login-page">
+            <div className="auth-loading" role="status">
+              <span className="brand-logo">E</span>
+              <p>Opening your account</p>
+            </div>
+          </div>
+        }
+      >
+        <PasswordChangePage
+          currentUser={currentUser}
+          onPasswordChanged={handlePasswordChanged}
+          onLogout={handleLogout}
+        />
+      </Suspense>
+    );
+  }
+
+  if (currentUser.role === "STUDENT") {
+    const studentTitle =
+      studentActivePage === "My Examinations"
+        ? "My Examinations"
+        : studentActivePage === "Online Exam"
+          ? "Online Examination"
+          : studentActivePage === "My Results"
+            ? "My Examination Results"
+            : "My Profile";
+
+    return (
+      <div className="app-layout">
+        <SidebarShell
+          heading="Student menu"
+          navigation={STUDENT_NAVIGATION}
+          activePage={
+            studentActivePage === "Online Exam" ? "My Examinations" : studentActivePage
+          }
+          onNavigate={setStudentActivePage}
+          footerLabel="Student Portal"
+        />
+
+        <main className="main-content">
+          <PageHeader
+            breadcrumb={`Student Portal / ${studentActivePage}`}
+            title={studentTitle}
+            currentUser={currentUser}
+            onLogout={handleLogout}
+            roleLabel="STUDENT"
+          />
+
+          <div className="page-content">
+            <Suspense fallback={<PageLoading />}>
+            {studentActivePage === "My Examinations" ? (
+              <StudentExaminationsPage
+                onStartExam={(registration) => {
+                  setStudentSelectedExam(registration);
+                  setStudentActivePage("Online Exam");
+                }}
+              />
+            ) : studentActivePage === "Online Exam" && studentSelectedExam ? (
+              <StudentOnlineExamPage
+                exam={studentSelectedExam}
+                onBack={() => setStudentActivePage("My Examinations")}
+              />
+            ) : studentActivePage === "My Profile" ? (
+              <StudentProfilePage />
+            ) : (
+              <StudentResultsPage />
+            )}
+            </Suspense>
+          </div>
+
+          <footer className="app-footer">
+            ExamNova · Examination Office Register
+          </footer>
+        </main>
+      </div>
+    );
+  }
+
+  const adminNavigation = ADMIN_NAVIGATION.filter(
+    (item) => item.label !== "Admin Management" || currentUser?.role === "SUPER_ADMIN"
+  );
+
+  return (
+    <div className="app-layout">
+      <SidebarShell
+        heading="Main menu"
+        navigation={adminNavigation}
+        activePage={activePage}
+        onNavigate={setActivePage}
+        footerLabel="Examination Register"
+      />
+
+      <main className="main-content">
+        <PageHeader
+          breadcrumb={`Pages / ${activePage}`}
+          title={activePage}
+          currentUser={currentUser}
+          onLogout={handleLogout}
+        />
+
+        {loading ? (
+          <div className="ledger-sheet" role="status" aria-label="Loading register">
+            <div className="sheet-header">
+              <h3>Loading register</h3>
+              <span className="sheet-meta">Please wait</span>
+            </div>
+            <div className="skeleton-rows">
+              <span className="skeleton-line" />
+              <span className="skeleton-line short" />
+              <span className="skeleton-line" />
+            </div>
+          </div>
+        ) : loadError ? (
+          <div className="page-placeholder">
+            <span className="placeholder-icon">
+              <Icon name="seal" size={30} />
+            </span>
+            <h2>Register unavailable</h2>
+            <p role="alert">{loadError}</p>
+            <button
+              type="button"
+              className="primary-button"
+              onClick={() => {
+                setLoading(true);
+                loadDashboard();
+              }}
+            >
+              Retry
+            </button>
+          </div>
+        ) : (
+          <div className="page-content">
+            <Suspense fallback={<PageLoading />}>{renderPage()}</Suspense>
+          </div>
+        )}
+
+        <footer className="app-footer">
+          ExamNova · Examination Office Register
+        </footer>
+      </main>
+    </div>
+  );
+}

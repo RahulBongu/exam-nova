@@ -1,0 +1,149 @@
+/* ExamNova — Registrar's Ledger
+   Self-hosted Archivo (variable); official examination-office register. */
+
+@font-face {
+  font-family: "Archivo";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("/fonts/archivo-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "Archivo";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("/fonts/archivo-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+:root {
+  --canvas: #f5f6f2;
+  --sheet: #ffffff;
+  --sheet-alt: #f9faf7;
+  --rule: #dce1da;
+  --rule-strong: #c3ccc1;
+
+  --ink: #16221e;
+  --ink-2: #34443d;
+  --muted: #55665e;
+  --faint: #66766e;
+
+  --sidebar: #14241f;
+  --sidebar-2: #1b2f28;
+  --sidebar-rule: rgba(255, 255, 255, 0.11);
+  --sidebar-text: #b8c7bf;
+  --sidebar-strong: #f2f6f3;
+
+  --accent: #0e5a49;
+  --accent-hover: #0a4639;
+  --accent-soft: #e6f0ec;
+  --accent-line: #b8d5ca;
+
+  --warning-text: #8a4b08;
+  --warning-bg: #fdf4e6;
+  --warning-border: #ebd3af;
+  --danger-text: #a32620;
+  --danger-bg: #fdf0ee;
+  --danger-border: #efc7c2;
+
+  --radius-sm: 6px;
+  --radius: 8px;
+  --radius-lg: 10px;
+  --sidebar-width: 256px;
+  --shadow: 0 1px 2px rgba(22, 34, 30, 0.04), 0 8px 24px rgba(22, 34, 30, 0.03);
+  --focus-ring: 0 0 0 3px rgba(14, 90, 73, 0.24);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  min-width: 320px;
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  font-family: "Archivo", "Segoe UI", sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ink-2);
+  background: var(--canvas);
+  font-synthesis: none;
+  font-variant-numeric: tabular-nums;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4, h5 {
+  color: var(--ink);
+  letter-spacing: -0.025em;
+}
+
+::selection {
+  background: var(--accent);
+  color: #fff;
+}
+
+input, select, textarea {
+  caret-color: var(--accent);
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.56;
+}
+
+a {
+  color: var(--accent);
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  box-shadow: var(--focus-ring);
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--rule-strong) transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: var(--rule-strong);
+  border-radius: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

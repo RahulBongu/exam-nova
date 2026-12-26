@@ -1,0 +1,31 @@
+# Dependencies and virtual environments
+.venv/
+backend/.venv/
+node_modules/
+frontend/node_modules/
+
+# Build output
+dist/
+frontend/dist/
+build/
+
+# Python
+__pycache__/
+*.py[cod]
+
+# Environment and secrets
+.env
+backend/.env
+frontend/.env
+*.local
+
+# Design working material and test caches
+.impeccable/
+.pytest_cache/
+
+# Logs and editor/OS noise
+*.log
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
