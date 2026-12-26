@@ -1,54 +1,6 @@
 {% extends "base.html" %}
 {% block title %}Live Monitor: {{ exam.code }} — {{ app_name }}{% endblock %}
 {% block topbar_label %}Live Monitoring Console{% endblock %}
-{% block head_extra %}
-<style>
-  .eg-telemetry-group {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    flex-wrap: wrap;
-  }
-  .eg-telemetry-stat {
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    font-size: 0.84rem;
-    color: #cbd5e1;
-  }
-  .eg-telemetry-stat strong {
-    color: #f8fafc;
-    font-variant-numeric: tabular-nums;
-    font-weight: 680;
-  }
-  .eg-telemetry-divider {
-    width: 1px;
-    height: 16px;
-    background: rgba(148, 163, 184, 0.24);
-  }
-  .eg-progress-track {
-    height: 5px;
-    border-radius: 999px;
-    background: rgba(148, 163, 184, 0.16);
-    overflow: hidden;
-    margin-top: 3px;
-  }
-  .eg-progress-fill {
-    height: 100%;
-    border-radius: 999px;
-    background: #3b82f6;
-  }
-  .eg-monitor-empty {
-    grid-column: 1 / -1;
-    padding: 36px 20px;
-    text-align: center;
-    border-radius: var(--radius);
-    border: 1px dashed rgba(148, 163, 184, 0.28);
-    background: #131c31;
-    color: #cbd5e1;
-  }
-</style>
-{% endblock %}
 {% block content %}
 <div class="page-header" id="monitor-root" data-exam-id="{{ exam.id }}">
   <div>
@@ -75,9 +27,9 @@
       </div>
       <span class="eg-telemetry-divider" aria-hidden="true"></span>
       <span class="eg-telemetry-stat">Assigned <strong>{{ student_cards|length }}</strong></span>
-      <span class="eg-telemetry-stat">Connected <strong style="color:#6ee7b7;">{{ connected_count }}</strong></span>
-      <span class="eg-telemetry-stat">Heartbeat absent <strong style="color:#fecaca;">{{ absent_count }}</strong></span>
-      <span class="eg-telemetry-stat">Submitted <strong style="color:#bfdbfe;">{{ submitted_count }}</strong></span>
+      <span class="eg-telemetry-stat">Connected <strong class="eg-telemetry-ok">{{ connected_count }}</strong></span>
+      <span class="eg-telemetry-stat">Heartbeat absent <strong class="eg-telemetry-bad">{{ absent_count }}</strong></span>
+      <span class="eg-telemetry-stat">Submitted <strong class="eg-telemetry-info">{{ submitted_count }}</strong></span>
       <span class="eg-telemetry-stat">Events <strong>{{ events|length }}</strong></span>
     </div>
     <div class="flex-row" style="gap:8px;">
