@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Departments, Classes &amp; Subjects — {{ app_name }}{% endblock %}
+{% block content %}
+<div class="page-header"><div><h1>Departments, Classes &amp; Subjects</h1><p>Configure the academic structure used for scoping teacher and student access.</p></div></div>
+<div class="grid-3">
+  <div class="panel">
+    <h3>Add department</h3>
+    <form method="post" class="mt-2">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="create_department">
+      <div class="field"><label>Code</label><input name="code" type="text" required placeholder="CSE"></div>
+      <div class="field"><label>Name</label><input name="name" type="text" required placeholder="Computer Science"></div>
+      <button class="btn btn-primary btn-sm" type="submit">Add department</button>
+    </form>
+  </div>
+  <div class="panel">
+    <h3>Add class</h3>
+    <form method="post" class="mt-2">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="create_class">
+      <div class="field"><label>Department</label><select name="department_id" required>{% for d in departments %}<option value="{{ d.id }}">{{ d.code }}</option>{% endfor %}</select></div>
+      <div class="field"><label>Code</label><input name="code" type="text" required placeholder="CSE-3A"></div>
+      <div class="field"><label>Name</label><input name="name" type="text" required placeholder="B.Tech CSE Sem 3A"></div>
+      <div class="field"><label>Semester</label><input name="semester" type="text" placeholder="Sem 3"></div>
+      <button class="btn btn-primary btn-sm" type="submit">Add class</button>
+    </form>
+  </div>
+  <div class="panel">
+    <h3>Add subject</h3>
+    <form method="post" class="mt-2">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="create_subject">
+      <div class="field"><label>Department</label><select name="department_id" required>{% for d in departments %}<option value="{{ d.id }}">{{ d.code }}</option>{% endfor %}</select></div>
+      <div class="field"><label>Code</label><input name="code" type="text" required placeholder="CS301"></div>
+      <div class="field"><label>Name</label><input name="name" type="text" required placeholder="Data Structures"></div>
+      <div class="field"><label>Credits</label><input name="credits" type="number" value="4" min="1" max="12"></div>
+      <button class="btn btn-primary btn-sm" type="submit">Add subject</button>
+    </form>
+  </div>
+</div>
+<div class="grid-3">
+  <div class="panel"><h3>Departments ({{ departments|length }})</h3><div class="table-wrap mt-2"><table><tbody>{% for d in departments %}<tr><td class="mono">{{ d.code }}</td><td>{{ d.name }}</td></tr>{% endfor %}</tbody></table></div></div>
+  <div class="panel"><h3>Classes ({{ classes|length }})</h3><div class="table-wrap mt-2"><table><tbody>{% for c in classes %}<tr><td class="mono">{{ c.code }}</td><td>{{ c.name }}</td></tr>{% endfor %}</tbody></table></div></div>
+  <div class="panel"><h3>Subjects ({{ subjects|length }})</h3><div class="table-wrap mt-2"><table><tbody>{% for s in subjects %}<tr><td class="mono">{{ s.code }}</td><td>{{ s.name }}</td></tr>{% endfor %}</tbody></table></div></div>
+</div>
+{% endblock %}

@@ -1,28 +1,41 @@
-# Python / Backend
-__pycache__/
-*.py[cod]
-*$py.class
+# Python / virtualenvs
 .venv/
 venv/
-env/
-.env
-*.sqlite3
-*.db
+__pycache__/
+*.py[cod]
+*.egg-info/
 .pytest_cache/
+.coverage
+htmlcov/
 
-# Node / Frontend
-node_modules/
-dist/
-dist-ssr/
-*.local
+# Environment & secrets
+.env
+*.pem
+*.key
+*.crt
 
-# Logs & OS
+# Runtime DB, evidence, logs, certs, exports
+instance/
+*.db
+*.sqlite
+*.sqlite3
+logs/
 *.log
+tmp/
+
+# Downloaded large/optional local model weights (tracked via manifest instead if >5MB)
+models/
+app/static/models/*.task
+app/static/models/*.tflite
+app/static/models/*.onnx
+!app/static/models/manifest.json
+
+# OS / editor
 .DS_Store
 Thumbs.db
-
-# IDE
 .vscode/
 .idea/
-.impeccable/
 
+# Test artifacts
+test-results/
+playwright-report/

@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Teachers — {{ app_name }}{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div><h1>Teachers &amp; Invigilators</h1><p>Provision faculty accounts and mark invigilator-only restrictions.</p></div>
+</div>
+<div class="panel">
+  <h3>Add teacher / invigilator</h3>
+  <form method="post" class="mt-2">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="action" value="create">
+    <div class="form-grid">
+      <div class="field"><label for="t-name">Full name</label><input id="t-name" name="full_name" type="text" required></div>
+      <div class="field"><label for="t-user">Username</label><input id="t-user" name="username" type="text" required></div>
+      <div class="field"><label for="t-email">Email</label><input id="t-email" name="email" type="email" required></div>
+      <div class="field"><label for="t-code">Employee code</label><input id="t-code" name="employee_code" type="text" required></div>
+      <div class="field"><label for="t-dept">Department</label><select id="t-dept" name="department_id"><option value="">— None —</option>{% for d in departments %}<option value="{{ d.id }}">{{ d.code }} — {{ d.name }}</option>{% endfor %}</select></div>
+      <div class="field"><label for="t-des">Designation</label><input id="t-des" name="designation" type="text" value="Faculty"></div>
+      <div class="field"><label for="t-pw">Temp password (optional)</label><input id="t-pw" name="temp_password" type="password" placeholder="Auto-generated if blank"></div>
+    </div>
+    <label class="checkbox-row mb-0"><input type="checkbox" name="is_invigilator_only"> Invigilator-only scope (monitoring/attendance only, cannot author exams)</label>
+    <button type="submit" class="btn btn-primary mt-2">Create teacher</button>
+  </form>
+</div>
+<div class="panel">
+  <div class="panel-header">
+    <h3>Directory ({{ pagination.total }})</h3>
+    <form method="get" class="flex-row"><input type="search" name="q" value="{{ q }}" placeholder="Search name/email..." style="width:220px;"><button class="btn btn-sm" type="submit">Search</button></form>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Name</th><th>Username</th><th>Code</th><th>Scope</th><th>Status</th><th>Action</th></tr></thead>
+      <tbody>
+        {% for t in teachers %}
+        <tr>
+          <td>{{ t.full_name }}<div class="text-subtle">{{ t.email }}</div></td>
+          <td class="mono">{{ t.username }}</td>
+          <td class="mono">{{ t.teacher_profile.employee_code if t.teacher_profile else '-' }}</td>
+          <td>{% if t.teacher_profile and t.teacher_profile.is_invigilator_only %}<span class="badge badge-warn">Invigilator only</span>{% else %}<span class="badge badge-info">Teacher</span>{% endif %}</td>
+          <td>{% if t.is_active %}<span class="badge badge-ok">Active</span>{% else %}<span class="badge badge-bad">Inactive</span>{% endif %}</td>
+          <td>
+            <form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="toggle_active"><input type="hidden" name="user_id" value="{{ t.id }}"><button class="btn btn-sm" type="submit">{{ 'Deactivate' if t.is_active else 'Activate' }}</button></form>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" class="text-subtle">No teachers found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

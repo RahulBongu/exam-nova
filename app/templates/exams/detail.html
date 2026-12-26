@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% block title %}{{ exam.title }} — {{ app_name }}{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div><h1>{{ exam.title }}</h1><p class="mono">{{ exam.code }} · {{ exam.academic_class.code }} · {{ exam.subject.code }} · {{ exam.duration_minutes }} min · Status: <strong>{{ exam.status }}</strong></p></div>
+  <div class="flex-row">
+    <a class="btn" href="{{ url_for('monitoring.live_exam', exam_id=exam.id) }}">Live Monitor</a>
+    <a class="btn" href="{{ url_for('exams.grading', exam_id=exam.id) }}">Grading</a>
+    <a class="btn" href="{{ url_for('halls.attendance', exam_id=exam.id) }}">QR Attendance</a>
+    <a class="btn" href="{{ url_for('incidents.collusion_report', exam_id=exam.id) }}">Collusion Report</a>
+  </div>
+</div>
+
+{% if can_edit %}
+<div class="panel">
+  <div class="between">
+    <div>
+      <h3>Lifecycle &amp; Result Release</h3>
+      <p class="text-subtle mb-0">Publishing snapshots an immutable exam version so later edits never alter active attempts.</p>
+    </div>
+    <div class="flex-row">
+      <form method="post" class="flex-row">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="update_status">
+        <select name="status" style="width:140px;">
+          {% for st in ('draft','scheduled','published','active','completed','cancelled') %}
+          <option value="{{ st }}" {% if exam.status == st %}selected{% endif %}>{{ st }}</option>
+          {% endfor %}
+        </select>
+        <button class="btn btn-primary btn-sm" type="submit">Update status</button>
+      </form>
+      <form method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="action" value="{{ 'unpublish_results' if exam.results_published else 'publish_results' }}">
+        <button class="btn btn-sm {% if not exam.results_published %}btn-primary{% endif %}" type="submit">{{ 'Hide results' if exam.results_published else 'Publish results' }}</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<div class="grid-2">
+  <div class="panel">
+    <h3>Attached Questions ({{ exam.exam_questions|length }} · {{ exam.max_marks }} marks)</h3>
+    <div class="table-wrap mt-2">
+      <table><thead><tr><th>#</th><th>Prompt</th><th>Type</th><th>Marks</th><th></th></tr></thead><tbody>
+        {% for eq in exam.exam_questions %}
+        <tr><td class="tabular">{{ loop.index }}</td><td>{{ eq.question.prompt_text[:90] }}</td><td><span class="badge">{{ eq.question.question_type }}</span></td><td class="tabular">{{ eq.marks_override or eq.question.marks }}</td>
+          <td>{% if can_edit %}<form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="remove_question"><input type="hidden" name="exam_question_id" value="{{ eq.id }}"><button class="btn btn-sm" type="submit">Remove</button></form>{% endif %}</td></tr>
+        {% else %}<tr><td colspan="5" class="text-subtle">No questions attached yet.</td></tr>{% endfor %}
+      </tbody></table>
+    </div>
+    {% if can_edit and available_questions %}
+    <form method="post" class="mt-3">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="attach_questions">
+      <div class="field"><label>Attach from question bank ({{ exam.subject.code }})</label>
+        <div style="max-height:190px;overflow-y:auto;border:1px solid var(--border);border-radius:6px;padding:8px;">
+          {% for q in available_questions %}
+          <label class="checkbox-row" style="margin-bottom:4px;"><input type="checkbox" name="question_ids" value="{{ q.id }}"> <span>#{{ q.id }} — {{ q.prompt_text[:80] }} ({{ q.marks }}m)</span></label>
+          {% endfor %}
+        </div>
+      </div>
+      <button type="submit" class="btn btn-primary btn-sm">Attach selected</button>
+    </form>
+    {% endif %}
+  </div>
+
+  <div class="panel">
+    <h3>Assigned Students ({{ exam.assignments|length }})</h3>
+    {% if can_edit %}
+    <form method="post" class="mt-2">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="assign_class_students">
+      <button type="submit" class="btn btn-sm btn-primary">Assign all enrolled students in {{ exam.academic_class.code }}</button>
+    </form>
+    <form method="post" class="mt-2 flex-row">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="assign_student">
+      <select name="student_user_id" style="flex:1;">{% for s in all_students %}<option value="{{ s.id }}">{{ s.full_name }} ({{ s.username }})</option>{% endfor %}</select>
+      <input name="extra_time_minutes" type="number" min="0" value="0" style="width:90px;" placeholder="+min">
+      <label class="checkbox-row"><input type="checkbox" name="monitoring_exempt"> Exempt</label>
+      <button class="btn btn-sm" type="submit">Add</button>
+    </form>
+    {% endif %}
+    <div class="table-wrap mt-2">
+      <table><thead><tr><th>Student</th><th>Roll</th><th>Extra Time</th><th>Monitoring</th></tr></thead><tbody>
+        {% for a in exam.assignments %}
+        <tr><td>{{ a.student.full_name }}</td><td class="mono">{{ a.student.student_profile.roll_number if a.student.student_profile else a.student.username }}</td><td class="tabular">{{ a.extra_time_minutes }}m</td><td>{% if a.monitoring_exempt %}<span class="badge badge-info">Exempt</span>{% else %}<span class="badge">Standard</span>{% endif %}</td></tr>
+        {% else %}<tr><td colspan="4" class="text-subtle">No students assigned yet.</td></tr>{% endfor %}
+      </tbody></table>
+    </div>
+    {% if can_edit %}
+    <div class="mt-3" style="border-top:1px solid var(--border);padding-top:14px;">
+      <h3>Import offline paper answers (CSV)</h3>
+      <p class="text-subtle">Columns: <code class="mono">username,question_id,selected_option,set_label</code></p>
+      <form method="post" enctype="multipart/form-data" class="flex-row mt-1">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="import_paper_csv">
+        <input type="file" name="csv_file" accept=".csv" required style="flex:1;">
+        <button class="btn btn-sm" type="submit">Import responses</button>
+      </form>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<div class="panel">
+  <div class="panel-header">
+    <h3>Attempts &amp; Exports</h3>
+    <div class="flex-row">
+      <a class="btn btn-sm" href="{{ url_for('reports.export_results', exam_id=exam.id, format='csv') }}">Results CSV</a>
+      <a class="btn btn-sm" href="{{ url_for('reports.export_results', exam_id=exam.id, format='xlsx') }}">Excel</a>
+      <a class="btn btn-sm" href="{{ url_for('reports.export_results', exam_id=exam.id, format='pdf') }}">PDF</a>
+    </div>
+  </div>
+  <div class="table-wrap">
+    <table><thead><tr><th>Student</th><th>Status</th><th>Source</th><th>Submitted (UTC)</th><th>Score</th></tr></thead><tbody>
+      {% for att in attempts %}
+      <tr><td>{{ att.student.full_name }}</td><td><span class="badge">{{ att.status }}</span></td><td>{{ att.submission_source or 'in_progress' }}</td><td class="mono tabular">{{ att.submitted_at.strftime('%Y-%m-%d %H:%M') if att.submitted_at else '-' }}</td><td class="tabular">{{ att.result.obtained_marks if att.result else '-' }} / {{ att.result.max_marks if att.result else exam.max_marks }}</td></tr>
+      {% else %}<tr><td colspan="5" class="text-subtle">No attempts started yet.</td></tr>{% endfor %}
+    </tbody></table>
+  </div>
+</div>
+{% endblock %}

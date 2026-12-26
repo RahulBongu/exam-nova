@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}Profile &amp; Security — {{ app_name }}{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Profile &amp; Security</h1>
+    <p>Manage your contact information, password, two-factor authentication, and recent sign-in activity.</p>
+  </div>
+  <div class="flex-row">
+    <a class="btn" href="{{ url_for('auth.change_password') }}">Change password</a>
+    <a class="btn" href="{{ url_for('auth.totp_settings') }}">2FA ({{ 'Enabled' if current_user.totp_enabled else 'Off' }})</a>
+  </div>
+</div>
+
+<div class="grid-2">
+  <div class="panel">
+    <h3>Account details</h3>
+    <form method="post" class="mt-2">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="action" value="update_profile">
+      <div class="field">
+        <label>Full name</label>
+        <input type="text" name="full_name" value="{{ current_user.full_name }}" {% if not current_user.is_admin %}disabled{% endif %}>
+      </div>
+      <div class="field">
+        <label>Email</label>
+        <input type="email" value="{{ current_user.email }}" disabled>
+      </div>
+      <div class="field">
+        <label>Role</label>
+        <input type="text" value="{{ current_user.role|capitalize }}" disabled>
+      </div>
+      {% if current_user.is_student and current_user.student_profile %}
+      <div class="field">
+        <label>Roll number</label>
+        <input type="text" value="{{ current_user.student_profile.roll_number }}" disabled>
+      </div>
+      <div class="field">
+        <label>Identity status</label>
+        <input type="text" value="{{ current_user.student_profile.identity_status }}" disabled>
+      </div>
+      <div class="field">
+        <label for="phone">Phone</label>
+        <input id="phone" name="phone" type="text" value="{{ current_user.student_profile.phone or '' }}">
+      </div>
+      {% elif current_user.is_teacher and current_user.teacher_profile %}
+      <div class="field">
+        <label>Employee code</label>
+        <input type="text" value="{{ current_user.teacher_profile.employee_code }}" disabled>
+      </div>
+      <div class="field">
+        <label for="phone">Phone</label>
+        <input id="phone" name="phone" type="text" value="{{ current_user.teacher_profile.phone or '' }}">
+      </div>
+      {% endif %}
+      <button type="submit" class="btn btn-primary">Save changes</button>
+    </form>
+  </div>
+
+  <div class="panel">
+    <h3>Recent sign-in history</h3>
+    <div class="table-wrap mt-2">
+      <table>
+        <thead><tr><th>Time (UTC)</th><th>IP</th><th>Status</th></tr></thead>
+        <tbody>
+          {% for row in history %}
+          <tr>
+            <td class="mono tabular">{{ row.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+            <td class="mono">{{ row.ip_address or '-' }}</td>
+            <td>{% if row.succeeded %}<span class="badge badge-ok">Succeeded</span>{% else %}<span class="badge badge-bad">{{ row.failure_reason or 'Failed' }}</span>{% endif %}</td>
+          </tr>
+          {% else %}
+          <tr><td colspan="3" class="text-subtle">No sign-in records yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

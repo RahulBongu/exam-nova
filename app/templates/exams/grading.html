@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Grading — {{ exam.title }} | {{ app_name }}{% endblock %}
+{% block content %}
+<div class="page-header"><div><h1>Grading — {{ exam.title }}</h1><p>Objective questions auto-grade on stable option IDs. Manual overrides are bounded and audited.</p></div><a class="btn" href="{{ url_for('exams.exam_detail', exam_id=exam.id) }}">Back to exam</a></div>
+{% for item in parsed_attempts %}
+{% set att = item.attempt %}
+<div class="panel">
+  <div class="between">
+    <div><h3>{{ att.student.full_name }} <span class="text-subtle mono">({{ att.student.username }})</span></h3><p class="text-subtle mb-0">Status: {{ att.status }} · Total: {{ att.result.obtained_marks if att.result else 0 }} / {{ att.result.max_marks if att.result else exam.max_marks }}</p></div>
+    <span class="badge {% if att.result and att.result.grading_complete %}badge-ok{% else %}badge-warn{% endif %}">{{ 'Complete' if att.result and att.result.grading_complete else 'Manual review pending' }}</span>
+  </div>
+  <div class="table-wrap mt-2">
+    <table><thead><tr><th>Question</th><th>Type</th><th>Response</th><th>Score</th><th>Manual Override / Grade</th></tr></thead><tbody>
+      {% for q in item.questions %}
+      {% set ans = item.ans_by_qid.get(q.question_id) %}
+      <tr>
+        <td>{{ q.prompt_text[:90] }}<div class="text-subtle">Max: {{ q.marks }}</div></td>
+        <td><span class="badge">{{ q.question_type }}</span></td>
+        <td>{% if ans and ans.text_answer %}{{ ans.text_answer[:160] }}{% elif ans and ans.selected_option_keys_json %}<code class="mono">{{ ans.selected_option_keys_json }}</code>{% else %}<span class="text-subtle">No answer</span>{% endif %}</td>
+        <td class="tabular">{{ ans.final_score if ans and ans.final_score is not none else '-' }}</td>
+        <td>
+          <form method="post" class="flex-row" style="gap:6px;">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="attempt_id" value="{{ att.id }}">
+            <input type="hidden" name="question_id" value="{{ q.question_id }}">
+            <input type="number" step="0.25" name="score" value="{{ ans.final_score if ans and ans.final_score is not none else 0 }}" style="width:76px;">
+            <input type="text" name="reason" placeholder="Audit reason" style="width:140px;" required>
+            <button type="submit" class="btn btn-sm btn-primary">Save</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody></table>
+  </div>
+</div>
+{% else %}
+<div class="empty-state">No submitted attempts to grade yet.</div>
+{% endfor %}
+{% endblock %}

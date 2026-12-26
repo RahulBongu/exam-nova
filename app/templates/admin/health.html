@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Security &amp; Health — {{ app_name }}{% endblock %}
+{% block content %}
+<div class="page-header"><div><h1>Health, Security &amp; Local Vision Inventory</h1><p>Separate status for core platform security vs optional computer-vision binaries.</p></div></div>
+<div class="grid-2">
+  <div class="panel">
+    <h3>Runtime security configuration</h3>
+    <div class="table-wrap mt-2"><table><tbody>
+      <tr><td>Environment</td><td class="mono">{{ env_name }}</td></tr>
+      <tr><td>Global CSRF Protection</td><td>{% if csrf_enabled %}<span class="badge badge-ok">Enabled</span>{% else %}<span class="badge badge-bad">Disabled</span>{% endif %}</td></tr>
+      <tr><td>Secure Session Cookie</td><td>{% if cookie_secure %}<span class="badge badge-ok">True (HTTPS)</span>{% else %}<span class="badge badge-warn">False (Local HTTP)</span>{% endif %}</td></tr>
+      <tr><td>Max Concurrent Hall Streams</td><td class="mono tabular">{{ max_streams }}</td></tr>
+      <tr><td>Evidence Retention Policy</td><td class="mono tabular">{{ retention_days }} days</td></tr>
+    </tbody></table></div>
+  </div>
+  <div class="panel">
+    <h3>Vision asset manifest</h3>
+    <p class="text-subtle">{{ vision.note }}</p>
+    <div class="table-wrap mt-2"><table><thead><tr><th>Asset</th><th>License</th><th>Status</th></tr></thead><tbody>
+      {% for a in vision.assets %}
+      <tr><td>{{ a.name }}<div class="text-subtle mono">{{ a.local_path }}</div></td><td>{{ a.license }}</td><td>{% if a.ready %}<span class="badge badge-ok">Ready</span>{% else %}<span class="badge badge-warn">{{ a.status }}</span>{% endif %}</td></tr>
+      {% else %}<tr><td colspan="3" class="text-subtle">No local model manifest found yet.</td></tr>{% endfor %}
+    </tbody></table></div>
+  </div>
+</div>
+{% endblock %}

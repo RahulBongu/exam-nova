@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Halls &amp; Seats — {{ app_name }}{% endblock %}
+{% block content %}
+<div class="page-header"><div><h1>Examination Halls &amp; Seats</h1><p>Configure physical rooms and seating matrices (2&times;2 A/B/C/D pattern).</p></div></div>
+<div class="panel">
+  <h3>Add hall</h3>
+  <form method="post" class="mt-2">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="form-grid">
+      <div class="field"><label>Hall code</label><input name="code" type="text" required placeholder="HALL-A"></div>
+      <div class="field"><label>Name</label><input name="name" type="text" required placeholder="Main Auditorium A"></div>
+      <div class="field"><label>Building</label><input name="building" type="text" placeholder="Block 1"></div>
+      <div class="field"><label>Rows</label><input name="rows" type="number" value="4" min="1" max="20"></div>
+      <div class="field"><label>Columns</label><input name="cols" type="number" value="4" min="1" max="20"></div>
+    </div>
+    <button type="submit" class="btn btn-primary">Create hall</button>
+  </form>
+</div>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Code</th><th>Name</th><th>Building</th><th>Grid</th><th>Capacity</th></tr></thead>
+    <tbody>
+      {% for h in halls %}<tr><td class="mono">{{ h.code }}</td><td>{{ h.name }}</td><td>{{ h.building or '-' }}</td><td class="tabular">{{ h.rows }} &times; {{ h.cols }}</td><td class="tabular">{{ h.capacity }}</td></tr>
+      {% else %}<tr><td colspan="5" class="text-subtle">No halls configured.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

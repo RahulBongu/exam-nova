@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Student Dashboard — {{ app_name }}{% endblock %}
+{% block topbar_label %}Student Portal{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div><h1>Welcome, {{ current_user.full_name }}</h1><p class="mono">{{ current_user.student_profile.roll_number if current_user.student_profile else current_user.username }}{% if current_user.student_profile and current_user.student_profile.academic_class %} · {{ current_user.student_profile.academic_class.code }}{% endif %}</p></div>
+  <a class="btn btn-primary" href="{{ url_for('exams.my_exams') }}">View my exams</a>
+</div>
+<div class="stat-strip">
+  <div class="stat-tile"><div class="stat-label">Assigned Exams</div><div class="stat-value">{{ assignments|length }}</div></div>
+  <div class="stat-tile"><div class="stat-label">Published Results</div><div class="stat-value">{{ published_results|length }}</div></div>
+  <div class="stat-tile"><div class="stat-label">Unread Notifications</div><div class="stat-value">{{ unread_count }}</div></div>
+  <div class="stat-tile"><div class="stat-label">Open Support Tickets</div><div class="stat-value">{{ open_tickets }}</div></div>
+</div>
+<div class="grid-2">
+  <div class="panel">
+    <h3>Your assigned examinations</h3>
+    <div class="table-wrap mt-2"><table><thead><tr><th>Exam</th><th>Duration</th><th>Status</th><th></th></tr></thead><tbody>
+      {% for a in assignments[:6] %}
+      <tr><td>{{ a.exam.title }}<div class="text-subtle mono">{{ a.exam.code }}</div></td><td class="tabular">{{ a.exam.duration_minutes }} min</td><td><span class="badge badge-info">{{ a.exam.status }}</span></td>
+        <td>{% if a.exam.status in ('published', 'active') %}<a class="btn btn-sm btn-primary" href="{{ url_for('exams.preflight', exam_id=a.exam.id) }}">Open</a>{% else %}<span class="text-subtle">Scheduled</span>{% endif %}</td></tr>
+      {% else %}<tr><td colspan="4" class="text-subtle">No exams assigned yet.</td></tr>{% endfor %}
+    </tbody></table></div>
+  </div>
+  <div class="panel">
+    <h3>Announcements &amp; Recent Results</h3>
+    {% for r in published_results %}
+    <div class="between" style="padding:8px 0;border-bottom:1px solid var(--border);"><span>{{ r.exam.title }}</span><strong class="mono tabular">{{ r.obtained_marks }} / {{ r.max_marks }}</strong></div>
+    {% endfor %}
+    {% for ann in announcements[:3] %}
+    <div style="margin-top:10px;"><strong>{{ ann.title }}</strong><p class="text-subtle mb-0">{{ ann.body }}</p></div>
+    {% else %}
+    {% if not published_results %}<p class="text-subtle mt-2">No announcements or published results yet.</p>{% endif %}
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

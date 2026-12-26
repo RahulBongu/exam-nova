@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Collusion Review Report: {{ exam.code }} — {{ app_name }}{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div><h1>Statistical Similarity Report (Needs Review) — {{ exam.title }}</h1><p>Teacher/admin-only report. Similarity is <strong>not proof of cheating</strong> and requires human review.</p></div>
+  <a class="btn" href="{{ url_for('exams.exam_detail', exam_id=exam.id) }}">Back to exam</a>
+</div>
+<div class="alert alert-info mb-0" style="margin-bottom:18px;">
+  <span><strong>Rule &amp; denominator:</strong> Compares pairs taking the same canonical ExamVersion using stable <code>option_key</code> IDs (never visible option letters). Flags a pair when <strong>W_shared_same &ge; {{ report.min_shared_wrong }}</strong> AND <strong>(W_shared_same / W_both_wrong) &ge; {{ (report.min_ratio * 100)|int }}%</strong>, where <code>W_both_wrong</code> is the count of objective questions both students answered incorrectly. Pairs evaluated: <strong>{{ report.pairs_checked }}</strong>.</span>
+</div>
+
+{% for p in report.flagged_pairs %}
+<div class="panel">
+  <div class="between">
+    <div>
+      <h3>{{ p.student_a_name }} ({{ p.student_a_roll }}) &amp; {{ p.student_b_name }} ({{ p.student_b_roll }})</h3>
+      <p class="text-subtle mb-0">Sets: {{ p.student_a_set }} / {{ p.student_b_set }}{% if p.student_a_seat and p.student_b_seat %} · Seats: {{ p.student_a_seat }} / {{ p.student_b_seat }} (distance: {{ p.seat_distance }}){% endif %}</p>
+    </div>
+    <span class="badge badge-warn">{{ p.shared_same_wrong }} / {{ p.both_wrong }} shared wrong ({{ (p.ratio * 100)|round(1) }}%) — needs review</span>
+  </div>
+  <div class="table-wrap mt-2">
+    <table><thead><tr><th>Question</th><th>Shared Selected Wrong Option</th><th>Correct Option (Teacher View)</th></tr></thead><tbody>
+      {% for mq in p.matched_questions %}
+      <tr><td>{{ mq.prompt_text }}</td><td>{{ mq.selected_texts|join(', ') }}</td><td>{{ mq.correct_texts|join(', ') }}</td></tr>
+      {% endfor %}
+    </tbody></table>
+  </div>
+</div>
+{% else %}
+<div class="empty-state">No pairs met the conservative review threshold ({{ report.min_shared_wrong }}+ shared wrong &amp; &ge;{{ (report.min_ratio * 100)|int }}%).</div>
+{% endfor %}
+{% endblock %}

@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Pre-Exam Verification: {{ exam.code }} — {{ app_name }}{% endblock %}
+{% block content %}
+<div class="page-header" id="pf-root" data-exempt="{{ 'true' if exempt else 'false' }}">
+  <div><h1>Pre-Exam Check &amp; Monitoring Notice</h1><p>{{ exam.title }} ({{ exam.code }}) · {{ exam.duration_minutes + assignment.extra_time_minutes }} minutes</p></div>
+</div>
+<div class="grid-2">
+  <div class="panel">
+    <h3>Device &amp; environment check</h3>
+    <p class="text-subtle">Your webcam preview is visible only to you before starting. No continuous video or audio is recorded.</p>
+    <div style="background:#0f172a;border-radius:8px;overflow:hidden;aspect-ratio:4/3;display:flex;align-items:center;justify-content:center;color:#94a3b8;margin-top:10px;">
+      <video id="pf-video" autoplay muted playsinline style="width:100%;height:100%;object-fit:cover;"></video>
+    </div>
+    <div class="flex-row mt-2">
+      <button type="button" id="pf-run-checks" class="btn btn-sm">Run camera/mic check</button>
+      <button type="button" id="pf-test-fs" class="btn btn-sm">Test fullscreen</button>
+    </div>
+    <div class="table-wrap mt-2"><table><tbody>
+      <tr><td>Camera</td><td id="pf-cam-status">{{ 'Exempt' if exempt else 'Not checked' }}</td></tr>
+      <tr><td>Microphone</td><td id="pf-mic-status">{{ 'Required (transient level only)' if exam.require_microphone_level else 'Not required' }}</td></tr>
+      <tr><td>Fullscreen</td><td id="pf-fs-status">Not tested</td></tr>
+      <tr><td>Extra Display</td><td id="pf-display-status">Pending check</td></tr>
+      <tr><td>Local CV Model</td><td>{% if vision.face_landmarker_ready %}<span class="badge badge-ok">Ready</span>{% else %}<span class="badge badge-warn">Unavailable (browser checks only)</span>{% endif %}</td></tr>
+    </tbody></table></div>
+  </div>
+
+  <div class="panel">
+    <h3>Instructions &amp; consent</h3>
+    <p>{{ exam.instructions or 'Read each question carefully. Answers autosave automatically.' }}</p>
+    <div class="alert alert-info mt-2">
+      <span><strong>Transparency:</strong> If a device check fails or your webcam disconnects, you may contact your invigilator or submit a support ticket. Monitoring signals are marked <em>needs review</em> — never automatic penalties.</span>
+    </div>
+    <form method="post" class="mt-3">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" id="pf-cam-input" name="camera_state" value="{{ 'exempt' if exempt else 'unknown' }}">
+      <input type="hidden" id="pf-mic-input" name="mic_state" value="{{ 'unknown' if exam.require_microphone_level else 'not_required' }}">
+      <input type="hidden" id="pf-fs-input" name="fullscreen_ok" value="false">
+      {% if exam.exam_password_hash %}
+      <div class="field"><label for="exam_password">Examination access password</label><input id="exam_password" name="exam_password" type="password" required></div>
+      {% endif %}
+      {% if exam.monitoring_enabled and not exempt %}
+      <label class="checkbox-row mb-0"><input type="checkbox" name="consent_accepted" required> I understand what browser/camera signals may be recorded for human review and acknowledge the <a href="{{ url_for('main.privacy') }}" target="_blank">privacy policy</a>.</label>
+      {% endif %}
+      <button type="submit" class="btn btn-primary mt-3" style="width:100%;">Start examination</button>
+    </form>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/preflight.js') }}"></script>
+{% endblock %}

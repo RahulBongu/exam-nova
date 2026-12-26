@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}{{ student.full_name }} — {{ app_name }}{% endblock %}
+{% block content %}
+<div class="page-header"><div><h1>{{ student.full_name }}</h1><p class="mono">{{ student.student_profile.roll_number if student.student_profile else student.username }} · {{ student.email }}</p></div><a class="btn" href="{{ url_for('academics.roster') }}">Back to roster</a></div>
+<div class="panel"><h3>Examination results</h3>
+  <div class="table-wrap mt-2"><table><thead><tr><th>Exam</th><th>Score</th><th>%</th><th>Passed</th><th>Published</th></tr></thead><tbody>
+    {% for r in results %}<tr><td>{{ r.exam.title }}</td><td class="tabular">{{ r.obtained_marks }} / {{ r.max_marks }}</td><td class="tabular">{{ r.percentage }}%</td><td>{{ 'Yes' if r.passed else 'No' }}</td><td>{{ 'Yes' if r.is_published else 'Hidden' }}</td></tr>
+    {% else %}<tr><td colspan="5" class="text-subtle">No results recorded yet.</td></tr>{% endfor %}
+  </tbody></table></div>
+</div>
+{% endblock %}

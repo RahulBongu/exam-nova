@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Assigned Classes — {{ app_name }}{% endblock %}
+{% block content %}
+<div class="page-header"><div><h1>Assigned Classes &amp; Subjects</h1><p>Classes and subjects within your authorized teaching scope.</p></div></div>
+<div class="table-wrap">
+  <table><thead><tr><th>Class Code</th><th>Class Name</th><th>Subject</th><th>Department</th></tr></thead><tbody>
+    {% for a in assignments %}
+    <tr><td class="mono">{{ a.academic_class.code }}</td><td>{{ a.academic_class.name }}</td><td>{{ a.subject.code }} — {{ a.subject.name }}</td><td>{{ a.academic_class.department.name }}</td></tr>
+    {% else %}<tr><td colspan="4" class="text-subtle">No classes assigned yet.</td></tr>{% endfor %}
+  </tbody></table>
+</div>
+{% endblock %}

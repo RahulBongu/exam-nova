@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Published Results — {{ app_name }}{% endblock %}
+{% block content %}
+<div class="page-header"><div><h1>My Published Results</h1><p>Results appear only after official publication by your instructor.</p></div></div>
+<div class="table-wrap">
+  <table><thead><tr><th>Exam</th><th>Subject</th><th>Score</th><th>Percentage</th><th>Status</th><th>Report</th></tr></thead><tbody>
+    {% for r in results %}
+    <tr>
+      <td>{{ r.exam.title }}<div class="text-subtle mono">{{ r.exam.code }}</div></td>
+      <td class="mono">{{ r.exam.subject.code }}</td>
+      <td class="mono tabular">{{ r.obtained_marks }} / {{ r.max_marks }}</td>
+      <td class="tabular">{{ r.percentage }}%</td>
+      <td>{% if r.passed %}<span class="badge badge-ok">Pass</span>{% else %}<span class="badge badge-warn">Below pass mark</span>{% endif %}</td>
+      <td><a class="btn btn-sm" href="{{ url_for('reports.student_result_pdf', result_id=r.id) }}">PDF</a></td>
+    </tr>
+    {% else %}<tr><td colspan="6" class="text-subtle">No published results yet.</td></tr>{% endfor %}
+  </tbody></table>
+</div>
+{% endblock %}

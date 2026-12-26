@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% set public_chrome = true %}
+{% block title %}Sign in — {{ app_name }}{% endblock %}
+{% block public_content %}
+<div class="auth-wrap">
+  <div class="auth-card">
+    <h1>Sign in</h1>
+    <p class="text-subtle mt-1">Select your portal and sign in with your institution-issued credentials.</p>
+
+    <div class="role-tabs" role="tablist" aria-label="Portal role">
+      <a class="role-tab {% if portal_role == 'student' %}active{% endif %}" href="{{ url_for('auth.login', role='student') }}">Student</a>
+      <a class="role-tab {% if portal_role == 'teacher' %}active{% endif %}" href="{{ url_for('auth.login', role='teacher') }}">Teacher</a>
+      <a class="role-tab {% if portal_role == 'admin' %}active{% endif %}" href="{{ url_for('auth.login', role='admin') }}">Admin</a>
+    </div>
+
+    <form method="post" action="{{ url_for('auth.login') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="portal_role" value="{{ portal_role }}">
+      <input type="hidden" name="next" value="{{ next_url or '' }}">
+
+      <div class="field">
+        <label for="identifier">Username or email</label>
+        <input id="identifier" name="identifier" type="text" autocomplete="username" required autofocus value="{{ identifier|default('') }}">
+      </div>
+      <div class="field">
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" required>
+      </div>
+      {% if require_totp|default(false) %}
+      <div class="field">
+        <label for="totp_code">Authenticator code (6 digits)</label>
+        <input id="totp_code" name="totp_code" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code" required>
+      </div>
+      {% else %}
+      <div class="field">
+        <label for="totp_code">2FA code <span class="text-subtle">(if enabled)</span></label>
+        <input id="totp_code" name="totp_code" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="Optional unless 2FA is active">
+      </div>
+      {% endif %}
+      <button type="submit" class="btn btn-primary" style="width:100%;margin-top:6px;">Sign in to {{ portal_role|capitalize }} Portal</button>
+    </form>
+
+    <p class="text-subtle mt-3 mb-0" style="text-align:center;">
+      No public signup is available. Contact your administrator or teacher if you need access.
+    </p>
+  </div>
+</div>
+{% endblock %}

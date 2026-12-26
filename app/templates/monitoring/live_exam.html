@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}Live Monitor: {{ exam.code }} — {{ app_name }}{% endblock %}
+{% block content %}
+<div class="page-header" id="monitor-root" data-exam-id="{{ exam.id }}">
+  <div>
+    <h1>Live Monitor — {{ exam.title }}</h1>
+    <p>Events are observations marked <strong>needs review</strong>. Snapshots shown here are transient in-memory previews only.</p>
+  </div>
+  <div class="flex-row">
+    <span id="socket-status" class="badge badge-info">HTTP refresh mode</span>
+    <span class="badge {% if vision.face_landmarker_ready %}badge-ok{% else %}badge-warn{% endif %}">CV: {{ 'Local ready' if vision.face_landmarker_ready else 'Unavailable (browser signals active)' }}</span>
+    <input type="search" id="monitor-search" placeholder="Filter students..." style="width:190px;">
+  </div>
+</div>
+
+<div class="monitor-console">
+  <div>
+    <div class="between mb-0" style="margin-bottom:12px;">
+      <h3>Assigned Students ({{ student_cards|length }})</h3>
+      <span class="text-subtle monitor-muted">Auto-refresh every 6s</span>
+    </div>
+    <div class="cam-grid">
+      {% for card in student_cards %}
+      <div class="cam-tile" data-student-id="{{ card.student.id }}" data-search="{{ card.student.full_name }} {{ card.roll }}">
+        <div class="cam-frame">
+          <img id="snap-img-{{ card.student.id }}" src="{{ url_for('monitoring.get_live_snapshot', exam_id=exam.id, student_id=card.student.id) }}" alt="Transient preview for {{ card.student.full_name }}" style="{% if not card.snap_present %}display:none;{% endif %}" onerror="this.style.display='none';document.getElementById('snap-ph-{{ card.student.id }}').style.display='block';">
+          <span id="snap-ph-{{ card.student.id }}" style="{% if card.snap_present %}display:none;{% endif %}">{% if card.exempt %}Exempt from camera{% elif card.conn_state == 'not_started' %}Not started{% elif card.conn_state == 'submitted' %}Submitted{% else %}No live frame yet{% endif %}</span>
+        </div>
+        <div class="cam-meta">
+          <div class="between">
+            <strong class="monitor-strong">{{ card.student.full_name }}</strong>
+            <span class="badge {% if card.conn_state == 'connected' %}badge-ok{% elif card.conn_state == 'heartbeat_absent' %}badge-bad{% elif card.conn_state == 'submitted' %}badge-info{% else %}{% endif %}">{{ card.conn_state.replace('_', ' ') }}</span>
+          </div>
+          <div class="monitor-muted mono tabular">{{ card.roll }} · {{ card.answered_count }}/{{ card.total_q }} answered</div>
+          {% if card.hb_age is not none %}<div class="monitor-muted tabular">Last heartbeat: {{ card.hb_age }}s ago</div>{% endif %}
+          <form method="post" action="{{ url_for('monitoring.send_student_warning', exam_id=exam.id, student_id=card.student.id) }}" class="mt-1">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="message" value="Friendly reminder: please remain focused on the exam window and reach out via Help if you encounter technical issues.">
+            <button type="submit" class="btn btn-sm monitor-btn" style="width:100%;">Send neutral notice</button>
+          </form>
+        </div>
+      </div>
+      {% else %}
+      <div class="monitor-muted">No students assigned to this exam.</div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div>
+    <div class="between" style="margin-bottom:10px;">
+      <h3>Observed Events</h3>
+      <a class="btn btn-sm monitor-btn" href="{{ url_for('incidents.index', exam_id=exam.id) }}">All cases</a>
+    </div>
+    <div id="alert-feed" class="alert-feed">
+      {% for ev in events %}
+      <div class="feed-item">
+        <div class="between">
+          <span class="badge {% if ev.severity == 'high' %}badge-bad{% elif ev.severity == 'medium' %}badge-warn{% else %}badge-info{% endif %}">{{ ev.severity }}</span>
+          <span class="monitor-muted mono tabular" style="font-size:0.75rem;">{{ ev.observed_at.strftime('%H:%M:%S') }}</span>
+        </div>
+        <div class="monitor-strong" style="font-weight:600;margin-top:6px;">{{ ev.summary }}</div>
+        <div class="monitor-muted" style="font-size:0.79rem;margin-top:4px;">{{ ev.student.full_name if ev.student else 'Hall' }} · {{ ev.source }}</div>
+        <div class="flex-row mt-1" style="gap:6px;">
+          {% if not ev.acknowledged %}
+          <form method="post" action="{{ url_for('monitoring.acknowledge_event', event_id=ev.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-sm monitor-btn">Acknowledge</button>
+          </form>
+          {% else %}
+          <span class="badge badge-ok">Ack'd</span>
+          {% endif %}
+        </div>
+      </div>
+      {% else %}
+      <div class="monitor-muted" style="font-size:0.86rem;">No review events recorded for this exam yet.</div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/live_monitor.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% set public_chrome = true %}
+{% block title %}Privacy &amp; Monitoring Policy — {{ app_name }}{% endblock %}
+{% block public_content %}
+<div class="page-content" style="max-width:860px;">
+  <h1>Privacy &amp; Monitoring Policy</h1>
+  <p class="mt-2">Smart ExamGuard is built for transparent, proportionate academic integrity operations.</p>
+  <div class="panel mt-3">
+    <h3>What is collected during monitored online exams</h3>
+    <ul>
+      <li>Exam interaction events such as tab visibility changes, fullscreen exits, clipboard shortcut attempts, session heartbeats, and concurrent sign-in conflicts.</li>
+      <li>When camera monitoring is enabled and acknowledged: low-resolution live preview snapshots kept only in memory (not saved permanently) and a single JPEG snapshot for qualifying review events.</li>
+      <li>If microphone level checks are enabled: transient local sound-level measurements only. Zero audio recordings are captured or transmitted.</li>
+    </ul>
+  </div>
+  <div class="panel">
+    <h3>Human review and retention</h3>
+    <p>Monitoring events are observations marked <strong>needs review</strong>, never proof of misconduct. No student is penalized, blocked, or re-graded automatically. Students may submit explanations or appeals on any formal notice.</p>
+    <p>Default evidence retention is <strong>{{ retention_days }} days</strong>. Expired evidence outside open/escalated cases and retention holds is purged by the retention command, leaving only non-sensitive deletion metadata.</p>
+  </div>
+  <div class="panel">
+    <h3>Technical limitations</h3>
+    <p>A standard web browser cannot reliably detect every external application, OS process, secondary screen, or device outside camera view. Smart ExamGuard discloses this plainly and never claims complete browser lockdown.</p>
+  </div>
+</div>
+{% endblock %}
+{% block content %}{{ self.public_content() }}{% endblock %}

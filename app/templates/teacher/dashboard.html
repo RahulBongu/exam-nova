@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Teacher Dashboard — {{ app_name }}{% endblock %}
+{% block topbar_label %}Teacher &amp; Invigilator Portal{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div><h1>Teacher Dashboard</h1><p>Manage assigned classes, exams, live monitoring, offline halls, incidents, and grading.</p></div>
+  <div class="flex-row">
+    <a class="btn btn-primary" href="{{ url_for('exams.manage_exams') }}">Manage exams</a>
+    <a class="btn" href="{{ url_for('incidents.index') }}">Review incidents</a>
+  </div>
+</div>
+<div class="stat-strip">
+  <div class="stat-tile"><div class="stat-label">Assigned Exams</div><div class="stat-value">{{ exams|length }}</div></div>
+  <div class="stat-tile"><div class="stat-label">Active / Published</div><div class="stat-value">{{ active_exams_count }}</div></div>
+  <div class="stat-tile"><div class="stat-label">Completed</div><div class="stat-value">{{ completed_exams_count }}</div></div>
+  <div class="stat-tile"><div class="stat-label">Incidents Needing Review</div><div class="stat-value">{{ open_incidents }}</div></div>
+  <div class="stat-tile"><div class="stat-label">Open Support Tickets</div><div class="stat-value">{{ pending_tickets }}</div></div>
+</div>
+<div class="grid-2">
+  <div class="panel">
+    <h3>Your examinations</h3>
+    <div class="table-wrap mt-2">
+      <table><thead><tr><th>Code</th><th>Title</th><th>Status</th><th>Links</th></tr></thead><tbody>
+        {% for e in exams[:8] %}
+        <tr><td class="mono">{{ e.code }}</td><td>{{ e.title }}</td><td><span class="badge badge-info">{{ e.status }}</span></td>
+          <td class="flex-row" style="gap:6px;"><a class="btn btn-sm" href="{{ url_for('exams.exam_detail', exam_id=e.id) }}">Open</a><a class="btn btn-sm" href="{{ url_for('monitoring.live_exam', exam_id=e.id) }}">Monitor</a></td></tr>
+        {% else %}<tr><td colspan="4" class="text-subtle">No exams assigned yet.</td></tr>{% endfor %}
+      </tbody></table>
+    </div>
+  </div>
+  <div class="panel">
+    <h3>Recent observed events (needs review)</h3>
+    <div class="table-wrap mt-2">
+      <table><thead><tr><th>Time</th><th>Severity</th><th>Summary</th></tr></thead><tbody>
+        {% for ev in recent_events %}
+        <tr><td class="mono tabular">{{ ev.observed_at.strftime('%m-%d %H:%M') }}</td><td><span class="badge {% if ev.severity == 'high' %}badge-bad{% elif ev.severity == 'medium' %}badge-warn{% else %}badge-info{% endif %}">{{ ev.severity }}</span></td><td>{{ ev.summary }}</td></tr>
+        {% else %}<tr><td colspan="3" class="text-subtle">No recent events.</td></tr>{% endfor %}
+      </tbody></table>
+    </div>
+  </div>
+</div>
+{% endblock %}

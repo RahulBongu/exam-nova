@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Live Monitoring — {{ app_name }}{% endblock %}
+{% block content %}
+<div class="page-header"><div><h1>Live Online Exam Monitoring</h1><p>Select an online or hybrid examination to view authorized session states, transient previews, and review alerts.</p></div></div>
+<div class="table-wrap">
+  <table><thead><tr><th>Code</th><th>Title</th><th>Class</th><th>Status</th><th>Action</th></tr></thead><tbody>
+    {% for e in exams %}
+    <tr><td class="mono">{{ e.code }}</td><td>{{ e.title }}</td><td class="mono">{{ e.academic_class.code }}</td><td><span class="badge badge-info">{{ e.status }}</span></td><td><a class="btn btn-primary btn-sm" href="{{ url_for('monitoring.live_exam', exam_id=e.id) }}">Open monitor</a></td></tr>
+    {% else %}<tr><td colspan="5" class="text-subtle">No online/hybrid exams available in your scope.</td></tr>{% endfor %}
+  </tbody></table>
+</div>
+{% endblock %}

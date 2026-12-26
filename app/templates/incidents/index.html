@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Incidents &amp; Review — {{ app_name }}{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div><h1>Incidents &amp; Human Review Queue</h1><p>No alert establishes misconduct automatically. Record neutral reviewer notes and dispositions.</p></div>
+  <form method="get" class="flex-row">
+    <select name="status" style="width:160px;"><option value="">All statuses</option>{% for st in statuses %}<option value="{{ st }}" {% if status_filter == st %}selected{% endif %}>{{ st.replace('_', ' ') }}</option>{% endfor %}</select>
+    <select name="exam_id" style="width:180px;"><option value="">All exams</option>{% for e in exams %}<option value="{{ e.id }}" {% if exam_filter == e.id %}selected{% endif %}>{{ e.code }}</option>{% endfor %}</select>
+    <button class="btn btn-sm" type="submit">Filter</button>
+  </form>
+</div>
+<div class="table-wrap">
+  <table><thead><tr><th>Code</th><th>Exam</th><th>Student</th><th>Summary</th><th>Priority</th><th>Status</th><th>Action</th></tr></thead><tbody>
+    {% for inc in incidents %}
+    <tr>
+      <td class="mono">{{ inc.incident_code }}</td>
+      <td class="mono">{{ inc.exam.code }}</td>
+      <td>{{ inc.student.full_name if inc.student else 'General / Hall' }}</td>
+      <td>{{ inc.title }}</td>
+      <td><span class="badge {% if inc.priority == 'high' %}badge-bad{% elif inc.priority == 'medium' %}badge-warn{% else %}badge-info{% endif %}">{{ inc.priority }}</span></td>
+      <td><span class="badge">{{ inc.status.replace('_', ' ') }}</span></td>
+      <td><a class="btn btn-sm btn-primary" href="{{ url_for('incidents.detail', incident_id=inc.id) }}">Review</a></td>
+    </tr>
+    {% else %}<tr><td colspan="7" class="text-subtle">No incidents match this filter.</td></tr>{% endfor %}
+  </tbody></table>
+</div>
+{% endblock %}

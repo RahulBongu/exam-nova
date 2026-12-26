@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Offline Halls &amp; Attendance — {{ app_name }}{% endblock %}
+{% block content %}
+<div class="page-header"><div><h1>Offline Halls, Seating &amp; Paper Tracing</h1><p>Manage 2&times;2 A/B/C/D seating charts, printable watermarked PDFs, QR check-in, and camera fixtures.</p></div><a class="btn" href="{{ url_for('halls.trace_lookup') }}">Trace paper code</a></div>
+<div class="grid-2">
+  {% for h in halls %}
+  <div class="panel">
+    <h3>{{ h.name }} <span class="mono text-subtle">({{ h.code }})</span></h3>
+    <p class="text-subtle mt-1">{{ h.building or 'Main campus' }} · {{ h.rows }} &times; {{ h.cols }} grid ({{ h.capacity }} seats)</p>
+    <div class="table-wrap mt-2">
+      <table><thead><tr><th>Exam</th><th>Actions</th></tr></thead><tbody>
+        {% for e in exams[:6] %}
+        <tr><td>{{ e.code }} — {{ e.title[:36] }}</td><td class="flex-row" style="gap:6px;"><a class="btn btn-primary btn-sm" href="{{ url_for('halls.seating_and_papers', exam_id=e.id, hall_id=h.id) }}">Seating &amp; Papers</a><a class="btn btn-sm" href="{{ url_for('halls.attendance', exam_id=e.id) }}">QR Check-in</a></td></tr>
+        {% else %}<tr><td colspan="2" class="text-subtle">No exams available yet.</td></tr>{% endfor %}
+      </tbody></table>
+    </div>
+  </div>
+  {% else %}
+  <div class="empty-state">No halls assigned or configured yet. Ask an administrator to create a hall.</div>
+  {% endfor %}
+</div>
+{% endblock %}

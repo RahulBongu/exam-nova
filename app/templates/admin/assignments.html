@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Assignments — {{ app_name }}{% endblock %}
+{% block content %}
+<div class="page-header"><div><h1>Teacher, Student &amp; Invigilator Assignments</h1><p>Least-privilege scoping for classes, subjects, exams, halls, and camera permissions.</p></div></div>
+<div class="grid-3">
+  <div class="panel">
+    <h3>Assign teacher</h3>
+    <form method="post" class="mt-2">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="assign_teacher">
+      <div class="field"><label>Teacher</label><select name="teacher_user_id" required>{% for t in teachers %}<option value="{{ t.id }}">{{ t.full_name }}</option>{% endfor %}</select></div>
+      <div class="field"><label>Class</label><select name="class_id" required>{% for c in classes %}<option value="{{ c.id }}">{{ c.code }}</option>{% endfor %}</select></div>
+      <div class="field"><label>Subject</label><select name="subject_id" required>{% for s in subjects %}<option value="{{ s.id }}">{{ s.code }} — {{ s.name }}</option>{% endfor %}</select></div>
+      <button class="btn btn-primary btn-sm" type="submit">Assign</button>
+    </form>
+  </div>
+  <div class="panel">
+    <h3>Enroll student</h3>
+    <form method="post" class="mt-2">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="enroll_student">
+      <div class="field"><label>Student</label><select name="student_user_id" required>{% for s in students %}<option value="{{ s.id }}">{{ s.full_name }} ({{ s.username }})</option>{% endfor %}</select></div>
+      <div class="field"><label>Class</label><select name="class_id" required>{% for c in classes %}<option value="{{ c.id }}">{{ c.code }}</option>{% endfor %}</select></div>
+      <button class="btn btn-primary btn-sm" type="submit">Enroll</button>
+    </form>
+  </div>
+  <div class="panel">
+    <h3>Assign invigilator</h3>
+    <form method="post" class="mt-2">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="assign_invigilator">
+      <div class="field"><label>Exam</label><select name="exam_id" required>{% for e in exams %}<option value="{{ e.id }}">{{ e.code }} — {{ e.title }}</option>{% endfor %}</select></div>
+      <div class="field"><label>Hall (optional)</label><select name="hall_id"><option value="">Online / Any</option>{% for h in halls %}<option value="{{ h.id }}">{{ h.code }}</option>{% endfor %}</select></div>
+      <div class="field"><label>Teacher / Invigilator</label><select name="teacher_user_id" required>{% for t in teachers %}<option value="{{ t.id }}">{{ t.full_name }}</option>{% endfor %}</select></div>
+      <label class="checkbox-row mb-0"><input type="checkbox" name="can_manage_cameras"> Allow camera start/stop</label>
+      <button class="btn btn-primary btn-sm mt-2" type="submit">Assign invigilator</button>
+    </form>
+  </div>
+</div>
+<div class="grid-2">
+  <div class="panel">
+    <h3>Teacher class/subject links</h3>
+    <div class="table-wrap mt-2">
+      <table><thead><tr><th>Teacher</th><th>Class</th><th>Subject</th><th></th></tr></thead><tbody>
+      {% for a in teacher_assignments %}
+      <tr><td>{{ a.teacher.full_name }}</td><td class="mono">{{ a.academic_class.code }}</td><td class="mono">{{ a.subject.code }}</td><td><form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="remove_teacher_assignment"><input type="hidden" name="assignment_id" value="{{ a.id }}"><button class="btn btn-sm" type="submit">Remove</button></form></td></tr>
+      {% else %}<tr><td colspan="4" class="text-subtle">None yet.</td></tr>{% endfor %}
+      </tbody></table>
+    </div>
+  </div>
+  <div class="panel">
+    <h3>Invigilator links</h3>
+    <div class="table-wrap mt-2">
+      <table><thead><tr><th>Invigilator</th><th>Exam</th><th>Hall</th><th>Cameras</th></tr></thead><tbody>
+      {% for inv in invigilators %}
+      <tr><td>{{ inv.teacher.full_name }}</td><td class="mono">{{ inv.exam.code }}</td><td class="mono">{{ inv.hall.code if inv.hall else 'Online' }}</td><td>{% if inv.can_manage_cameras %}<span class="badge badge-info">Allowed</span>{% else %}<span class="badge">View only</span>{% endif %}</td></tr>
+      {% else %}<tr><td colspan="4" class="text-subtle">None yet.</td></tr>{% endfor %}
+      </tbody></table>
+    </div>
+  </div>
+</div>
+{% endblock %}

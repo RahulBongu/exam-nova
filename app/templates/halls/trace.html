@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Trace Paper Code — {{ app_name }}{% endblock %}
+{% block content %}
+<div class="page-header"><div><h1>Paper Leak Trace Lookup</h1><p>Teacher/admin-only audited lookup mapping a watermarked paper trace code to its exam, hall, seat, student, and set.</p></div></div>
+<div class="panel" style="max-width:620px;">
+  <form method="post" class="flex-row">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="text" name="trace_code" value="{{ code_query }}" placeholder="EG-1-A-XXXXXX-XXXXXX" class="mono" style="flex:1;" required>
+    <button type="submit" class="btn btn-primary">Lookup code</button>
+  </form>
+  <p class="text-subtle mt-1 mb-0">Every trace lookup is recorded in the system audit log.</p>
+</div>
+{% if result %}
+<div class="panel" style="max-width:620px;">
+  <h3>Trace Record Found</h3>
+  <div class="table-wrap mt-2"><table><tbody>
+    <tr><th>Trace Code</th><td class="mono"><strong>{{ result.trace_code }}</strong></td></tr>
+    <tr><th>Exam</th><td>{{ result.exam.title }} ({{ result.exam.code }})</td></tr>
+    <tr><th>Paper Set</th><td><span class="badge badge-info">Set {{ result.set_label }}</span></td></tr>
+    <tr><th>Hall</th><td>{{ result.hall.name if result.hall else '-' }} ({{ result.hall.code if result.hall else '-' }})</td></tr>
+    <tr><th>Seat</th><td class="mono">{{ result.seat.seat_label if result.seat else '-' }}</td></tr>
+    <tr><th>Assigned Student</th><td>{{ result.student.full_name if result.student else '-' }} ({{ result.student.student_profile.roll_number if result.student and result.student.student_profile else '-' }})</td></tr>
+  </tbody></table></div>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Notices &amp; Appeals — {{ app_name }}{% endblock %}
+{% block content %}
+<div class="page-header"><div><h1>Session Notices &amp; Appeals</h1><p>Neutral notices about your own sessions. You may submit an explanation for human review. Internal reviewer notes are never shown.</p></div></div>
+{% for inc in notices %}
+<div class="panel">
+  <div class="between"><h3>{{ inc.exam.title }} <span class="mono text-subtle">({{ inc.incident_code }})</span></h3><span class="badge">{{ inc.status.replace('_', ' ') }}</span></div>
+  <p class="mt-2" style="color:var(--ink);">{{ inc.student_notice }}</p>
+  {% if inc.appeals %}
+    <div class="mt-2"><strong>Your submitted explanations:</strong></div>
+    {% for ap in inc.appeals %}
+    <div style="border:1px solid var(--border);border-radius:6px;padding:10px;margin-top:6px;">
+      <p class="mb-0" style="color:var(--ink);">{{ ap.explanation }}</p>
+      <div class="text-subtle mt-1">Status: {{ ap.status }}{% if ap.reviewer_reply %} · Reply: {{ ap.reviewer_reply }}{% endif %}</div>
+    </div>
+    {% endfor %}
+  {% endif %}
+  <form method="post" class="mt-3">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="incident_id" value="{{ inc.id }}">
+    <div class="field"><label>Submit explanation / context</label><textarea name="explanation" rows="2" required placeholder="Explain any technical interruption or context."></textarea></div>
+    <button type="submit" class="btn btn-primary btn-sm">Submit response</button>
+  </form>
+</div>
+{% else %}
+<div class="empty-state">No notices or appeal requests for your account.</div>
+{% endfor %}
+{% endblock %}

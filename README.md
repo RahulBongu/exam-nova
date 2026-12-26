@@ -1,75 +1,75 @@
-# ExamNova — Offline & Online Examination Management System
+# Smart ExamGuard
 
-ExamNova is a full-stack academic examination management platform built with **FastAPI**, **MySQL**, and **React (Vite)**. It unifies offline hall operations (room provisioning, capacity-aware seating allocation, QR pass generation & gate check-in) with online MCQ examination delivery, automatic expiry submission, result publication, and performance analytics.
+Local-first examination management and integrity platform covering **online exams**, **offline hall exams**, and **shared institutional operations** — built with Flask, threading-mode Flask-SocketIO, SQLAlchemy/Alembic, SQLite, Jinja2, plain CSS, vanilla JS, ReportLab, openpyxl, qrcode, pyotp, and OpenCV.
 
-## Core Capabilities
+Core ethical rule: monitoring signals are **observations marked “needs review”**, never automated proof of cheating or automatic academic penalties.
 
-- **Role-Based Access Control:** `SUPER_ADMIN`, `ADMIN`, and `STUDENT` roles backed by Argon2 password hashing, versioned JWT tokens, mandatory temporary-password rotation, and 6-digit email OTP password recovery.
-- **Academic Setup:** Student directory (CRUD + password reset), exam scheduling (`ONLINE` / `OFFLINE`), room management with automatic seat generation, and single/bulk exam registrations.
-- **Offline Hall Operations:** Automated seating allocation, PDF seating charts, cryptographic QR pass generation (PNG / ZIP / print sheet), and camera/image/manual QR verification that records attendance.
-- **Online Assessment & Grading:** MCQ Question Bank (create, edit, delete, bulk JSON import), distraction-free student exam workbench with server-synced countdown timer, auto-save, background auto-submission on exam expiry, and controlled result publication.
-- **Analytics & Reporting:** Institution-wide pass/submission rates, exam-wise breakdowns, individual student drilldowns, and CSV/PDF exports.
+## Quick Setup (Windows PowerShell)
 
-## Project Structure
+```powershell
+Set-Location C:\exams
+Copy-Item .env.example .env
+# Edit .env and set a random SECRET_KEY (for production, >=32 random chars)
 
-```text
-ExamNova/
-├── backend/
-│   ├── main.py              # FastAPI app, routers, CORS, auto-submission lifespan loop
-│   ├── database.py          # SQLAlchemy engine & DB health check
-│   ├── schema.sql           # MySQL 8.0 schema
-│   ├── .env.example         # Environment variable template
-│   ├── auth.py              # Login, JWT verification, RBAC, password change
-│   ├── password_reset.py    # 6-digit email OTP password reset
-│   ├── admins.py            # Super-admin account provisioning & resets
-│   ├── students.py          # Student CRUD & profile
-│   ├── exams.py             # Examination scheduling CRUD
-│   ├── rooms.py             # Room & seat provisioning CRUD
-│   ├── registrations.py     # Single & bulk registrations + student portal status
-│   ├── seating.py           # Offline seating allocation & clearing
-│   ├── qr_codes.py          # QR generation, status & verification
-│   ├── attendance.py        # Attendance tracking & corrections
-│   ├── questions.py         # MCQ question bank & bulk import
-│   ├── exam_attempts.py     # Online exam attempts, scoring & result publication
-│   ├── auto_submission.py   # Background auto-submit for expired online exams
-│   ├── analytics.py         # Performance & attendance analytics
-│   └── tests/               # Backend test suite
-└── frontend/
-    ├── index.html
-    ├── package.json
-    └── src/
-        ├── api.js           # REST API client
-        ├── auth.js          # Session token helpers
-        ├── App.jsx          # Portal shell & routing
-        ├── styles/app.css   # Institutional slate design system
-        ├── components/ui/   # Reusable tables, modals, badges, alerts
-        └── pages/           # Auth, Admin, and Student views
-```
-
-## Setup & Running Locally
-
-### 1. Database
-Create the MySQL schema using [backend/schema.sql](backend/schema.sql):
-```bash
-mysql -u root -p < backend/schema.sql
-```
-
-### 2. Backend
-```bash
-cd backend
-cp .env.example .env   # Fill in DB credentials, AUTH_SECRET_KEY, and SMTP settings
+# Create venv (CPython 3.12 used on this machine) and install pinned dependencies
 python -m venv .venv
-# Windows: .venv\Scripts\activate
-# macOS/Linux: source .venv/bin/activate
-pip install -r requirements.txt
-uvicorn main:app --reload --port 8000
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+
+# Install Playwright browser binary (only needed for E2E verification)
+.\.venv\Scripts\python.exe -m playwright install chromium
+
+# Download & SHA-256 verify local MediaPipe JS/WASM + model binaries (one-time)
+.\.venv\Scripts\python.exe scripts\bootstrap_assets.py
+
+# Migrate SQLite DB (stored outside static in instance/examguard.db)
+$env:FLASK_APP = "app:create_app"
+.\.venv\Scripts\python.exe -m flask db upgrade
+
+# Optional: Seed DEVELOPMENT-ONLY fictional demo data
+$env:EXAMGUARD_ENV = "development"
+$env:ALLOW_DEMO_SEED = "true"
+.\.venv\Scripts\python.exe scripts\seed_demo.py
 ```
 
-### 3. Frontend
-```bash
-cd frontend
-npm install
-npm run dev
+## Run the Application
+
+```powershell
+# Local HTTP (http://127.0.0.1:5000)
+.\.venv\Scripts\python.exe run.py
+
+# Local HTTPS with self-signed cert in instance/certs/ (for webcam outside localhost)
+.\.venv\Scripts\python.exe run.py --https
 ```
 
-Open `http://localhost:5173` in your browser.
+Stop with `Ctrl+C`.
+
+## Development-Only Demo Accounts
+
+These accounts are created **only** by `scripts/seed_demo.py` (refused in production mode) and **force a password change on first login**. Default temporary password (unless overridden via `DEMO_SEED_PASSWORD`): `ChangeMe!2026`.
+
+| Role | Username | Notes |
+|---|---|---|
+| Admin | `demo_admin` | Full institution admin |
+| Teacher | `demo_teacher` | Assigned to `CSE-3A` / `CS301` |
+| Invigilator-only Teacher | `demo_invigilator` | Assigned to `HALL-A` with camera control; cannot author exams |
+| Students | `student1` – `student6` | `student1` & `student2` form a deliberate demo collusion-review pair (5/6 shared wrong = 83.3%) |
+
+Public signup does not exist. Demo credentials are never shown in the production UI.
+
+## Verify Everything
+
+```powershell
+.\.venv\Scripts\python.exe scripts\verify.py
+```
+
+## Offline-After-Setup Behavior
+
+After running `pip install` and `scripts/bootstrap_assets.py` once, Smart ExamGuard makes **zero external runtime API or CDN calls**. Fonts, SVGs, CSS, JS, SQLite, ReportLab PDFs, OpenCV QR decoding, and MediaPipe WASM/models all load locally.
+
+## Documentation
+
+- [`PROGRESS.md`](PROGRESS.md) — requirement & phase checklist
+- [`DECISIONS.md`](DECISIONS.md) — architecture & defaults log
+- [`HANDOFF.md`](HANDOFF.md) — remaining human-only tasks
+- [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) — dependency & model licenses
+- [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) · [`docs/DATABASE.md`](docs/DATABASE.md) · [`docs/SECURITY_AND_PRIVACY.md`](docs/SECURITY_AND_PRIVACY.md) · [`docs/AI_EVALUATION.md`](docs/AI_EVALUATION.md) · [`docs/TESTING.md`](docs/TESTING.md) · [`docs/OPERATIONS.md`](docs/OPERATIONS.md)

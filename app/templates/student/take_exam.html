@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Exam: {{ exam.code }} — {{ app_name }}{% endblock %}
+{% block content %}
+<div id="exam-root"
+     data-attempt-id="{{ attempt.id }}"
+     data-remaining-sec="{{ remaining_sec }}"
+     data-monitoring-enabled="{{ 'true' if exam.monitoring_enabled else 'false' }}"
+     data-require-webcam="{{ 'true' if exam.require_webcam else 'false' }}"
+     data-require-mic="{{ 'true' if exam.require_microphone_level else 'false' }}"
+     data-exempt="{{ 'true' if exempt else 'false' }}">
+
+  <div class="panel" style="padding:14px 20px;">
+    <div class="between">
+      <div>
+        <h2 style="margin:0;">{{ exam.title }}</h2>
+        <span class="text-subtle mono">{{ exam.code }} · <span id="save-state">Saved</span></span>
+      </div>
+      <div class="flex-row">
+        <span id="exam-timer" class="exam-timer" aria-live="polite">--:--</span>
+        <form id="submit-exam-form" method="post" action="{{ url_for('exams.submit_attempt', attempt_id=attempt.id) }}" data-confirm="Submit your examination now? You cannot change answers after submission.">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="btn btn-primary">Submit exam</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div id="student-live-notice" class="alert alert-warning" style="display:none;margin-bottom:14px;" role="alert"></div>
+
+  <div class="exam-layout">
+    <div class="panel" style="min-height:360px;">
+      <div id="question-container"></div>
+      <div class="between mt-3" style="padding-top:16px;border-top:1px solid var(--border);">
+        <button type="button" id="btn-prev" class="btn">Previous</button>
+        <button type="button" id="btn-flag" class="btn">Mark for Review</button>
+        <button type="button" id="btn-next" class="btn btn-primary">Next</button>
+      </div>
+    </div>
+
+    <div>
+      <div class="panel">
+        <h3>Question Palette</h3>
+        <div id="question-palette" class="palette-grid"></div>
+        <div class="flex-row mt-2 text-subtle" style="font-size:0.76rem;">
+          <span class="badge badge-ok">Answered</span>
+          <span class="badge badge-warn">Review</span>
+        </div>
+      </div>
+
+      {% if exam.monitoring_enabled and not exempt and exam.require_webcam %}
+      <div class="panel">
+        <h3>Your camera preview</h3>
+        <div style="background:#0f172a;border-radius:8px;overflow:hidden;aspect-ratio:4/3;margin-top:8px;">
+          <video id="exam-webcam-preview" autoplay muted playsinline style="width:100%;height:100%;object-fit:cover;"></video>
+        </div>
+        <div id="cam-badge" class="text-subtle mt-1">Initializing preview...</div>
+        <div id="vision-model-badge" class="text-subtle">{{ 'Local CV ready' if vision.face_landmarker_ready else 'Browser monitoring active (local CV unavailable)' }}</div>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<script id="exam-layout-json" type="application/json">{{ layout|tojson }}</script>
+<script id="exam-saved-json" type="application/json">{{ saved_answers|tojson }}</script>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/vision_client.js') }}"></script>
+<script src="{{ url_for('static', filename='js/exam_runner.js') }}"></script>
+{% endblock %}

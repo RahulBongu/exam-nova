@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% set public_chrome = true %}
+{% block title %}Features — {{ app_name }}{% endblock %}
+{% block public_content %}
+<div class="page-content" style="max-width:1040px;">
+  <div class="page-header">
+    <div>
+      <h1>Platform capabilities</h1>
+      <p>Unified data model across online exams, physical halls, monitoring signals, and academic reporting.</p>
+    </div>
+    <a class="btn btn-primary" href="{{ url_for('auth.login') }}">Sign in</a>
+  </div>
+  <div class="grid-2">
+    <div class="panel">
+      <h3>Academic &amp; Role Administration</h3>
+      <p class="mt-1">Departments, classes, subjects, teacher assignments, student enrollments, CSV bulk import with row-level validation, audit logs, and optional TOTP two-factor authentication.</p>
+    </div>
+    <div class="panel">
+      <h3>Question Bank &amp; Randomized Papers</h3>
+      <p class="mt-1">Single/multiple choice, true/false, short and long answers, negative marking, randomized pools, per-student deterministic ordering, and immutable snapshots so edits never disturb active attempts.</p>
+    </div>
+    <div class="panel">
+      <h3>Honest Monitoring &amp; Live Console</h3>
+      <p class="mt-1">Browser visibility, fullscreen, clipboard, heartbeat, and concurrent-login signals with 30-second cooldowns. Optional local webcam/object checks degrade gracefully when models or hardware are absent.</p>
+    </div>
+    <div class="panel">
+      <h3>Offline Seating, PDFs &amp; QR Attendance</h3>
+      <p class="mt-1">Four-set neighbor invariant (<code>2*(r%2)+(c%2)</code>), printable seating charts, watermarked exam PDFs with QR trace codes, paper response CSV import, and OpenCV QR decoding with manual backup.</p>
+    </div>
+  </div>
+</div>
+{% endblock %}

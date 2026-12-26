@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}My Examinations — {{ app_name }}{% endblock %}
+{% block content %}
+<div class="page-header"><div><h1>My Examinations</h1><p>Only examinations assigned to your account appear here.</p></div></div>
+<div class="table-wrap">
+  <table><thead><tr><th>Code</th><th>Title</th><th>Subject</th><th>Duration</th><th>Exam Status</th><th>Your Status</th><th>Action</th></tr></thead><tbody>
+    {% for a in assignments %}
+    {% set att = attempts_by_exam.get(a.exam_id) %}
+    {% set res = results_by_exam.get(a.exam_id) %}
+    <tr>
+      <td class="mono">{{ a.exam.code }}</td>
+      <td>{{ a.exam.title }}</td>
+      <td class="mono">{{ a.exam.subject.code }}</td>
+      <td class="tabular">{{ a.exam.duration_minutes + a.extra_time_minutes }} min</td>
+      <td><span class="badge">{{ a.exam.status }}</span></td>
+      <td>{% if att %}<span class="badge badge-info">{{ att.status }}</span>{% else %}<span class="badge">Not started</span>{% endif %}</td>
+      <td>
+        {% if att and att.status in ('submitted', 'auto_submitted', 'graded') %}
+          <a class="btn btn-sm" href="{{ url_for('exams.submission_confirm', attempt_id=att.id) }}">Receipt</a>
+          {% if res %}<a class="btn btn-sm btn-primary" href="{{ url_for('exams.my_results') }}">Result</a>{% endif %}
+        {% elif att and att.status == 'in_progress' %}
+          <a class="btn btn-sm btn-primary" href="{{ url_for('exams.take_attempt', attempt_id=att.id) }}">Resume</a>
+        {% elif a.exam.status in ('published', 'active') and a.is_eligible %}
+          <a class="btn btn-sm btn-primary" href="{{ url_for('exams.preflight', exam_id=a.exam.id) }}">Start pre-check</a>
+        {% else %}
+          <span class="text-subtle">Unavailable</span>
+        {% endif %}
+      </td>
+    </tr>
+    {% else %}<tr><td colspan="7" class="text-subtle">No examinations assigned to you yet.</td></tr>{% endfor %}
+  </tbody></table>
+</div>
+{% endblock %}

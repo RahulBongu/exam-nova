@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% block title %}{{ incident.incident_code }} — {{ app_name }}{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div><h1>{{ incident.incident_code }} — {{ incident.title }}</h1><p>Exam: {{ incident.exam.title }} ({{ incident.exam.code }}) · Student: {{ incident.student.full_name if incident.student else 'Unknown/General' }} · Status: <strong>{{ incident.status.replace('_', ' ') }}</strong></p></div>
+  <a class="btn" href="{{ url_for('incidents.index') }}">Back to queue</a>
+</div>
+
+<div class="grid-2">
+  <div class="panel">
+    <h3>Immutable Observed Events &amp; Evidence</h3>
+    <p class="text-subtle">Original observed records cannot be silently edited; annotations are appended in the review log.</p>
+    {% for link in incident.event_links %}
+    {% set ev = link.event %}
+    <div style="border:1px solid var(--border);border-radius:8px;padding:12px;margin-top:10px;">
+      <div class="between"><span class="badge {% if ev.severity == 'high' %}badge-bad{% elif ev.severity == 'medium' %}badge-warn{% else %}badge-info{% endif %}">{{ ev.severity }} · {{ ev.source }}</span><span class="mono text-subtle tabular">{{ ev.observed_at.strftime('%Y-%m-%d %H:%M:%S UTC') }}</span></div>
+      <div style="margin-top:6px;font-weight:600;">{{ ev.summary }}</div>
+      {% if ev.threshold_info %}<div class="text-subtle mt-1">Rule: {{ ev.threshold_info }}</div>{% endif %}
+      {% if ev.confidence is not none %}<div class="text-subtle">Model confidence: {{ ev.confidence }}</div>{% endif %}
+      {% if ev.evidence_file %}
+      <div class="mt-2">
+        {% if ev.evidence_file.deleted_at %}
+        <span class="badge">Evidence purged under retention</span>
+        {% else %}
+        <div class="flex-row">
+          <a class="btn btn-sm" href="{{ url_for('incidents.view_evidence', public_token=ev.evidence_file.public_token) }}" target="_blank">Preview private evidence</a>
+          <a class="btn btn-sm" href="{{ url_for('incidents.view_evidence', public_token=ev.evidence_file.public_token, download=1) }}">Download</a>
+          {% if ev.evidence_file.retention_hold %}<span class="badge badge-warn">Retention hold</span>{% endif %}
+        </div>
+        {% if ev.evidence_file.media_type == 'image/jpeg' %}
+        <img src="{{ url_for('incidents.view_evidence', public_token=ev.evidence_file.public_token) }}" alt="Event snapshot for {{ incident.incident_code }}" style="max-width:100%;border-radius:6px;margin-top:8px;border:1px solid var(--border);">
+        {% endif %}
+        {% endif %}
+      </div>
+      {% else %}
+      <div class="text-subtle mt-1">No image snapshot attached to this event.</div>
+      {% endif %}
+    </div>
+    {% endfor %}
+    <form method="post" class="mt-2">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="toggle_hold">
+      <button type="submit" class="btn btn-sm">Toggle evidence retention hold</button>
+    </form>
+  </div>
+
+  <div>
+    <div class="panel">
+      <h3>Record Human Review Disposition</h3>
+      <form method="post" class="mt-2">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="review">
+        <div class="field"><label for="to_status">Next status</label><select id="to_status" name="to_status">{% for st in allowed_next %}<option value="{{ st }}" {% if st == incident.status %}selected{% endif %}>{{ st.replace('_', ' ') }}</option>{% endfor %}</select></div>
+        <div class="field"><label for="res_reason">Resolution reason (optional)</label><input id="res_reason" name="resolution_reason" type="text" value="{{ incident.resolution_reason or '' }}" placeholder="e.g. Innocent background interruption"></div>
+        <div class="field"><label for="note">Internal reviewer note (never shown to student)</label><textarea id="note" name="note" rows="3" required placeholder="Document factual basis for your review decision."></textarea></div>
+        <div class="field"><label for="student_notice">Neutral student notice (optional — visible to student)</label><textarea id="student_notice" name="student_notice" rows="2" placeholder="Optional neutral message inviting student explanation.">{{ incident.student_notice or '' }}</textarea></div>
+        <label class="checkbox-row mb-0"><input type="checkbox" name="student_response_requested" {% if incident.student_response_requested %}checked{% endif %}> Request student explanation / appeal</label>
+        <button type="submit" class="btn btn-primary mt-2">Save review decision</button>
+      </form>
+    </div>
+
+    <div class="panel">
+      <h3>Queue College / Guardian Notice (Outbox Only)</h3>
+      <p class="text-subtle">Nothing is sent externally. Notices are stored in the local outbox as <code class="mono">queued_not_sent</code>.</p>
+      <form method="post" class="mt-2">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="queue_notice">
+        <div class="field"><label>Recipient label</label><input name="recipient_label" type="text" value="College Examination Committee"></div>
+        <div class="field"><label>Subject</label><input name="subject" type="text" value="Review Notice — {{ incident.incident_code }}"></div>
+        <div class="field"><label>Body</label><textarea name="body" rows="2" required placeholder="Draft notice summarizing reviewed status."></textarea></div>
+        <button type="submit" class="btn btn-sm">Queue unsent notice</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div class="grid-2">
+  <div class="panel">
+    <h3>Review Timeline ({{ incident.reviews|length }})</h3>
+    <div class="table-wrap mt-2"><table><thead><tr><th>Time</th><th>Reviewer</th><th>Transition</th><th>Note</th></tr></thead><tbody>
+      {% for rev in incident.reviews %}
+      <tr><td class="mono tabular">{{ rev.created_at.strftime('%Y-%m-%d %H:%M') }}</td><td>{{ rev.reviewer.username if rev.reviewer else '-' }}</td><td class="mono">{{ rev.from_status }} &rarr; {{ rev.to_status }}</td><td>{{ rev.note }}</td></tr>
+      {% else %}<tr><td colspan="4" class="text-subtle">No human reviews appended yet.</td></tr>{% endfor %}
+    </tbody></table></div>
+  </div>
+
+  <div class="panel">
+    <h3>Student Explanations / Appeals ({{ incident.appeals|length }})</h3>
+    {% for ap in incident.appeals %}
+    <div style="border:1px solid var(--border);border-radius:8px;padding:12px;margin-top:8px;">
+      <p class="mb-0" style="color:var(--ink);">{{ ap.explanation }}</p>
+      <div class="text-subtle mt-1">Status: {{ ap.status }} · {{ ap.created_at.strftime('%Y-%m-%d %H:%M UTC') }}</div>
+      <form method="post" class="mt-2 flex-row">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="reply_appeal"><input type="hidden" name="appeal_id" value="{{ ap.id }}">
+        <input type="text" name="reviewer_reply" value="{{ ap.reviewer_reply or '' }}" placeholder="Reviewer response..." style="flex:1;">
+        <button type="submit" class="btn btn-sm">Save reply</button>
+      </form>
+    </div>
+    {% else %}<p class="text-subtle mt-2">No student explanations submitted.</p>{% endfor %}
+  </div>
+</div>
+{% endblock %}

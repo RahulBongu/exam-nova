@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Audit Log — {{ app_name }}{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div><h1>System Audit Log</h1><p>Chronological record of logins, account changes, grade updates, evidence access, trace lookups, and exports.</p></div>
+  <form method="get" class="flex-row"><input type="search" name="action" value="{{ action_filter }}" placeholder="Filter action..." style="width:220px;"><button class="btn btn-sm" type="submit">Filter</button></form>
+</div>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Time (UTC)</th><th>Actor</th><th>Role</th><th>Action</th><th>Target</th><th>Summary</th><th>IP</th></tr></thead>
+    <tbody>
+      {% for log in logs %}
+      <tr>
+        <td class="mono tabular">{{ log.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+        <td>{{ log.actor.username if log.actor else '-' }}</td>
+        <td>{{ log.actor_role or '-' }}</td>
+        <td><code class="mono">{{ log.action }}</code></td>
+        <td class="mono">{{ log.target_type or '' }} {{ log.target_id or '' }}</td>
+        <td>{{ log.summary }}</td>
+        <td class="mono">{{ log.ip_address or '-' }}</td>
+      </tr>
+      {% else %}<tr><td colspan="7" class="text-subtle">No matching audit entries.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+<div class="pagination">
+  {% if pagination.has_prev %}<a class="btn btn-sm" href="?page={{ pagination.prev_num }}&action={{ action_filter }}">Previous</a>{% endif %}
+  <span class="text-subtle">Page {{ pagination.page }} of {{ pagination.pages or 1 }}</span>
+  {% if pagination.has_next %}<a class="btn btn-sm" href="?page={{ pagination.next_num }}&action={{ action_filter }}">Next</a>{% endif %}
+</div>
+{% endblock %}

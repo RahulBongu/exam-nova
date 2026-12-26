@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% set public_chrome = true %}
+{% block title %}Smart ExamGuard — Online &amp; Offline Examination Platform{% endblock %}
+{% block public_content %}
+<section class="hero">
+  <div>
+    <h1>Human-centered examination management for online and hall exams.</h1>
+    <p class="hero-lead">
+      Run scheduled online assessments, four-set printed hall examinations, QR attendance, anti-leak trace lookups, and calm review workflows in one local-first platform — with no cloud lock-in and no automated accusations.
+    </p>
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="{{ url_for('auth.login', role='student') }}">Student sign in</a>
+      <a class="btn" href="{{ url_for('auth.login', role='teacher') }}">Teacher / Invigilator</a>
+      <a class="btn" href="{{ url_for('auth.login', role='admin') }}">Administrator</a>
+    </div>
+    <p class="text-subtle mt-2">Accounts are provisioned by your institution. Public registration is disabled.</p>
+  </div>
+  <div class="principle-panel">
+    <h3>Design principles</h3>
+    <ul class="principle-list">
+      <li><span class="badge badge-info">Review only</span><span>Monitoring events are signals requiring human judgment — never automatic penalties or guilt labels.</span></li>
+      <li><span class="badge badge-ok">Local-first</span><span>Core exams, PDFs, QR check-in, reports, and grading operate offline with SQLite and local assets.</span></li>
+      <li><span class="badge">Least privilege</span><span>Strict server-side access checks isolate every role, class, exam, evidence file, and student record.</span></li>
+      <li><span class="badge">Privacy by default</span><span>No continuous webcam video or audio recording. Event evidence expires automatically under retention policy.</span></li>
+    </ul>
+  </div>
+</section>
+
+<section class="feature-grid" aria-label="Core modules">
+  <div class="section-band">
+    <h3>Online Examination Engine</h3>
+    <p class="mt-1">Question banks with five question types, immutable attempt snapshots, option shuffling by stable IDs, authoritative server timers, autosave, and audited grading.</p>
+  </div>
+  <div class="section-band">
+    <h3>Offline Halls &amp; Paper Tracing</h3>
+    <p class="mt-1">2&times;2 A/B/C/D seating patterns, ReportLab printable exam PDFs with QR and faint watermarks, teacher-only trace-code lookups, and OpenCV QR attendance with manual fallback.</p>
+  </div>
+  <div class="section-band">
+    <h3>Fair Incident Review &amp; Collusion Checks</h3>
+    <p class="mt-1">Structured review lifecycle, private access-controlled evidence, student response/appeal workflows, and conservative statistical review reports over stable option keys.</p>
+  </div>
+</section>
+{% endblock %}

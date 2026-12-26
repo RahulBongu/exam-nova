@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Two-Factor Authentication — {{ app_name }}{% endblock %}
+{% block content %}
+<div class="panel" style="max-width:560px;margin:20px auto;">
+  <h1>Two-factor authentication (TOTP)</h1>
+  <p class="mt-1">Status: {% if current_user.totp_enabled %}<span class="badge badge-ok">Enabled</span>{% else %}<span class="badge">Not enabled</span>{% endif %}</p>
+
+  {% if current_user.totp_enabled %}
+  <form method="post" class="mt-3" data-confirm="Disable two-factor authentication for your account?">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="action" value="disable">
+    <div class="field">
+      <label for="current_password">Confirm current password to disable</label>
+      <input id="current_password" name="current_password" type="password" required>
+    </div>
+    <button type="submit" class="btn btn-danger">Disable 2FA</button>
+  </form>
+  {% elif pending_secret %}
+  <div class="mt-3">
+    <p>Scan this QR code with an authenticator app, then enter the 6-digit code below.</p>
+    {% if qr_uri %}
+    <div style="text-align:center;margin:14px 0;"><img src="{{ qr_uri }}" alt="TOTP provisioning QR code" style="width:180px;height:180px;border:1px solid var(--border);border-radius:8px;"></div>
+    {% endif %}
+    <p class="text-subtle">Manual key: <code class="mono">{{ pending_secret }}</code></p>
+    <form method="post" class="mt-2">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="action" value="enable">
+      <div class="field">
+        <label for="totp_code">6-digit code</label>
+        <input id="totp_code" name="totp_code" type="text" inputmode="numeric" maxlength="6" required>
+      </div>
+      <button type="submit" class="btn btn-primary">Verify &amp; enable 2FA</button>
+    </form>
+  </div>
+  {% else %}
+  <form method="post" class="mt-3">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="action" value="begin">
+    <button type="submit" class="btn btn-primary">Start TOTP setup</button>
+  </form>
+  {% endif %}
+</div>
+{% endblock %}

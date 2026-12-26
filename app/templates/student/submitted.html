@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Submission Confirmed — {{ app_name }}{% endblock %}
+{% block content %}
+<div class="panel" style="max-width:600px;margin:32px auto;text-align:center;padding:34px;">
+  <span class="badge badge-ok">Submission recorded</span>
+  <h1 class="mt-2">{{ attempt.exam.title }}</h1>
+  <p class="mt-2">Status: <strong>{{ attempt.status.replace('_', ' ') }}</strong> · Submitted at <span class="mono">{{ attempt.submitted_at.strftime('%Y-%m-%d %H:%M:%S UTC') if attempt.submitted_at else '-' }}</span></p>
+  {% if published_result %}
+  <div class="alert alert-info mt-3" style="justify-content:center;">
+    <span>Published score: <strong class="mono">{{ published_result.obtained_marks }} / {{ published_result.max_marks }}</strong> ({{ published_result.percentage }}%)</span>
+  </div>
+  {% else %}
+  <p class="text-subtle mt-2">Results will appear here once your teacher reviews and publishes them.</p>
+  {% endif %}
+  <div class="flex-row mt-3" style="justify-content:center;">
+    <a class="btn btn-primary" href="{{ url_for('exams.my_exams') }}">Back to my exams</a>
+    <a class="btn" href="{{ url_for('main.dashboard') }}">Dashboard</a>
+  </div>
+</div>
+{% endblock %}

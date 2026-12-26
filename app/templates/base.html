@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <title>{% block title %}{{ app_name }}{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+  {% block head_extra %}{% endblock %}
+</head>
+<body>
+  {% if current_user.is_authenticated and not public_chrome|default(false) %}
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Primary navigation">
+      <a class="brand" href="{{ url_for('main.dashboard') }}">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+        </span>
+        <span>Smart ExamGuard</span>
+      </a>
+
+      {% if current_user.is_admin %}
+      <div class="nav-section">
+        <div class="nav-section-title">Administration</div>
+        <a class="nav-link {% if request.endpoint == 'admin.dashboard' %}active{% endif %}" href="{{ url_for('admin.dashboard') }}">Dashboard</a>
+        <a class="nav-link {% if request.endpoint == 'admin.teachers' %}active{% endif %}" href="{{ url_for('admin.teachers') }}">Teachers</a>
+        <a class="nav-link {% if request.endpoint == 'admin.students' %}active{% endif %}" href="{{ url_for('admin.students') }}">Students &amp; Import</a>
+        <a class="nav-link {% if request.endpoint == 'admin.academics' %}active{% endif %}" href="{{ url_for('admin.academics') }}">Departments &amp; Classes</a>
+        <a class="nav-link {% if request.endpoint == 'admin.assignments' %}active{% endif %}" href="{{ url_for('admin.assignments') }}">Assignments</a>
+        <a class="nav-link {% if request.endpoint == 'admin.exams_overview' %}active{% endif %}" href="{{ url_for('admin.exams_overview') }}">Exams Overview</a>
+        <a class="nav-link {% if request.endpoint == 'admin.halls' %}active{% endif %}" href="{{ url_for('admin.halls') }}">Halls &amp; Seats</a>
+        <a class="nav-link {% if request.endpoint == 'admin.cameras' %}active{% endif %}" href="{{ url_for('admin.cameras') }}">Camera Sources</a>
+      </div>
+      <div class="nav-section">
+        <div class="nav-section-title">Operations</div>
+        <a class="nav-link {% if request.blueprint == 'exams' %}active{% endif %}" href="{{ url_for('exams.manage_exams') }}">Exam Management</a>
+        <a class="nav-link {% if request.endpoint == 'exams.questions' %}active{% endif %}" href="{{ url_for('exams.questions') }}">Question Bank</a>
+        <a class="nav-link {% if request.blueprint == 'monitoring' %}active{% endif %}" href="{{ url_for('monitoring.index') }}">Live Monitor</a>
+        <a class="nav-link {% if request.blueprint == 'halls' %}active{% endif %}" href="{{ url_for('halls.index') }}">Offline Halls</a>
+        <a class="nav-link {% if request.blueprint == 'incidents' %}active{% endif %}" href="{{ url_for('incidents.index') }}">Incidents &amp; Review</a>
+        <a class="nav-link {% if request.blueprint == 'reports' %}active{% endif %}" href="{{ url_for('reports.index') }}">Reports &amp; Exports</a>
+        <a class="nav-link {% if request.endpoint == 'admin.settings' %}active{% endif %}" href="{{ url_for('admin.settings') }}">Settings &amp; Retention</a>
+        <a class="nav-link {% if request.endpoint == 'admin.audit_logs' %}active{% endif %}" href="{{ url_for('admin.audit_logs') }}">Audit Log</a>
+        <a class="nav-link {% if request.endpoint == 'admin.security_health' %}active{% endif %}" href="{{ url_for('admin.security_health') }}">Health &amp; Security</a>
+      </div>
+      {% elif current_user.is_teacher %}
+      <div class="nav-section">
+        <div class="nav-section-title">Teaching</div>
+        <a class="nav-link {% if request.endpoint == 'main.dashboard' %}active{% endif %}" href="{{ url_for('main.dashboard') }}">Dashboard</a>
+        <a class="nav-link {% if request.endpoint == 'academics.classes' %}active{% endif %}" href="{{ url_for('academics.classes') }}">Assigned Classes</a>
+        <a class="nav-link {% if request.endpoint == 'academics.roster' %}active{% endif %}" href="{{ url_for('academics.roster') }}">Student Roster</a>
+        <a class="nav-link {% if request.endpoint == 'exams.questions' %}active{% endif %}" href="{{ url_for('exams.questions') }}">Question Bank</a>
+        <a class="nav-link {% if request.endpoint in ('exams.manage_exams', 'exams.exam_detail', 'exams.grading') %}active{% endif %}" href="{{ url_for('exams.manage_exams') }}">Examinations</a>
+      </div>
+      <div class="nav-section">
+        <div class="nav-section-title">Integrity &amp; Halls</div>
+        <a class="nav-link {% if request.blueprint == 'monitoring' %}active{% endif %}" href="{{ url_for('monitoring.index') }}">Live Monitor</a>
+        <a class="nav-link {% if request.blueprint == 'halls' %}active{% endif %}" href="{{ url_for('halls.index') }}">Halls &amp; Attendance</a>
+        <a class="nav-link {% if request.endpoint == 'halls.trace_lookup' %}active{% endif %}" href="{{ url_for('halls.trace_lookup') }}">Trace Paper Code</a>
+        <a class="nav-link {% if request.blueprint == 'incidents' %}active{% endif %}" href="{{ url_for('incidents.index') }}">Incidents &amp; Review</a>
+        <a class="nav-link {% if request.blueprint == 'reports' %}active{% endif %}" href="{{ url_for('reports.index') }}">Reports &amp; Exports</a>
+      </div>
+      {% else %}
+      <div class="nav-section">
+        <div class="nav-section-title">Student Portal</div>
+        <a class="nav-link {% if request.endpoint == 'main.dashboard' %}active{% endif %}" href="{{ url_for('main.dashboard') }}">Dashboard</a>
+        <a class="nav-link {% if request.endpoint == 'exams.my_exams' %}active{% endif %}" href="{{ url_for('exams.my_exams') }}">My Examinations</a>
+        <a class="nav-link {% if request.endpoint == 'exams.my_results' %}active{% endif %}" href="{{ url_for('exams.my_results') }}">Published Results</a>
+        <a class="nav-link {% if request.endpoint == 'incidents.my_notices' %}active{% endif %}" href="{{ url_for('incidents.my_notices') }}">Notices &amp; Appeals</a>
+        <a class="nav-link {% if request.endpoint == 'main.privacy' %}active{% endif %}" href="{{ url_for('main.privacy') }}">Privacy Policy</a>
+      </div>
+      {% endif %}
+
+      <div class="nav-section">
+        <div class="nav-section-title">Account</div>
+        <a class="nav-link {% if request.blueprint == 'notifications' %}active{% endif %}" href="{{ url_for('notifications.index') }}">Notifications</a>
+        <a class="nav-link {% if request.blueprint == 'support' %}active{% endif %}" href="{{ url_for('support.index') }}">Help &amp; Support</a>
+        <a class="nav-link {% if request.endpoint == 'auth.profile' %}active{% endif %}" href="{{ url_for('auth.profile') }}">Profile &amp; Security</a>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="user-chip">
+          <strong>{{ current_user.full_name }}</strong>
+          <span>{{ current_user.role }}{% if current_user.is_teacher and current_user.teacher_profile and current_user.teacher_profile.is_invigilator_only %} (Invigilator){% endif %}</span>
+        </div>
+        <div class="flex-row" style="gap:6px;">
+          <button type="button" class="btn btn-sm" data-theme-toggle style="flex:1;">Theme</button>
+          <form method="post" action="{{ url_for('auth.logout') }}" style="flex:1;">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-sm" style="width:100%;">Sign out</button>
+          </form>
+        </div>
+      </div>
+    </aside>
+
+    <div class="main-area">
+      <header class="topbar no-print">
+        <div class="topbar-left">
+          <button type="button" class="btn btn-sm mobile-menu-btn" data-sidebar-toggle aria-label="Toggle navigation">Menu</button>
+          <span class="text-subtle">{% block topbar_label %}{{ app_name }}{% endblock %}</span>
+        </div>
+        <div class="flex-row">
+          {% if env_name != 'production' %}
+          <span class="badge badge-info">Local {{ env_name }}</span>
+          {% endif %}
+          <a href="{{ url_for('auth.profile') }}" class="text-subtle">{{ current_user.username }}</a>
+        </div>
+      </header>
+
+      <main class="page-content">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+          <div class="flash-stack" role="status">
+            {% for category, msg in messages %}
+            <div class="alert alert-{{ category if category in ('success','warning','error','info') else 'info' }}">
+              <span>{{ msg }}</span>
+              <button type="button" class="btn btn-sm" data-dismiss-alert aria-label="Dismiss message">Close</button>
+            </div>
+            {% endfor %}
+          </div>
+          {% endif %}
+        {% endwith %}
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+  </div>
+  {% else %}
+  <nav class="public-nav" aria-label="Public navigation">
+    <a class="brand" href="{{ url_for('main.index') }}" style="padding:0;margin:0;border:none;">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+      </span>
+      <span>Smart ExamGuard</span>
+    </a>
+    <div class="public-nav-links">
+      <a href="{{ url_for('main.features') }}">Features</a>
+      <a href="{{ url_for('main.privacy') }}">Privacy</a>
+      <button type="button" class="btn btn-sm" data-theme-toggle>Theme</button>
+      <a class="btn btn-primary btn-sm" href="{{ url_for('auth.login') }}">Sign in</a>
+    </div>
+  </nav>
+  <main>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+      <div class="flash-stack" style="max-width:960px;margin:16px auto 0;padding:0 20px;" role="status">
+        {% for category, msg in messages %}
+        <div class="alert alert-{{ category if category in ('success','warning','error','info') else 'info' }}">
+          <span>{{ msg }}</span>
+          <button type="button" class="btn btn-sm" data-dismiss-alert>Close</button>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+    {% endwith %}
+    {% block public_content %}{% endblock %}
+  </main>
+  {% endif %}
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

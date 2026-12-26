@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}{{ ticket.ticket_code }} — {{ app_name }}{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div><h1>{{ ticket.ticket_code }} — {{ ticket.subject }}</h1><p>Category: {{ ticket.category }} · Status: <strong>{{ ticket.status }}</strong></p></div>
+  <a class="btn" href="{{ url_for('support.index') }}">Back to tickets</a>
+</div>
+{% if current_user.role in ('admin', 'teacher') %}
+<div class="panel">
+  <form method="post" class="flex-row">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="set_status">
+    <select name="status" style="width:160px;">{% for st in ('open','in_progress','resolved','closed') %}<option value="{{ st }}" {% if ticket.status==st %}selected{% endif %}>{{ st }}</option>{% endfor %}</select>
+    <button class="btn btn-sm" type="submit">Update status</button>
+  </form>
+</div>
+{% endif %}
+<div class="panel">
+  <h3>Conversation</h3>
+  {% for m in ticket.messages %}
+  <div style="border:1px solid var(--border);border-radius:8px;padding:12px;margin-top:10px;">
+    <div class="between"><strong>{{ m.sender.full_name if m.sender else 'User' }} <span class="text-subtle">({{ m.sender.role if m.sender else '-' }})</span></strong><span class="mono text-subtle">{{ m.created_at.strftime('%Y-%m-%d %H:%M UTC') }}</span></div>
+    <p class="mt-1 mb-0" style="color:var(--ink);">{{ m.body }}</p>
+  </div>
+  {% endfor %}
+  <form method="post" class="mt-3">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="reply">
+    <div class="field"><label>Add reply</label><textarea name="body" rows="3" required></textarea></div>
+    <button type="submit" class="btn btn-primary btn-sm">Send reply</button>
+  </form>
+</div>
+{% endblock %}

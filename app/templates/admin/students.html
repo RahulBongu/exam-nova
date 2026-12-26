@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}Students — {{ app_name }}{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div><h1>Students &amp; Bulk Import</h1><p>Register students individually or upload a validated CSV roster.</p></div>
+</div>
+<div class="grid-2">
+  <div class="panel">
+    <h3>Register student</h3>
+    <form method="post" class="mt-2">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="action" value="create">
+      <div class="form-grid">
+        <div class="field"><label for="s-name">Full name</label><input id="s-name" name="full_name" type="text" required></div>
+        <div class="field"><label for="s-user">Username</label><input id="s-user" name="username" type="text" required></div>
+        <div class="field"><label for="s-email">Email</label><input id="s-email" name="email" type="email" required></div>
+        <div class="field"><label for="s-roll">Roll number</label><input id="s-roll" name="roll_number" type="text" required></div>
+        <div class="field"><label for="s-class">Class</label><select id="s-class" name="class_id"><option value="">— None —</option>{% for c in classes %}<option value="{{ c.id }}">{{ c.code }} — {{ c.name }}</option>{% endfor %}</select></div>
+        <div class="field"><label for="s-guard">Guardian contact</label><input id="s-guard" name="guardian_contact" type="text"></div>
+      </div>
+      <button type="submit" class="btn btn-primary">Register student</button>
+    </form>
+  </div>
+  <div class="panel">
+    <h3>CSV bulk import</h3>
+    <p class="text-subtle">Required headers: <code class="mono">full_name,username,email,roll_number</code>. Optional: <code class="mono">class_code,department_code,guardian_contact,temp_password</code>.</p>
+    <form method="post" enctype="multipart/form-data" class="mt-2">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="action" value="import_csv">
+      <div class="field"><label for="csv_file">Student CSV file</label><input id="csv_file" name="csv_file" type="file" accept=".csv" required></div>
+      <button type="submit" class="btn btn-primary">Import CSV</button>
+    </form>
+    {% if import_errors %}
+    <div class="alert alert-warning mt-2" style="flex-direction:column;">
+      <strong>Row validation report:</strong>
+      <ul style="margin:6px 0 0 18px;">{% for err in import_errors[:15] %}<li>{{ err }}</li>{% endfor %}</ul>
+    </div>
+    {% endif %}
+  </div>
+</div>
+<div class="panel">
+  <div class="panel-header">
+    <h3>Students ({{ pagination.total }})</h3>
+    <form method="get" class="flex-row"><input type="search" name="q" value="{{ q }}" placeholder="Search student..." style="width:220px;"><button class="btn btn-sm" type="submit">Search</button></form>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Name</th><th>Roll No.</th><th>Class</th><th>Monitoring</th><th>Status</th><th>Actions</th></tr></thead>
+      <tbody>
+        {% for s in students %}
+        <tr>
+          <td>{{ s.full_name }}<div class="text-subtle">{{ s.email }}</div></td>
+          <td class="mono">{{ s.student_profile.roll_number if s.student_profile else '-' }}</td>
+          <td>{{ s.student_profile.academic_class.code if s.student_profile and s.student_profile.academic_class else '-' }}</td>
+          <td>{% if s.student_profile and s.student_profile.monitoring_exemption %}<span class="badge badge-info">Exempt</span>{% else %}<span class="badge">Standard</span>{% endif %}</td>
+          <td>{% if s.is_active %}<span class="badge badge-ok">Active</span>{% else %}<span class="badge badge-bad">Inactive</span>{% endif %}</td>
+          <td class="flex-row" style="gap:6px;">
+            <form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="toggle_exemption"><input type="hidden" name="user_id" value="{{ s.id }}"><button class="btn btn-sm" type="submit">{{ 'Remove Exempt' if s.student_profile and s.student_profile.monitoring_exemption else 'Exempt' }}</button></form>
+            <form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="toggle_active"><input type="hidden" name="user_id" value="{{ s.id }}"><button class="btn btn-sm" type="submit">{{ 'Deactivate' if s.is_active else 'Activate' }}</button></form>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" class="text-subtle">No students found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

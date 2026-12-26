@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Help &amp; Support — {{ app_name }}{% endblock %}
+{% block content %}
+<div class="page-header"><div><h1>Help &amp; Support</h1><p>Report technical problems, camera issues, accommodation requests, or exam inquiries.</p></div></div>
+<div class="panel">
+  <h3>Submit a support ticket</h3>
+  <form method="post" class="mt-2">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="form-grid">
+      <div class="field"><label>Category</label><select name="category"><option value="technical">Technical problem</option><option value="camera">Camera / mic issue</option><option value="accommodation">Accommodation request</option><option value="result">Result inquiry</option><option value="complaint">Complaint / appeal</option></select></div>
+      <div class="field"><label>Related exam (optional)</label><select name="exam_id"><option value="">— None —</option>{% for e in exams %}<option value="{{ e.id }}">{{ e.code }} — {{ e.title }}</option>{% endfor %}</select></div>
+      <div class="field"><label>Subject</label><input name="subject" type="text" required></div>
+    </div>
+    <div class="field"><label>Description</label><textarea name="body" rows="3" required></textarea></div>
+    <button type="submit" class="btn btn-primary btn-sm">Submit ticket</button>
+  </form>
+</div>
+<div class="table-wrap">
+  <table><thead><tr><th>Ticket</th><th>Subject</th><th>Category</th><th>Status</th><th>Updated</th><th></th></tr></thead><tbody>
+    {% for t in tickets %}
+    <tr><td class="mono">{{ t.ticket_code }}</td><td>{{ t.subject }}</td><td>{{ t.category }}</td><td><span class="badge">{{ t.status }}</span></td><td class="mono tabular">{{ t.updated_at.strftime('%Y-%m-%d %H:%M') }}</td><td><a class="btn btn-sm" href="{{ url_for('support.detail', ticket_id=t.id) }}">Open</a></td></tr>
+    {% else %}<tr><td colspan="6" class="text-subtle">No support tickets found.</td></tr>{% endfor %}
+  </tbody></table>
+</div>
+{% endblock %}

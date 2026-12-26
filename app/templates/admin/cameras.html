@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Camera Sources — {{ app_name }}{% endblock %}
+{% block content %}
+<div class="page-header"><div><h1>Camera &amp; Video Sources</h1><p>Configured sources report honest status — a saved URL is never assumed connected.</p></div></div>
+<div class="panel">
+  <h3>Register camera or test video fixture</h3>
+  <form method="post" class="mt-2">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="form-grid">
+      <div class="field"><label>Name</label><input name="name" type="text" required placeholder="Hall A Front Camera"></div>
+      <div class="field"><label>Hall</label><select name="hall_id"><option value="">— Unassigned —</option>{% for h in halls %}<option value="{{ h.id }}">{{ h.code }}</option>{% endfor %}</select></div>
+      <div class="field"><label>Source type</label><select name="source_type"><option value="video_file">Local video fixture (simulated)</option><option value="webcam">Local webcam index</option><option value="rtsp">RTSP stream URL</option></select></div>
+      <div class="field"><label>Index / URL / Fixture filename</label><input name="source_uri" type="text" required placeholder="demo_hall.avi or 0 or rtsp://..."></div>
+      <div class="field"><label>Target FPS (CPU-friendly)</label><input name="fps_target" type="number" step="0.5" min="0.5" max="5" value="2.0"></div>
+    </div>
+    <label class="checkbox-row mb-0"><input type="checkbox" name="is_simulated_fixture" checked> Label as simulated/test fixture</label>
+    <button type="submit" class="btn btn-primary mt-2">Save source</button>
+  </form>
+</div>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Name</th><th>Hall</th><th>Type</th><th>Source</th><th>FPS</th><th>Status</th></tr></thead>
+    <tbody>
+      {% for c in cameras %}
+      <tr>
+        <td>{{ c.name }}{% if c.is_simulated_fixture %} <span class="badge badge-warn">Simulated</span>{% endif %}</td>
+        <td class="mono">{{ c.hall.code if c.hall else '-' }}</td>
+        <td>{{ c.source_type }}</td>
+        <td class="mono">{{ c.source_uri }}</td>
+        <td class="tabular">{{ c.fps_target }}</td>
+        <td><span class="badge {% if c.last_status == 'active' %}badge-ok{% elif c.last_status == 'error' %}badge-bad{% else %}{% endif %}">{{ c.last_status }}</span></td>
+      </tr>
+      {% else %}<tr><td colspan="6" class="text-subtle">No cameras configured.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

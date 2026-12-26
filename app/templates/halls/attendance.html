@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}QR Attendance: {{ exam.code }} — {{ app_name }}{% endblock %}
+{% block content %}
+<div class="page-header"><div><h1>QR &amp; Manual Attendance — {{ exam.title }}</h1><p>Signed exam-scoped QR tokens prevent replay and duplicate check-in. OpenCV decodes uploaded QR snapshots; manual entry stays available as fallback.</p></div><a class="btn" href="{{ url_for('reports.export_attendance', exam_id=exam.id, format='csv') }}">Export CSV</a></div>
+<div class="grid-3">
+  <div class="panel">
+    <h3>Verify QR token</h3>
+    <form method="post" class="mt-2">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="qr_token">
+      <div class="field"><label>Signed token</label><input name="qr_token" type="text" class="mono" required></div>
+      <div class="field"><label>Event</label><select name="event_kind"><option value="check_in">Check-in</option><option value="check_out">Check-out</option></select></div>
+      <button class="btn btn-primary btn-sm" type="submit">Validate &amp; record</button>
+    </form>
+  </div>
+  <div class="panel">
+    <h3>Scan QR image (OpenCV)</h3>
+    <form method="post" enctype="multipart/form-data" class="mt-2">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="qr_image">
+      <div class="field"><label>QR image (PNG/JPEG)</label><input name="qr_image" type="file" accept="image/*" required></div>
+      <div class="field"><label>Event</label><select name="event_kind"><option value="check_in">Check-in</option><option value="check_out">Check-out</option></select></div>
+      <button class="btn btn-primary btn-sm" type="submit">Decode &amp; record</button>
+    </form>
+  </div>
+  <div class="panel">
+    <h3>Manual fallback</h3>
+    <form method="post" class="mt-2">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="manual">
+      <div class="field"><label>Student</label><select name="student_user_id">{% for s in assigned_students %}<option value="{{ s.id }}">{{ s.full_name }} ({{ s.username }})</option>{% endfor %}</select></div>
+      <div class="field"><label>Event</label><select name="event_kind"><option value="check_in">Check-in</option><option value="check_out">Check-out</option></select></div>
+      <div class="field"><label>Note</label><input name="notes" type="text" placeholder="Optional note"></div>
+      <button class="btn btn-sm" type="submit">Record manual</button>
+    </form>
+  </div>
+</div>
+
+<div class="panel">
+  <h3>Recorded Attendance ({{ records|length }})</h3>
+  <div class="table-wrap mt-2"><table><thead><tr><th>Time (UTC)</th><th>Student</th><th>Hall / Seat</th><th>Event</th><th>Method</th></tr></thead><tbody>
+    {% for r in records %}<tr><td class="mono tabular">{{ r.recorded_at.strftime('%Y-%m-%d %H:%M:%S') }}</td><td>{{ r.student.full_name }}</td><td class="mono">{{ r.hall.code if r.hall else '-' }} / {{ r.seat.seat_label if r.seat else '-' }}</td><td><span class="badge badge-info">{{ r.event_kind }}</span></td><td>{{ r.method }}</td></tr>
+    {% else %}<tr><td colspan="5" class="text-subtle">No attendance recorded yet.</td></tr>{% endfor %}
+  </tbody></table></div>
+</div>
+
+{% if qr_cards %}
+<div class="panel">
+  <h3>Student Hall Entry QR Badges (no personal PII encoded)</h3>
+  <div class="grid-3 mt-2">
+    {% for c in qr_cards %}
+    <div style="border:1px solid var(--border);border-radius:8px;padding:12px;text-align:center;">
+      <img src="{{ c.qr_uri }}" alt="QR badge for {{ c.sa.student.full_name }}" style="width:120px;height:120px;">
+      <div style="font-weight:600;">{{ c.sa.student.full_name }}</div>
+      <div class="mono text-subtle">{{ c.sa.seat.seat_label }} · Set {{ c.sa.paper_set_label }}</div>
+      <input type="text" readonly value="{{ c.signed_token }}" class="mono mt-1" style="font-size:0.7rem;" onclick="this.select()">
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+{% endblock %}
