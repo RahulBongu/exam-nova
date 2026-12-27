@@ -39,9 +39,12 @@ export default function Login({ onLoginSuccess }) {
   const [notice, setNotice] = useState("");
   const [loading, setLoading] = useState(false);
   const stepHeadingRef = useRef(null);
+  const prevStepRef = useRef(step);
 
   useEffect(() => {
-    stepHeadingRef.current?.focus();
+    if (prevStepRef.current === step) return;
+    prevStepRef.current = step;
+    stepHeadingRef.current?.focus({ preventScroll: true });
   }, [step]);
 
   function goToStep(nextStep) {

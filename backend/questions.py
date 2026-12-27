@@ -185,6 +185,39 @@ def get_student_exam_questions(
                     detail="You are not registered for this examination",
                 )
 
+            attempt_window = connection.execute(
+                text("""
+                    SELECT
+                        ea.attempt_id,
+                        NOW() AS db_now,
+                        (TIMESTAMP(e.exam_date, e.start_time) - INTERVAL 330 MINUTE) AS start_datetime,
+                        (TIMESTAMP(e.exam_date, e.end_time) - INTERVAL 330 MINUTE) AS end_datetime
+                    FROM exams e
+                    LEFT JOIN exam_attempts ea
+                        ON ea.exam_id = e.exam_id
+                        AND ea.student_id = :student_id
+                        AND ea.status = 'IN_PROGRESS'
+                    WHERE e.exam_id = :exam_id
+                """),
+                {"exam_id": exam_id, "student_id": student_id},
+            ).mappings().first()
+
+            if not attempt_window or attempt_window["attempt_id"] is None:
+                raise HTTPException(
+                    status_code=403,
+                    detail="Start an in-progress examination attempt before viewing questions",
+                )
+            if attempt_window["db_now"] < attempt_window["start_datetime"]:
+                raise HTTPException(
+                    status_code=409,
+                    detail="The examination has not started yet",
+                )
+            if attempt_window["db_now"] >= attempt_window["end_datetime"]:
+                raise HTTPException(
+                    status_code=409,
+                    detail="The examination time has ended",
+                )
+
             result = connection.execute(
                 text("""
                     SELECT

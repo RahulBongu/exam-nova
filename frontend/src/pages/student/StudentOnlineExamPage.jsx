@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   getStudentExamQuestions,
   startExamAttempt,
@@ -15,24 +15,6 @@ import {
 } from "../../components/common";
 import { Icon } from "../../components/icons";
 
-function parseClockTime(value) {
-  if (value === null || value === undefined || value === "") return null;
-  // Backend returns seconds from midnight as a number (e.g. 86340.0).
-  const numeric = Number(value);
-  if (Number.isFinite(numeric) && String(value).trim() !== "") {
-    const total = Math.max(0, Math.min(86400, Math.floor(numeric)));
-    return {
-      hours: Math.floor(total / 3600),
-      minutes: Math.floor((total % 3600) / 60),
-      seconds: total % 60,
-    };
-  }
-  const match = String(value).match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?/);
-  if (!match) return null;
-  const [, h, m, s] = match;
-  return { hours: Number(h), minutes: Number(m), seconds: Number(s || 0) };
-}
-
 function formatRemaining(totalSeconds) {
   const safe = Math.max(0, Math.floor(totalSeconds));
   const hours = Math.floor(safe / 3600);
@@ -48,12 +30,13 @@ export function StudentOnlineExamPage({ exam, onBack }) {
   const [attemptId, setAttemptId] = useState(null);
   const [questions, setQuestions] = useState([]);
   const [selectedAnswers, setSelectedAnswers] = useState({});
+  const [confirmedAnswers, setConfirmedAnswers] = useState({});
   const [marked, setMarked] = useState({});
   const [currentIndex, setCurrentIndex] = useState(0);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [loadingExam, setLoadingExam] = useState(false);
-  const [savingQuestionId, setSavingQuestionId] = useState(null);
-  const [saveError, setSaveError] = useState("");
+  const [savingCountByQuestion, setSavingCountByQuestion] = useState({});
+  const [failedSaves, setFailedSaves] = useState({});
   const [submitting, setSubmitting] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [examStarted, setExamStarted] = useState(false);
@@ -61,6 +44,14 @@ export function StudentOnlineExamPage({ exam, onBack }) {
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [remainingSeconds, setRemainingSeconds] = useState(null);
+  const [serverEndsAtMs, setServerEndsAtMs] = useState(null);
+  const [clockOffsetMs, setClockOffsetMs] = useState(0);
+
+  const desiredAnswersRef = useRef({});
+  const lastConfirmedRef = useRef({});
+  const inFlightQuestionsRef = useRef(new Set());
+  const autoSubmittedRef = useRef(false);
+  const submitInFlightRef = useRef(false);
 
   const examId = Number(exam?.exam_id);
   const currentQuestion = questions[currentIndex];
@@ -72,28 +63,89 @@ export function StudentOnlineExamPage({ exam, onBack }) {
     [questions, selectedAnswers]
   );
   const markedCount = Object.values(marked).filter(Boolean).length;
+  const activeSaveCount = useMemo(
+    () => Object.values(savingCountByQuestion).reduce((sum, n) => sum + n, 0),
+    [savingCountByQuestion]
+  );
+  const failedQuestionIds = useMemo(
+    () => Object.keys(failedSaves),
+    [failedSaves]
+  );
+  const hasUnsavedChanges =
+    activeSaveCount > 0 || failedQuestionIds.length > 0;
 
-  // Display-only countdown; submission authority stays with the backend.
+  const syncServerClock = useCallback((serverNowIso, endsAtIso) => {
+    const serverNowMs = Date.parse(serverNowIso);
+    const endsMs = Date.parse(endsAtIso);
+    if (Number.isFinite(serverNowMs) && Number.isFinite(endsMs)) {
+      const offset = serverNowMs - Date.now();
+      setClockOffsetMs(offset);
+      setServerEndsAtMs(endsMs);
+      setRemainingSeconds(Math.max(0, Math.floor((endsMs - serverNowMs) / 1000)));
+    }
+  }, []);
+
+  const performSubmit = useCallback(
+    async ({ auto = false } = {}) => {
+      if (!attemptId || submitInFlightRef.current) return;
+      submitInFlightRef.current = true;
+      setConfirmOpen(false);
+      setSubmitting(true);
+      setError("");
+
+      try {
+        const result = await submitExamAttempt(attemptId);
+        setExamResult(result);
+        setExamStarted(false);
+        setMessage(
+          auto
+            ? "Time ended. Your examination has been submitted."
+            : result.message || "Examination submitted successfully."
+        );
+      } catch (submitError) {
+        console.error("Student examination submission error:", submitError);
+        if (auto && submitError?.status === 409) {
+          setExamStarted(false);
+          setError(
+            submitError.message ||
+              "The examination window has ended. Any saved answers will be submitted automatically."
+          );
+        } else {
+          setError(submitError.message || "Unable to submit the examination.");
+        }
+      } finally {
+        setSubmitting(false);
+        submitInFlightRef.current = false;
+      }
+    },
+    [attemptId]
+  );
+
+  // Server-authoritative countdown using server_now and ends_at; never adds a day.
   useEffect(() => {
-    if (!examStarted) return undefined;
-    const end = parseClockTime(exam?.end_time);
-    if (!end) return undefined;
+    if (!examStarted || serverEndsAtMs === null) return undefined;
 
-    function update() {
-      const now = new Date();
-      const endToday = new Date(now);
-      endToday.setHours(end.hours, end.minutes, end.seconds, 0);
-      if (endToday <= now) endToday.setDate(endToday.getDate() + 1);
-      setRemainingSeconds(Math.floor((endToday - now) / 1000));
+    function tick() {
+      const serverNowEstimate = Date.now() + clockOffsetMs;
+      const remaining = Math.max(
+        0,
+        Math.floor((serverEndsAtMs - serverNowEstimate) / 1000)
+      );
+      setRemainingSeconds(remaining);
+
+      if (remaining === 0 && !autoSubmittedRef.current) {
+        autoSubmittedRef.current = true;
+        performSubmit({ auto: true });
+      }
     }
 
-    const initial = window.setTimeout(update, 0);
-    const timer = window.setInterval(update, 1000);
+    const initial = window.setTimeout(tick, 0);
+    const timer = window.setInterval(tick, 1000);
     return () => {
       window.clearTimeout(initial);
       window.clearInterval(timer);
     };
-  }, [examStarted, exam?.end_time]);
+  }, [examStarted, serverEndsAtMs, clockOffsetMs, performSubmit]);
 
   async function handleStartExam() {
     if (!Number.isInteger(examId) || examId <= 0) {
@@ -103,8 +155,11 @@ export function StudentOnlineExamPage({ exam, onBack }) {
 
     setLoadingExam(true);
     setError("");
-    setSaveError("");
+    setFailedSaves({});
+    setSavingCountByQuestion({});
     setMessage("");
+    autoSubmittedRef.current = false;
+    inFlightQuestionsRef.current.clear();
 
     try {
       // The backend identifies the logged-in student from their session token.
@@ -129,10 +184,19 @@ export function StudentOnlineExamPage({ exam, onBack }) {
         throw new Error("No questions are available for this examination.");
       }
 
+      desiredAnswersRef.current = { ...savedAnswers };
+      lastConfirmedRef.current = { ...savedAnswers };
       setAttemptId(newAttemptId);
       setQuestions(questionList);
-      setSelectedAnswers(savedAnswers);
+      setSelectedAnswers({ ...savedAnswers });
+      setConfirmedAnswers({ ...savedAnswers });
       setCurrentIndex(0);
+
+      syncServerClock(
+        attemptDetails?.server_now ?? attemptResponse?.server_now,
+        attemptDetails?.ends_at ?? attemptResponse?.ends_at
+      );
+
       setExamStarted(true);
       if (Object.keys(savedAnswers).length > 0) {
         setMessage(
@@ -150,50 +214,132 @@ export function StudentOnlineExamPage({ exam, onBack }) {
     }
   }
 
-  async function handleSelectAnswer(questionId, option) {
+  async function flushQuestionSave(questionKey) {
+    if (!attemptId || inFlightQuestionsRef.current.has(questionKey)) return;
+
+    inFlightQuestionsRef.current.add(questionKey);
+    setSavingCountByQuestion((prev) => ({
+      ...prev,
+      [questionKey]: (prev[questionKey] || 0) + 1,
+    }));
+
+    try {
+      while (true) {
+        const targetOption = desiredAnswersRef.current[questionKey];
+        if (!targetOption) break;
+        if (lastConfirmedRef.current[questionKey] === targetOption) {
+          setFailedSaves((prev) => {
+            if (!prev[questionKey]) return prev;
+            const next = { ...prev };
+            delete next[questionKey];
+            return next;
+          });
+          break;
+        }
+
+        try {
+          const response = await saveExamAnswer(
+            attemptId,
+            Number(questionKey),
+            targetOption
+          );
+          lastConfirmedRef.current[questionKey] = targetOption;
+          setConfirmedAnswers((prev) => ({
+            ...prev,
+            [questionKey]: targetOption,
+          }));
+          setFailedSaves((prev) => {
+            if (!prev[questionKey]) return prev;
+            const next = { ...prev };
+            delete next[questionKey];
+            return next;
+          });
+          if (response?.server_now && response?.ends_at) {
+            syncServerClock(response.server_now, response.ends_at);
+          }
+          // If the user picked another option while this request was in flight, loop.
+          if (desiredAnswersRef.current[questionKey] === targetOption) {
+            break;
+          }
+        } catch (err) {
+          console.error("Student answer save error:", err);
+          setFailedSaves((prev) => ({
+            ...prev,
+            [questionKey]: {
+              option: targetOption,
+              error:
+                err.message ||
+                `Unable to save your answer to question ${questionKey}. Try again.`,
+            },
+          }));
+          break;
+        }
+      }
+    } finally {
+      inFlightQuestionsRef.current.delete(questionKey);
+      setSavingCountByQuestion((prev) => {
+        const count = (prev[questionKey] || 1) - 1;
+        if (count <= 0) {
+          const next = { ...prev };
+          delete next[questionKey];
+          return next;
+        }
+        return { ...prev, [questionKey]: count };
+      });
+    }
+  }
+
+  function handleSelectAnswer(questionId, option) {
     if (!attemptId || !examStarted || submitting) return;
+    const key = String(questionId);
 
-    setSavingQuestionId(questionId);
-    setSaveError("");
+    // Show the chosen answer immediately (optimistic UI).
+    desiredAnswersRef.current[key] = option;
+    setSelectedAnswers((previous) => ({ ...previous, [key]: option }));
+    setFailedSaves((prev) => {
+      if (!prev[key]) return prev;
+      const next = { ...prev };
+      delete next[key];
+      return next;
+    });
 
-    try {
-      await saveExamAnswer(attemptId, questionId, option);
-      setSelectedAnswers((previous) => ({ ...previous, [questionId]: option }));
-    } catch (saveError) {
-      console.error("Student answer save error:", saveError);
-      setSaveError(
-        saveError.message ||
-          `Unable to save your answer to question ${questionId}. Try again.`
-      );
-    } finally {
-      setSavingQuestionId(null);
-    }
+    flushQuestionSave(key);
   }
 
-  async function handleConfirmSubmit() {
-    if (!attemptId || !examStarted || savingQuestionId !== null) return;
-    setConfirmOpen(false);
-    setSubmitting(true);
-    setError("");
-
-    try {
-      const result = await submitExamAttempt(attemptId);
-      setExamResult(result);
-      setExamStarted(false);
-      setMessage(result.message || "Examination submitted successfully.");
-    } catch (submitError) {
-      console.error("Student examination submission error:", submitError);
-      setError(submitError.message || "Unable to submit the examination.");
-    } finally {
-      setSubmitting(false);
-    }
+  function handleRetryFailedSaves() {
+    Object.entries(failedSaves).forEach(([questionKey, entry]) => {
+      if (entry?.option) {
+        desiredAnswersRef.current[questionKey] = entry.option;
+        flushQuestionSave(questionKey);
+      }
+    });
   }
 
-  const saveState = savingQuestionId !== null
+  function handleConfirmSubmit() {
+    if (!attemptId || !examStarted || hasUnsavedChanges) return;
+    performSubmit({ auto: false });
+  }
+
+  const saveState = activeSaveCount > 0
     ? "saving"
-    : saveError
+    : failedQuestionIds.length > 0
       ? "error"
       : "saved";
+  const firstFailedSave = failedQuestionIds.length
+    ? failedSaves[failedQuestionIds[0]]
+    : null;
+  const currentQuestionKey =
+    currentQuestionId !== null ? String(currentQuestionId) : null;
+  const currentQuestionSaving = Boolean(
+    currentQuestionKey && savingCountByQuestion[currentQuestionKey]
+  );
+  const currentQuestionFailed = currentQuestionKey
+    ? failedSaves[currentQuestionKey]
+    : null;
+  const currentQuestionConfirmed =
+    currentQuestionKey &&
+    confirmedAnswers[currentQuestionKey] === selectedAnswers[currentQuestionKey] &&
+    Boolean(confirmedAnswers[currentQuestionKey]);
 
   return (
     <section>
@@ -236,14 +382,14 @@ export function StudentOnlineExamPage({ exam, onBack }) {
               {saveState === "saving"
                 ? "Saving..."
                 : saveState === "error"
-                  ? "Connection lost"
+                  ? "Save failed"
                   : "Saved"}
             </span>
             <button
               type="button"
               className="primary-button"
               onClick={() => setConfirmOpen(true)}
-              disabled={submitting || savingQuestionId !== null}
+              disabled={submitting || hasUnsavedChanges}
             >
               {submitting ? "Submitting..." : "Submit exam"}
             </button>
@@ -290,28 +436,23 @@ export function StudentOnlineExamPage({ exam, onBack }) {
 
       {examStarted && (
         <>
-          {saveError && (
+          {firstFailedSave && (
             <InlineAlert
               tone="error"
               action={
                 <button
                   type="button"
                   className="secondary-button small-button"
-                  onClick={() => {
-                    setSaveError("");
-                    if (currentQuestionId) {
-                      handleSelectAnswer(
-                        currentQuestionId,
-                        selectedAnswers[currentQuestionId]
-                      );
-                    }
-                  }}
+                  onClick={handleRetryFailedSaves}
                 >
                   Retry save
                 </button>
               }
             >
-              {saveError}
+              {firstFailedSave.error}
+              {failedQuestionIds.length > 1
+                ? ` (${failedQuestionIds.length} unsaved answers)`
+                : ""}
             </InlineAlert>
           )}
           {error && <InlineAlert tone="error">{error}</InlineAlert>}
@@ -329,6 +470,13 @@ export function StudentOnlineExamPage({ exam, onBack }) {
                   </span>
                   <span>
                     {answeredCount} answered · {markedCount} marked
+                    {currentQuestionSaving
+                      ? " · Saving..."
+                      : currentQuestionFailed
+                        ? " · Not saved"
+                        : currentQuestionConfirmed
+                          ? " · Saved"
+                          : ""}
                   </span>
                 </div>
 
@@ -343,7 +491,7 @@ export function StudentOnlineExamPage({ exam, onBack }) {
                     .filter(([, value]) => value !== null && value !== undefined)
                     .map(([option, value]) => {
                       const isSelected =
-                        selectedAnswers[currentQuestionId] === option;
+                        selectedAnswers[currentQuestionKey] === option;
                       return (
                         <label
                           key={option}
@@ -354,9 +502,7 @@ export function StudentOnlineExamPage({ exam, onBack }) {
                             name={`student-question-${currentQuestionId}`}
                             value={option}
                             checked={isSelected}
-                            disabled={
-                              savingQuestionId === currentQuestionId || submitting
-                            }
+                            disabled={submitting}
                             onChange={() =>
                               handleSelectAnswer(currentQuestionId, option)
                             }
@@ -435,7 +581,7 @@ export function StudentOnlineExamPage({ exam, onBack }) {
               <div className="sheet-body">
                 <div className="palette-grid">
                   {questions.map((question, index) => {
-                    const qid = question.question_id ?? question.id;
+                    const qid = String(question.question_id ?? question.id);
                     const isAnswered = Boolean(selectedAnswers[qid]);
                     const isMarked = Boolean(marked[qid]);
                     const classes = [

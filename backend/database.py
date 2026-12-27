@@ -1,10 +1,18 @@
 
 import os
+from datetime import timedelta, timezone
 from pathlib import Path
 
 from dotenv import load_dotenv
-from sqlalchemy import create_engine, text
+from sqlalchemy import create_engine, event, text
 from sqlalchemy.engine import URL
+
+# College wall-clock timezone. MySQL sessions are pinned to UTC so NOW() is
+# unambiguous even when the database server uses a different system timezone;
+# exam schedules (stored as local college date + time) are shifted by this
+# offset when compared against NOW().
+COLLEGE_TIMEZONE = timezone(timedelta(hours=5, minutes=30))
+COLLEGE_OFFSET_MINUTES = 330
 
 # Load .env from the same folder as database.py
 env_path = Path(__file__).resolve().parent / ".env"
@@ -54,6 +62,16 @@ else:
         pool_pre_ping=True,
         connect_args=connect_args,
     )
+
+@event.listens_for(engine, "connect")
+def set_session_timezone_utc(dbapi_connection, connection_record):
+    """Pin every MySQL session to UTC so NOW() never depends on host TZ."""
+    cursor = dbapi_connection.cursor()
+    try:
+        cursor.execute("SET time_zone = '+00:00'")
+    finally:
+        cursor.close()
+
 
 def test_db_connection():
     with engine.connect() as connection:

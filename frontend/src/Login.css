@@ -154,6 +154,12 @@
   color: var(--ink);
 }
 
+.login-form-panel h1[tabindex="-1"]:focus,
+.login-form-panel h1[tabindex="-1"]:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
 .login-subtitle {
   margin: 0 0 28px;
   color: var(--muted);

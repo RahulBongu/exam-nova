@@ -1,7 +1,7 @@
 import { getStudentName, getRoomName, getRecordId } from "../../lib/utils";
 import { DataTable } from "../../components/common";
 
-export function SeatingPage({ assignments, rooms, students }) {
+export function SeatingPage({ assignments, rooms, students, selectedExam }) {
   const totalCapacity = rooms.reduce(
     (total, room) =>
       total + Number(room.capacity ?? room.total_seats ?? 0),
@@ -11,7 +11,11 @@ export function SeatingPage({ assignments, rooms, students }) {
   return (
     <section className="table-container">
       <h2>Visual Seating Chart</h2>
-      <p>Room-wise seating allocation for your examination.</p>
+      <p>
+        {selectedExam
+          ? `Room-wise seating allocation for ${selectedExam.exam_name || `Examination #${selectedExam.exam_id}`}.`
+          : "Room-wise seating allocation for your examination."}
+      </p>
 
       <div className="legend-list" aria-label="Seat legend">
         <span className="legend-item">

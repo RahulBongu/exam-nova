@@ -90,27 +90,53 @@ function PageLoading() {
 import "./App.css";
 
 const ADMIN_NAVIGATION = [
-  { label: "Dashboard", icon: "dashboard", group: "Register" },
-  { label: "Students", icon: "students", group: "Register" },
-  { label: "Add Student", icon: "studentAdd", group: "Register" },
-  { label: "Exams", icon: "exams", group: "Register" },
-  { label: "Rooms", icon: "rooms", group: "Register" },
-  { label: "Registrations", icon: "registrations", group: "Register" },
-  { label: "Seating Assignments", icon: "seating", group: "Hall & Attendance" },
-  { label: "QR Codes", icon: "qr", group: "Hall & Attendance" },
-  { label: "QR Verification", icon: "scan", group: "Hall & Attendance" },
-  { label: "Attendance", icon: "attendance", group: "Hall & Attendance" },
-  { label: "Online Examination", icon: "online", group: "Online & Insights" },
-  { label: "Online Results", icon: "results", group: "Online & Insights" },
-  { label: "Performance Analytics", icon: "analytics", group: "Online & Insights" },
-  { label: "Admin Management", icon: "admin", group: "Administration" },
+  { label: "Dashboard", icon: "dashboard", group: "Register", path: "/" },
+  { label: "Students", icon: "students", group: "Register", path: "/students" },
+  { label: "Add Student", icon: "studentAdd", group: "Register", path: "/students/new" },
+  { label: "Exams", icon: "exams", group: "Register", path: "/exams" },
+  { label: "Rooms", icon: "rooms", group: "Register", path: "/rooms" },
+  { label: "Registrations", icon: "registrations", group: "Register", path: "/registrations" },
+  { label: "Seating Assignments", icon: "seating", group: "Hall & Attendance", path: "/seating" },
+  { label: "QR Codes", icon: "qr", group: "Hall & Attendance", path: "/qr-codes" },
+  { label: "QR Verification", icon: "scan", group: "Hall & Attendance", path: "/qr-verification" },
+  { label: "Attendance", icon: "attendance", group: "Hall & Attendance", path: "/attendance" },
+  { label: "Online Examination", icon: "online", group: "Online & Insights", path: "/online-exams" },
+  { label: "Online Results", icon: "results", group: "Online & Insights", path: "/online-results" },
+  { label: "Performance Analytics", icon: "analytics", group: "Online & Insights", path: "/analytics" },
+  { label: "Admin Management", icon: "admin", group: "Administration", path: "/admins" },
 ];
 
 const STUDENT_NAVIGATION = [
-  { label: "My Examinations", icon: "exams" },
-  { label: "My Results", icon: "results" },
-  { label: "My Profile", icon: "user" },
+  { label: "My Examinations", icon: "exams", path: "/student/exams" },
+  { label: "My Results", icon: "results", path: "/student/results" },
+  { label: "My Profile", icon: "user", path: "/student/profile" },
 ];
+
+function adminPageFromPath(pathname) {
+  const clean = pathname.replace(/\/+$/, "") || "/";
+  const match = ADMIN_NAVIGATION.find((item) => item.path === clean);
+  return match ? match.label : "Dashboard";
+}
+
+function adminPathForPage(label) {
+  return ADMIN_NAVIGATION.find((item) => item.label === label)?.path || "/";
+}
+
+function studentRouteFromPath(pathname) {
+  const clean = pathname.replace(/\/+$/, "") || "/student/exams";
+  if (clean === "/student/results") return { page: "My Results", examId: null };
+  if (clean === "/student/profile") return { page: "My Profile", examId: null };
+  const examMatch = clean.match(/^\/student\/exams\/(\d+)$/);
+  if (examMatch) return { page: "Online Exam", examId: examMatch[1] };
+  return { page: "My Examinations", examId: null };
+}
+
+function studentPathForPage(page, examId = null) {
+  if (page === "My Results") return "/student/results";
+  if (page === "My Profile") return "/student/profile";
+  if (page === "Online Exam" && examId) return `/student/exams/${examId}`;
+  return "/student/exams";
+}
 
 function isAdminRole(user) {
   return user?.role === "ADMIN" || user?.role === "SUPER_ADMIN";
@@ -201,9 +227,16 @@ function PageHeader({ breadcrumb, title, currentUser, onLogout, roleLabel }) {
 }
 
 export default function App() {
-  const [activePage, setActivePage] = useState("Dashboard");
-  const [studentActivePage, setStudentActivePage] = useState("My Examinations");
-  const [studentSelectedExam, setStudentSelectedExam] = useState(null);
+  const [activePage, setActivePage] = useState(() =>
+    adminPageFromPath(window.location.pathname)
+  );
+  const [studentActivePage, setStudentActivePage] = useState(
+    () => studentRouteFromPath(window.location.pathname).page
+  );
+  const [studentSelectedExam, setStudentSelectedExam] = useState(() => {
+    const { examId } = studentRouteFromPath(window.location.pathname);
+    return examId ? { exam_id: Number(examId) } : null;
+  });
   const [dashboardData, setDashboardData] = useState(EMPTY_DATA);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
@@ -212,6 +245,7 @@ export default function App() {
   const [authLoading, setAuthLoading] = useState(true);
   const [sessionError, setSessionError] = useState("");
 
+  const [selectedSeatingExamId, setSelectedSeatingExamId] = useState("");
   const [generatingSeating, setGeneratingSeating] = useState(false);
   const [seatingMessage, setSeatingMessage] = useState("");
   const [seatingError, setSeatingError] = useState("");
@@ -230,7 +264,51 @@ export default function App() {
   const [attendanceCorrectionMessage, setAttendanceCorrectionMessage] = useState("");
   const [attendanceCorrectionError, setAttendanceCorrectionError] = useState("");
 
-  async function loadDashboard() {
+  function navigateAdmin(label, replace = false) {
+    setActivePage(label);
+    const nextPath = adminPathForPage(label);
+    if (window.location.pathname !== nextPath) {
+      window.history[replace ? "replaceState" : "pushState"]({}, "", nextPath);
+    }
+  }
+
+  function navigateStudent(label, examObj = null, replace = false) {
+    setStudentActivePage(label);
+    if (examObj) {
+      setStudentSelectedExam(examObj);
+    } else if (label !== "Online Exam") {
+      setStudentSelectedExam(null);
+    }
+    const nextPath = studentPathForPage(label, examObj?.exam_id);
+    if (window.location.pathname !== nextPath) {
+      window.history[replace ? "replaceState" : "pushState"]({}, "", nextPath);
+    }
+  }
+
+  useEffect(() => {
+    function handlePopState() {
+      const path = window.location.pathname;
+      if (currentUser?.role === "STUDENT") {
+        const route = studentRouteFromPath(path);
+        setStudentActivePage(route.page);
+        if (route.examId) {
+          setStudentSelectedExam((prev) =>
+            prev && Number(prev.exam_id) === Number(route.examId)
+              ? prev
+              : { exam_id: Number(route.examId) }
+          );
+        } else {
+          setStudentSelectedExam(null);
+        }
+      } else {
+        setActivePage(adminPageFromPath(path));
+      }
+    }
+    window.addEventListener("popstate", handlePopState);
+    return () => window.removeEventListener("popstate", handlePopState);
+  }, [currentUser?.role]);
+
+  async function loadDashboard(preferredSeatingExamId) {
     try {
       setLoadError("");
 
@@ -250,15 +328,23 @@ export default function App() {
 
       const exams = getList(examsResponse, ["exams", "data"]);
       const rooms = getList(roomsResponse, ["rooms", "data"]);
+      const offlineExams = exams.filter((exam) => getExamMode(exam) === "OFFLINE");
 
-      const offlineExam = exams.find((exam) => getExamMode(exam) === "OFFLINE");
+      const candidateId = preferredSeatingExamId || selectedSeatingExamId;
+      const activeOfflineExam =
+        offlineExams.find((exam) => String(getExamId(exam)) === String(candidateId)) ||
+        offlineExams[0] ||
+        null;
 
       let assignments = [];
 
-      if (offlineExam) {
-        const seatingResponse = await getSeatingAssignments(Number(getExamId(offlineExam)));
-
+      if (activeOfflineExam) {
+        const activeOfflineId = String(getExamId(activeOfflineExam));
+        setSelectedSeatingExamId(activeOfflineId);
+        const seatingResponse = await getSeatingAssignments(Number(activeOfflineId));
         assignments = getList(seatingResponse, ["assignments", "seating", "data"]);
+      } else {
+        setSelectedSeatingExamId("");
       }
 
       setDashboardData({
@@ -284,6 +370,24 @@ export default function App() {
       );
     } finally {
       setLoading(false);
+    }
+  }
+
+  async function handleSelectSeatingExam(nextExamId) {
+    setSelectedSeatingExamId(nextExamId);
+    setSeatingMessage("");
+    setSeatingError("");
+    if (!nextExamId) {
+      setDashboardData((previous) => ({ ...previous, assignments: [] }));
+      return;
+    }
+    try {
+      const seatingResponse = await getSeatingAssignments(Number(nextExamId));
+      const assignments = getList(seatingResponse, ["assignments", "seating", "data"]);
+      setDashboardData((previous) => ({ ...previous, assignments }));
+    } catch (error) {
+      console.error("Seating load error:", error);
+      setSeatingError(error.message ?? "Unable to load seating assignments.");
     }
   }
 
@@ -355,17 +459,25 @@ export default function App() {
     logoutUser();
     setCurrentUser(null);
     setDashboardData(EMPTY_DATA);
+    setSelectedSeatingExamId("");
     setActivePage("Dashboard");
     setStudentActivePage("My Examinations");
     setStudentSelectedExam(null);
     setLoadError("");
     setLoading(true);
+    if (window.location.pathname !== "/") {
+      window.history.replaceState({}, "", "/");
+    }
   }
 
   async function handleGenerateSeating() {
-    const offlineExam = dashboardData.exams.find(
+    const offlineExams = dashboardData.exams.filter(
       (exam) => getExamMode(exam) === "OFFLINE"
     );
+    const offlineExam =
+      offlineExams.find(
+        (exam) => String(getExamId(exam)) === String(selectedSeatingExamId)
+      ) || offlineExams[0];
 
     if (!offlineExam) {
       setSeatingError("No offline examination is available for seating generation.");
@@ -385,6 +497,7 @@ export default function App() {
 
       const assignments = getList(seatingResponse, ["assignments", "seating", "data"]);
 
+      setSelectedSeatingExamId(String(examId));
       setDashboardData((previous) => ({
         ...previous,
         assignments,
@@ -542,7 +655,17 @@ export default function App() {
           />
         );
 
-      case "Seating Assignments":
+      case "Seating Assignments": {
+        const offlineExams = dashboardData.exams.filter(
+          (exam) => getExamMode(exam) === "OFFLINE"
+        );
+        const selectedOfflineExam =
+          offlineExams.find(
+            (exam) => String(getExamId(exam)) === String(selectedSeatingExamId)
+          ) ||
+          offlineExams[0] ||
+          null;
+
         return (
           <>
             <div className="ledger-sheet">
@@ -550,16 +673,42 @@ export default function App() {
                 <div>
                   <h3>Seating Management</h3>
                   <span className="sheet-meta">
-                    Generate and refresh seat assignments for offline examinations
+                    Generate and refresh seat assignments for any offline examination
                   </span>
                 </div>
-                <button
-                  className="primary-button"
-                  onClick={handleGenerateSeating}
-                  disabled={generatingSeating || loading}
-                >
-                  {generatingSeating ? "Generating..." : "Generate Seating"}
-                </button>
+                <div className="toolbar-group">
+                  <label htmlFor="seating-exam-select" className="sr-only">
+                    Select offline examination
+                  </label>
+                  <select
+                    id="seating-exam-select"
+                    className="filter-select"
+                    value={selectedSeatingExamId}
+                    onChange={(event) => handleSelectSeatingExam(event.target.value)}
+                    disabled={offlineExams.length === 0 || loading}
+                  >
+                    {offlineExams.length === 0 ? (
+                      <option value="">No offline examinations</option>
+                    ) : (
+                      offlineExams.map((exam) => {
+                        const id = String(getExamId(exam));
+                        return (
+                          <option key={id} value={id}>
+                            {exam.exam_name || `Examination #${id}`} (#{id})
+                          </option>
+                        );
+                      })
+                    )}
+                  </select>
+                  <button
+                    type="button"
+                    className="primary-button"
+                    onClick={handleGenerateSeating}
+                    disabled={generatingSeating || loading || !selectedOfflineExam}
+                  >
+                    {generatingSeating ? "Generating..." : "Generate Seating"}
+                  </button>
+                </div>
               </div>
               {(seatingMessage || seatingError) && (
                 <div className="sheet-body">
@@ -581,9 +730,11 @@ export default function App() {
               assignments={dashboardData.assignments}
               rooms={dashboardData.rooms}
               students={dashboardData.students}
+              selectedExam={selectedOfflineExam}
             />
           </>
         );
+      }
 
       case "QR Codes":
         return (
@@ -654,7 +805,7 @@ export default function App() {
         );
 
       default:
-        return <DashboardPage data={dashboardData} onNavigate={setActivePage} />;
+        return <DashboardPage data={dashboardData} onNavigate={navigateAdmin} />;
     }
   }
 
@@ -721,7 +872,7 @@ export default function App() {
           activePage={
             studentActivePage === "Online Exam" ? "My Examinations" : studentActivePage
           }
-          onNavigate={setStudentActivePage}
+          onNavigate={(label) => navigateStudent(label)}
           footerLabel="Student Portal"
         />
 
@@ -739,14 +890,13 @@ export default function App() {
             {studentActivePage === "My Examinations" ? (
               <StudentExaminationsPage
                 onStartExam={(registration) => {
-                  setStudentSelectedExam(registration);
-                  setStudentActivePage("Online Exam");
+                  navigateStudent("Online Exam", registration);
                 }}
               />
             ) : studentActivePage === "Online Exam" && studentSelectedExam ? (
               <StudentOnlineExamPage
                 exam={studentSelectedExam}
-                onBack={() => setStudentActivePage("My Examinations")}
+                onBack={() => navigateStudent("My Examinations")}
               />
             ) : studentActivePage === "My Profile" ? (
               <StudentProfilePage />
@@ -774,7 +924,7 @@ export default function App() {
         heading="Main menu"
         navigation={adminNavigation}
         activePage={activePage}
-        onNavigate={setActivePage}
+        onNavigate={(label) => navigateAdmin(label)}
         footerLabel="Examination Register"
       />
 
