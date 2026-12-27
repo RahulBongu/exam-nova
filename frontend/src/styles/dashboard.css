@@ -1,0 +1,122 @@
+/* Today (Variant A — Calm Editorial): spacious two-thirds hall map + quiet ruled right rail */
+
+.today-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.85fr) minmax(300px, 1fr);
+  gap: 28px;
+  align-items: start;
+}
+
+.today-rail {
+  display: flex;
+  flex-direction: column;
+  padding-left: 24px;
+  border-left: 1px solid var(--rule);
+}
+
+.today-section {
+  padding: 20px 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.today-section:first-child {
+  padding-top: 0;
+}
+
+.today-section:last-child {
+  border-bottom: none;
+}
+
+.today-label {
+  font-size: 12.5px;
+  color: var(--muted);
+  margin: 0 0 6px;
+}
+
+.today-countdown {
+  font-family: var(--font-display);
+  font-size: 64px;
+  font-weight: 700;
+  line-height: 0.96;
+  color: var(--ink);
+  margin: 0 0 10px;
+  font-variant-numeric: tabular-nums;
+}
+
+.today-exam-title {
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 600;
+  color: var(--ink);
+  margin: 0 0 4px;
+}
+
+.today-exam-detail {
+  font-size: 13px;
+  color: var(--muted);
+  margin: 0 0 16px;
+}
+
+.today-section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.today-section-head h3 {
+  font-family: var(--font-display);
+  font-size: 22px;
+}
+
+.today-section-head span {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.today-ruled-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--rule);
+  font-size: 13.5px;
+}
+
+.today-ruled-row:last-child {
+  border-bottom: none;
+}
+
+.today-ruled-row strong {
+  display: block;
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.today-ruled-row span {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.today-hall-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+@media (max-width: 1020px) {
+  .today-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .today-rail {
+    padding-left: 0;
+    border-left: none;
+    border-top: 1px solid var(--rule);
+    padding-top: 8px;
+  }
+}

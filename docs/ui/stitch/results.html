@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Results and analytics — ExamNova</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&amp;family=Work+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-secondary-fixed": "#0e1f1a",
+            "surface-tint": "#406900",
+            "on-error": "#ffffff",
+            "on-primary-container": "#467300",
+            "error-container": "#ffdad6",
+            "inverse-on-surface": "#f0f1ed",
+            "tertiary-fixed": "#b8f484",
+            "on-primary-fixed-variant": "#2f4f00",
+            "surface-bright": "#f9faf6",
+            "surface-dim": "#d9dad7",
+            "surface-container-high": "#e7e9e5",
+            "secondary-fixed": "#d4e7de",
+            "secondary": "#51625c",
+            "inverse-primary": "#8bdc00",
+            "inverse-surface": "#2e312f",
+            "on-background": "#1a1c1a",
+            "surface-container-lowest": "#ffffff",
+            "on-secondary": "#ffffff",
+            "primary-fixed-dim": "#8bdc00",
+            "on-tertiary": "#ffffff",
+            "on-primary": "#ffffff",
+            "on-surface": "#1a1c1a",
+            "surface-container": "#edeeea",
+            "on-surface-variant": "#414a34",
+            "surface-variant": "#e2e3df",
+            "primary-fixed": "#9ffb06",
+            "background": "#f9faf6",
+            "surface-container-low": "#f3f4f0",
+            "on-secondary-container": "#576862",
+            "primary-container": "#a3ff12",
+            "primary": "#406900",
+            "tertiary": "#396a05",
+            "tertiary-fixed-dim": "#9dd76b",
+            "tertiary-container": "#bcf887",
+            "on-tertiary-container": "#417311",
+            "secondary-container": "#d4e7de",
+            "on-tertiary-fixed-variant": "#285000",
+            "on-secondary-fixed-variant": "#3a4a44",
+            "on-tertiary-fixed": "#0d2000",
+            "surface-container-highest": "#e2e3df",
+            "on-error-container": "#93000a",
+            "secondary-fixed-dim": "#b8cbc3",
+            "outline": "#717b62",
+            "error": "#ba1a1a",
+            "on-primary-fixed": "#102000",
+            "surface": "#f9faf6",
+            "outline-variant": "#c0caae"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
+          },
+          "spacing": {
+            "margin": "1.5rem",
+            "space-md": "1rem",
+            "space-xl": "2rem",
+            "space-xs": "0.25rem",
+            "space-sm": "0.5rem",
+            "space-lg": "1.5rem",
+            "gutter": "1rem"
+          },
+          "fontFamily": {
+            "headline-lg-mobile": [
+              "Barlow Condensed"
+            ],
+            "body-sm": [
+              "Work Sans"
+            ],
+            "label-lg": [
+              "Work Sans"
+            ],
+            "display-lg": [
+              "Barlow Condensed"
+            ],
+            "body-lg": [
+              "Work Sans"
+            ],
+            "headline-md": [
+              "Barlow Condensed"
+            ],
+            "body-md": [
+              "Work Sans"
+            ],
+            "label-sm": [
+              "Work Sans"
+            ],
+            "headline-lg": [
+              "Barlow Condensed"
+            ],
+            "headline-sm": [
+              "Barlow Condensed"
+            ],
+            "label-md": [
+              "Work Sans"
+            ]
+          },
+          "fontSize": {
+            "headline-lg-mobile": [
+              "28px",
+              {
+                "lineHeight": "32px",
+                "fontWeight": "600"
+              }
+            ],
+            "body-sm": [
+              "12px",
+              {
+                "lineHeight": "16px",
+                "fontWeight": "400"
+              }
+            ],
+            "label-lg": [
+              "14px",
+              {
+                "lineHeight": "20px",
+                "fontWeight": "500"
+              }
+            ],
+            "display-lg": [
+              "48px",
+              {
+                "lineHeight": "52px",
+                "letterSpacing": "-0.02em",
+                "fontWeight": "700"
+              }
+            ],
+            "body-lg": [
+              "16px",
+              {
+                "lineHeight": "24px",
+                "fontWeight": "400"
+              }
+            ],
+            "headline-md": [
+              "24px",
+              {
+                "lineHeight": "28px",
+                "fontWeight": "600"
+              }
+            ],
+            "body-md": [
+              "14px",
+              {
+                "lineHeight": "20px",
+                "fontWeight": "400"
+              }
+            ],
+            "label-sm": [
+              "11px",
+              {
+                "lineHeight": "14px",
+                "fontWeight": "500"
+              }
+            ],
+            "headline-lg": [
+              "32px",
+              {
+                "lineHeight": "36px",
+                "letterSpacing": "-0.01em",
+                "fontWeight": "600"
+              }
+            ],
+            "headline-sm": [
+              "20px",
+              {
+                "lineHeight": "24px",
+                "fontWeight": "600"
+              }
+            ],
+            "label-md": [
+              "12px",
+              {
+                "lineHeight": "16px",
+                "fontWeight": "500"
+              }
+            ]
+          }
+        },
+      },
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20;
+      font-size: 20px;
+      line-height: 1;
+    }
+  </style>
+</head>
+<body class="bg-background text-on-surface font-body-md text-body-md antialiased">
+<div class="min-h-screen flex">
+<!-- SideNavBar -->
+<aside class="fixed top-0 left-0 h-screen w-64 bg-primary dark:bg-inverse-surface border-r border-outline-variant dark:border-outline flex flex-col justify-between py-4 px-3 z-40">
+<div>
+<!-- Brand Header -->
+<div class="px-3 pb-4 mb-4 border-b border-on-primary-fixed-variant">
+<div class="font-headline-md text-headline-md font-bold text-on-primary dark:text-inverse-on-surface tracking-tight">ExamNova</div>
+<div class="font-body-sm text-body-sm text-tertiary-fixed-dim mt-0.5">Examination Office</div>
+</div>
+<!-- Primary CTA -->
+<div class="px-1 mb-5">
+<button class="w-full flex items-center justify-center gap-2 bg-primary-container text-on-primary-fixed font-label-lg text-label-lg py-2 px-3 rounded-lg transition-colors duration-150 hover:bg-primary-fixed" type="button">
+<span class="material-symbols-outlined" data-icon="add">add</span>
+<span>New Exam</span>
+</button>
+</div>
+<!-- Navigation Items -->
+<nav aria-label="Main navigation" class="space-y-1">
+<a class="flex items-center gap-3 py-2 pr-3 rounded-lg text-tertiary-fixed-dim pl-3 font-body-md text-body-md transition-colors duration-150 hover:text-on-primary hover:bg-on-primary-fixed-variant" href="#">
+<span class="material-symbols-outlined" data-icon="today">today</span>
+<span>Today</span>
+</a>
+<a class="flex items-center gap-3 py-2 pr-3 rounded-lg text-tertiary-fixed-dim pl-3 font-body-md text-body-md transition-colors duration-150 hover:text-on-primary hover:bg-on-primary-fixed-variant" href="#">
+<span class="material-symbols-outlined" data-icon="group">group</span>
+<span>People</span>
+</a>
+<a class="flex items-center gap-3 py-2 pr-3 rounded-lg text-tertiary-fixed-dim pl-3 font-body-md text-body-md transition-colors duration-150 hover:text-on-primary hover:bg-on-primary-fixed-variant" href="#">
+<span class="material-symbols-outlined" data-icon="assignment">assignment</span>
+<span>Exams</span>
+</a>
+<a class="flex items-center gap-3 py-2 pr-3 rounded-lg text-tertiary-fixed-dim pl-3 font-body-md text-body-md transition-colors duration-150 hover:text-on-primary hover:bg-on-primary-fixed-variant" href="#">
+<span class="material-symbols-outlined" data-icon="meeting_room">meeting_room</span>
+<span>Halls</span>
+</a>
+<a class="flex items-center gap-3 py-2 pr-3 rounded-lg text-tertiary-fixed-dim pl-3 font-body-md text-body-md transition-colors duration-150 hover:text-on-primary hover:bg-on-primary-fixed-variant" href="#">
+<span class="material-symbols-outlined" data-icon="how_to_reg">how_to_reg</span>
+<span>Attendance</span>
+</a>
+<a class="flex items-center gap-3 py-2 pr-3 rounded-lg text-tertiary-fixed-dim pl-3 font-body-md text-body-md transition-colors duration-150 hover:text-on-primary hover:bg-on-primary-fixed-variant" href="#">
+<span class="material-symbols-outlined" data-icon="computer">computer</span>
+<span>Online</span>
+</a>
+<a aria-current="page" class="flex items-center gap-3 py-2 pr-3 text-on-primary dark:text-inverse-primary font-semibold border-l-2 border-primary-container pl-3 font-body-md text-body-md bg-on-primary-fixed-variant" href="#">
+<span class="material-symbols-outlined" data-icon="analytics" data-weight="fill" style="font-variation-settings: 'FILL' 1;">analytics</span>
+<span>Results</span>
+</a>
+<a class="flex items-center gap-3 py-2 pr-3 rounded-lg text-tertiary-fixed-dim pl-3 font-body-md text-body-md transition-colors duration-150 hover:text-on-primary hover:bg-on-primary-fixed-variant" href="#">
+<span class="material-symbols-outlined" data-icon="admin_panel_settings">admin_panel_settings</span>
+<span>Admin</span>
+</a>
+</nav>
+</div>
+<!-- Footer Navigation -->
+<div class="pt-4 border-t border-on-primary-fixed-variant space-y-1">
+<a class="flex items-center gap-3 py-2 pr-3 rounded-lg text-tertiary-fixed-dim pl-3 font-body-md text-body-md transition-colors duration-150 hover:text-on-primary hover:bg-on-primary-fixed-variant" href="#">
+<span class="material-symbols-outlined" data-icon="settings">settings</span>
+<span>Settings</span>
+</a>
+<a class="flex items-center gap-3 py-2 pr-3 rounded-lg text-tertiary-fixed-dim pl-3 font-body-md text-body-md transition-colors duration-150 hover:text-on-primary hover:bg-on-primary-fixed-variant" href="#">
+<span class="material-symbols-outlined" data-icon="logout">logout</span>
+<span>Sign out</span>
+</a>
+</div>
+</aside>
+<!-- Main Workspace -->
+<div class="flex-1 pl-64 flex flex-col min-w-0">
+<!-- TopNavBar -->
+<header class="sticky top-0 z-30 flex items-center justify-between w-full px-6 h-14 bg-surface-container-lowest dark:bg-inverse-surface border-b border-outline-variant dark:border-outline">
+<!-- Search Bar on Left -->
+<div class="flex items-center w-96">
+<div class="relative w-full">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline" data-icon="search">search</span>
+<input class="w-full pl-9 pr-3 py-1.5 bg-background border border-outline-variant rounded-lg font-body-md text-body-md text-on-surface placeholder:text-outline focus:outline-none focus:border-primary" placeholder="Search students, exams, or subjects..." type="search"/>
+</div>
+</div>
+<!-- Trailing Actions -->
+<div class="flex items-center gap-4">
+<button class="flex items-center gap-2 px-3 py-1.5 bg-surface-container-lowest border border-outline-variant rounded-lg font-label-lg text-label-lg text-on-surface transition-colors duration-150 hover:bg-surface-container-low" type="button">
+<span class="w-2 h-2 rounded-full bg-primary-container border border-on-primary-fixed"></span>
+<span>Live Hall</span>
+</button>
+<button aria-label="Notifications" class="p-1.5 rounded-lg text-on-surface-variant transition-colors duration-150 hover:text-on-surface hover:bg-surface-container-low" type="button">
+<span class="material-symbols-outlined" data-icon="notifications">notifications</span>
+</button>
+<button aria-label="Help" class="p-1.5 rounded-lg text-on-surface-variant transition-colors duration-150 hover:text-on-surface hover:bg-surface-container-low" type="button">
+<span class="material-symbols-outlined" data-icon="help">help</span>
+</button>
+<div class="h-5 w-px bg-outline-variant"></div>
+<img alt="Examination Controller avatar" class="w-8 h-8 rounded-full object-cover border border-outline-variant" data-alt="A calm, minimalist studio portrait of an Indian university examination controller in formal attire, soft natural daylight, neutral off-white background matching a clean utilitarian editorial aesthetic with subtle sage and deep forest green tones." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBNurQz70VcjQFmgBPLCIwFXPpuKy_uwVtyIhQRmTTNZFiMccWMnkaNdA-NLmGwT1cHgRzCYBr23nBtA1_puEIKFnWswiNfufXD6DqH3BaAVtSa9WjSnWHRYgUKOMR3sRGgte8fjewa6IMts6tKX2V5bsK7Kq1tKI_c63O3-kwok1Y0jgWr-rgU2iv-gT2sIzDzAHMsWowqSIAwdr13BiNHoIpdzIEqsckUtCx_bEaQOsBztpEu022cYmR532m1560"/>
+</div>
+</header>
+<!-- Page Content -->
+<main class="flex-1 px-6 py-8 max-w-[1184px] w-full mx-auto space-y-6">
+<!-- Page Header -->
+<div class="flex items-baseline justify-between border-b border-outline-variant pb-4">
+<h1 class="font-display-lg text-display-lg text-on-surface">Results and analytics</h1>
+<span class="font-body-md text-body-md text-on-surface-variant">Examination Office</span>
+</div>
+<!-- Ruled Score Summary Strip -->
+<section aria-label="Score summary" class="bg-surface-container-lowest border border-outline-variant rounded-xl">
+<div class="grid grid-cols-4 divide-x divide-outline-variant">
+<div class="p-6">
+<div class="font-body-md text-body-md text-on-surface-variant">Average score</div>
+<div class="font-display-lg text-display-lg text-on-surface tabular-nums mt-2">74.2%</div>
+</div>
+<div class="p-6">
+<div class="font-body-md text-body-md text-on-surface-variant">Pass rate</div>
+<div class="font-display-lg text-display-lg text-on-surface tabular-nums mt-2">91.5%</div>
+</div>
+<div class="p-6">
+<div class="font-body-md text-body-md text-on-surface-variant">Highest score</div>
+<div class="font-display-lg text-display-lg text-on-surface tabular-nums mt-2">96%</div>
+</div>
+<div class="p-6">
+<div class="font-body-md text-body-md text-on-surface-variant">Submissions</div>
+<div class="font-display-lg text-display-lg text-on-surface tabular-nums mt-2">118</div>
+</div>
+</div>
+</section>
+<!-- Mark Distribution Bar Chart -->
+<section aria-label="Mark distribution" class="bg-surface-container-lowest border border-outline-variant rounded-xl p-6">
+<div class="flex items-baseline justify-between mb-6">
+<h2 class="font-headline-md text-headline-md text-on-surface">Mark distribution</h2>
+<span class="font-body-sm text-body-sm text-on-surface-variant tabular-nums">Total candidates: 118</span>
+</div>
+<div class="relative pt-4">
+<!-- Horizontal Hairline Gridlines -->
+<div class="flex flex-col justify-between h-56 border-b border-outline-variant relative">
+<div class="border-t border-outline-variant/60 w-full relative">
+<span class="absolute -top-2.5 left-0 font-body-sm text-body-sm text-outline tabular-nums bg-surface-container-lowest pr-2">60</span>
+</div>
+<div class="border-t border-outline-variant/60 w-full relative">
+<span class="absolute -top-2.5 left-0 font-body-sm text-body-sm text-outline tabular-nums bg-surface-container-lowest pr-2">40</span>
+</div>
+<div class="border-t border-outline-variant/60 w-full relative">
+<span class="absolute -top-2.5 left-0 font-body-sm text-body-sm text-outline tabular-nums bg-surface-container-lowest pr-2">20</span>
+</div>
+<div class="w-full relative">
+<span class="absolute -top-2.5 left-0 font-body-sm text-body-sm text-outline tabular-nums bg-surface-container-lowest pr-2">0</span>
+</div>
+<!-- Bars Container -->
+<div class="absolute inset-0 pl-10 pr-4 flex items-end justify-around gap-6">
+<!-- 0-20: 4 -->
+<div class="flex-1 flex flex-col items-center justify-end h-full">
+<span class="font-body-sm text-body-sm text-on-surface tabular-nums mb-1.5">4</span>
+<div class="w-16 bg-primary-container border border-on-primary-fixed" style="height: 6.7%;"></div>
+</div>
+<!-- 21-40: 10 -->
+<div class="flex-1 flex flex-col items-center justify-end h-full">
+<span class="font-body-sm text-body-sm text-on-surface tabular-nums mb-1.5">10</span>
+<div class="w-16 bg-primary-container border border-on-primary-fixed" style="height: 16.7%;"></div>
+</div>
+<!-- 41-60: 24 -->
+<div class="flex-1 flex flex-col items-center justify-end h-full">
+<span class="font-body-sm text-body-sm text-on-surface tabular-nums mb-1.5">24</span>
+<div class="w-16 bg-primary-container border border-on-primary-fixed" style="height: 40%;"></div>
+</div>
+<!-- 61-80: 52 -->
+<div class="flex-1 flex flex-col items-center justify-end h-full">
+<span class="font-body-sm text-body-sm text-on-surface tabular-nums mb-1.5">52</span>
+<div class="w-16 bg-primary-container border border-on-primary-fixed" style="height: 86.7%;"></div>
+</div>
+<!-- 81-100: 28 -->
+<div class="flex-1 flex flex-col items-center justify-end h-full">
+<span class="font-body-sm text-body-sm text-on-surface tabular-nums mb-1.5">28</span>
+<div class="w-16 bg-primary-container border border-on-primary-fixed" style="height: 46.7%;"></div>
+</div>
+</div>
+</div>
+<!-- X-axis Labels -->
+<div class="pl-10 pr-4 flex justify-around gap-6 pt-3">
+<div class="flex-1 text-center font-body-md text-body-md text-on-surface-variant tabular-nums">0–20</div>
+<div class="flex-1 text-center font-body-md text-body-md text-on-surface-variant tabular-nums">21–40</div>
+<div class="flex-1 text-center font-body-md text-body-md text-on-surface-variant tabular-nums">41–60</div>
+<div class="flex-1 text-center font-body-md text-body-md text-on-surface-variant tabular-nums">61–80</div>
+<div class="flex-1 text-center font-body-md text-body-md text-on-surface-variant tabular-nums">81–100</div>
+</div>
+</div>
+</section>
+<!-- Trend by Subject Ruled Table -->
+<section aria-label="Trend by subject" class="bg-surface-container-lowest border border-outline-variant rounded-xl overflow-hidden">
+<div class="px-6 py-4 border-b border-outline-variant flex items-baseline justify-between">
+<h2 class="font-headline-md text-headline-md text-on-surface">Trend by subject</h2>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Semester 4 · B.Tech Computer Science</span>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="border-b border-outline-variant bg-surface-container-low">
+<th class="py-3 px-6 font-label-lg text-label-lg text-on-surface-variant">Subject</th>
+<th class="py-3 px-6 font-label-lg text-label-lg text-on-surface-variant">Average score</th>
+<th class="py-3 px-6 font-label-lg text-label-lg text-on-surface-variant">Pass rate</th>
+<th class="py-3 px-6 font-label-lg text-label-lg text-on-surface-variant">Publication status</th>
+<th class="py-3 px-6 font-label-lg text-label-lg text-on-surface-variant text-right">Action</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant">
+<tr class="hover:bg-surface-container-low transition-colors duration-150">
+<td class="py-4 px-6 font-body-md text-body-md text-on-surface font-medium">Data Structures</td>
+<td class="py-4 px-6">
+<div class="flex items-center gap-3">
+<span class="font-body-md text-body-md text-on-surface tabular-nums w-12">78.4%</span>
+<div class="w-32 h-2 bg-surface-container border border-outline-variant">
+<div class="h-full bg-primary-container border-r border-on-primary-fixed" style="width: 78.4%;"></div>
+</div>
+</div>
+</td>
+<td class="py-4 px-6 font-body-md text-body-md text-on-surface tabular-nums">94.0%</td>
+<td class="py-4 px-6 font-body-md text-body-md text-on-surface-variant">Published</td>
+<td class="py-4 px-6 text-right">
+<a class="font-label-lg text-label-lg text-primary hover:underline" href="#">View details</a>
+</td>
+</tr>
+<tr class="hover:bg-surface-container-low transition-colors duration-150">
+<td class="py-4 px-6 font-body-md text-body-md text-on-surface font-medium">Engineering Mathematics</td>
+<td class="py-4 px-6">
+<div class="flex items-center gap-3">
+<span class="font-body-md text-body-md text-on-surface tabular-nums w-12">68.1%</span>
+<div class="w-32 h-2 bg-surface-container border border-outline-variant">
+<div class="h-full bg-primary-container border-r border-on-primary-fixed" style="width: 68.1%;"></div>
+</div>
+</div>
+</td>
+<td class="py-4 px-6 font-body-md text-body-md text-on-surface tabular-nums">86.4%</td>
+<td class="py-4 px-6 font-body-md text-body-md text-on-surface-variant">Published</td>
+<td class="py-4 px-6 text-right">
+<a class="font-label-lg text-label-lg text-primary hover:underline" href="#">View details</a>
+</td>
+</tr>
+<tr class="hover:bg-surface-container-low transition-colors duration-150">
+<td class="py-4 px-6 font-body-md text-body-md text-on-surface font-medium">Operating Systems</td>
+<td class="py-4 px-6">
+<div class="flex items-center gap-3">
+<span class="font-body-md text-body-md text-on-surface tabular-nums w-12">75.6%</span>
+<div class="w-32 h-2 bg-surface-container border border-outline-variant">
+<div class="h-full bg-primary-container border-r border-on-primary-fixed" style="width: 75.6%;"></div>
+</div>
+</div>
+</td>
+<td class="py-4 px-6 font-body-md text-body-md text-on-surface tabular-nums">92.3%</td>
+<td class="py-4 px-6 font-body-md text-body-md text-on-surface-variant">Pending review</td>
+<td class="py-4 px-6 text-right">
+<a class="font-label-lg text-label-lg text-primary hover:underline" href="#">Publish</a>
+</td>
+</tr>
+<tr class="hover:bg-surface-container-low transition-colors duration-150">
+<td class="py-4 px-6 font-body-md text-body-md text-on-surface font-medium">Database Systems</td>
+<td class="py-4 px-6">
+<div class="flex items-center gap-3">
+<span class="font-body-md text-body-md text-on-surface tabular-nums w-12">80.2%</span>
+<div class="w-32 h-2 bg-surface-container border border-outline-variant">
+<div class="h-full bg-primary-container border-r border-on-primary-fixed" style="width: 80.2%;"></div>
+</div>
+</div>
+</td>
+<td class="py-4 px-6 font-body-md text-body-md text-on-surface tabular-nums">95.8%</td>
+<td class="py-4 px-6 font-body-md text-body-md text-on-surface-variant">Published</td>
+<td class="py-4 px-6 text-right">
+<a class="font-label-lg text-label-lg text-primary hover:underline" href="#">View details</a>
+</td>
+</tr>
+<tr class="hover:bg-surface-container-low transition-colors duration-150">
+<td class="py-4 px-6 font-body-md text-body-md text-on-surface font-medium">Computer Networks</td>
+<td class="py-4 px-6">
+<div class="flex items-center gap-3">
+<span class="font-body-md text-body-md text-on-surface tabular-nums w-12">68.7%</span>
+<div class="w-32 h-2 bg-surface-container border border-outline-variant">
+<div class="h-full bg-primary-container border-r border-on-primary-fixed" style="width: 68.7%;"></div>
+</div>
+</div>
+</td>
+<td class="py-4 px-6 font-body-md text-body-md text-on-surface tabular-nums">89.0%</td>
+<td class="py-4 px-6 font-body-md text-body-md text-on-surface-variant">Draft</td>
+<td class="py-4 px-6 text-right">
+<a class="font-label-lg text-label-lg text-primary hover:underline" href="#">Publish</a>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+</main>
+</div>
+</div>
+</body></html>

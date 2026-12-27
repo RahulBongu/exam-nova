@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>ExamNova — Data Structures Mid-Semester</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&amp;family=Work+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-tertiary-container": "#417311",
+            "on-primary": "#ffffff",
+            "surface-tint": "#406900",
+            "on-surface": "#1a1c1a",
+            "outline": "#717b62",
+            "on-tertiary": "#ffffff",
+            "secondary-fixed-dim": "#b8cbc3",
+            "on-secondary-container": "#576862",
+            "error": "#ba1a1a",
+            "on-secondary-fixed": "#0e1f1a",
+            "surface-container-lowest": "#ffffff",
+            "on-secondary-fixed-variant": "#3a4a44",
+            "on-primary-container": "#467300",
+            "outline-variant": "#c0caae",
+            "on-surface-variant": "#414a34",
+            "inverse-surface": "#2e312f",
+            "secondary-fixed": "#d4e7de",
+            "primary-container": "#a3ff12",
+            "surface-container": "#edeeea",
+            "background": "#f9faf6",
+            "primary-fixed-dim": "#8bdc00",
+            "on-primary-fixed": "#102000",
+            "on-error-container": "#93000a",
+            "on-primary-fixed-variant": "#2f4f00",
+            "tertiary-fixed": "#b8f484",
+            "surface": "#f9faf6",
+            "tertiary-fixed-dim": "#9dd76b",
+            "tertiary": "#396a05",
+            "surface-bright": "#f9faf6",
+            "surface-container-highest": "#e2e3df",
+            "surface-container-high": "#e7e9e5",
+            "surface-variant": "#e2e3df",
+            "surface-dim": "#d9dad7",
+            "on-tertiary-fixed-variant": "#285000",
+            "primary": "#406900",
+            "on-error": "#ffffff",
+            "on-secondary": "#ffffff",
+            "inverse-on-surface": "#f0f1ed",
+            "surface-container-low": "#f3f4f0",
+            "secondary": "#51625c",
+            "tertiary-container": "#bcf887",
+            "on-background": "#1a1c1a",
+            "primary-fixed": "#9ffb06",
+            "inverse-primary": "#8bdc00",
+            "on-tertiary-fixed": "#0d2000",
+            "secondary-container": "#d4e7de",
+            "error-container": "#ffdad6"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
+          },
+          "spacing": {
+            "gutter": "1rem",
+            "space-sm": "0.5rem",
+            "space-xl": "2rem",
+            "space-xs": "0.25rem",
+            "margin": "1.5rem",
+            "space-lg": "1.5rem",
+            "space-md": "1rem"
+          },
+          "fontFamily": {
+            "label-md": ["Work Sans"],
+            "label-lg": ["Work Sans"],
+            "headline-lg-mobile": ["Barlow Condensed"],
+            "display-lg": ["Barlow Condensed"],
+            "label-sm": ["Work Sans"],
+            "body-sm": ["Work Sans"],
+            "headline-sm": ["Barlow Condensed"],
+            "headline-lg": ["Barlow Condensed"],
+            "body-lg": ["Work Sans"],
+            "headline-md": ["Barlow Condensed"],
+            "body-md": ["Work Sans"]
+          },
+          "fontSize": {
+            "label-md": ["12px", { "lineHeight": "16px", "fontWeight": "500" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "fontWeight": "500" }],
+            "headline-lg-mobile": ["28px", { "lineHeight": "32px", "fontWeight": "600" }],
+            "display-lg": ["48px", { "lineHeight": "52px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "label-sm": ["11px", { "lineHeight": "14px", "fontWeight": "500" }],
+            "body-sm": ["12px", { "lineHeight": "16px", "fontWeight": "400" }],
+            "headline-sm": ["20px", { "lineHeight": "24px", "fontWeight": "600" }],
+            "headline-lg": ["32px", { "lineHeight": "36px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "headline-md": ["24px", { "lineHeight": "28px", "fontWeight": "600" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }]
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-surface text-on-surface font-body-md text-body-md min-h-screen flex flex-col antialiased selection:bg-primary-container selection:text-on-primary-fixed">
+<!-- Minimal Full-Width Top Bar -->
+<header class="w-full bg-surface-container-lowest border-b border-outline-variant px-8 h-16 flex items-center justify-between sticky top-0 z-30">
+<div class="flex items-baseline gap-6">
+<h1 class="font-headline-sm text-headline-sm text-on-surface tracking-tight">Data Structures — Mid-Semester</h1>
+<span class="font-body-md text-body-md text-on-surface-variant tabular-nums" id="progress-label">Question 7 of 20</span>
+<span class="font-label-md text-label-md text-primary" id="save-status">Saved</span>
+</div>
+<div class="flex items-center gap-6">
+<div class="flex items-baseline gap-2">
+<span class="font-label-md text-label-md text-on-surface-variant">Time remaining</span>
+<span class="font-headline-lg text-headline-lg text-on-surface tabular-nums" id="exam-timer">41:28</span>
+</div>
+<button class="bg-primary-container text-on-primary-fixed font-label-lg text-label-lg px-5 py-2.5 rounded-lg border border-primary-fixed-dim hover:bg-primary-fixed transition-colors duration-150" type="button">
+        Review and submit
+      </button>
+</div>
+</header>
+<!-- Main Content Split -->
+<main class="flex-1 w-full max-w-[1440px] mx-auto px-8 py-12 grid grid-cols-12 gap-12 items-start">
+<!-- Center-Left Wide Focus Area -->
+<section class="col-span-12 lg:col-span-8 bg-surface-container-lowest border border-outline-variant rounded-xl">
+<!-- Question Header -->
+<div class="px-8 pt-8 pb-6 border-b border-outline-variant">
+<p class="font-label-md text-label-md text-on-surface-variant mb-3">Multiple choice</p>
+<h2 class="font-headline-md text-headline-md text-on-surface leading-snug">
+          Which traversal uses a queue to visit every node of a binary tree level by level?
+        </h2>
+</div>
+<!-- Four Wide Tactile Answer Rows -->
+<div aria-label="Answer choices" class="divide-y divide-outline-variant" id="options-list" role="radiogroup">
+<button class="option-row w-full text-left px-8 py-5 flex items-center gap-5 bg-surface-container-lowest text-on-surface hover:bg-surface-container-low transition-colors duration-150" data-option="A" type="button">
+<span class="option-key w-8 h-8 rounded-lg border border-outline-variant flex items-center justify-center font-label-lg text-label-lg text-on-surface-variant shrink-0">A</span>
+<span class="font-body-lg text-body-lg">Inorder</span>
+</button>
+<button class="option-row w-full text-left px-8 py-5 flex items-center gap-5 bg-surface-container-lowest text-on-surface hover:bg-surface-container-low transition-colors duration-150" data-option="B" type="button">
+<span class="option-key w-8 h-8 rounded-lg border border-outline-variant flex items-center justify-center font-label-lg text-label-lg text-on-surface-variant shrink-0">B</span>
+<span class="font-body-lg text-body-lg">Preorder</span>
+</button>
+<button class="option-row w-full text-left px-8 py-5 flex items-center gap-5 bg-surface-container-lowest text-on-surface hover:bg-surface-container-low transition-colors duration-150" data-option="C" type="button">
+<span class="option-key w-8 h-8 rounded-lg border border-outline-variant flex items-center justify-center font-label-lg text-label-lg text-on-surface-variant shrink-0">C</span>
+<span class="font-body-lg text-body-lg">Postorder</span>
+</button>
+<button aria-checked="true" class="option-row w-full text-left px-8 py-5 flex items-center gap-5 bg-primary-container text-on-primary-fixed transition-colors duration-150" data-option="D" type="button">
+<span class="option-key w-8 h-8 rounded-lg border border-on-primary-fixed bg-surface-container-lowest text-on-primary-fixed flex items-center justify-center font-label-lg text-label-lg shrink-0">D</span>
+<span class="font-body-lg text-body-lg font-medium">Level order</span>
+</button>
+</div>
+<!-- Bottom Action Row -->
+<div class="px-8 py-5 border-t border-outline-variant flex flex-wrap items-center justify-between gap-4 bg-surface-container-low rounded-b-xl">
+<div class="flex items-center gap-3">
+<button class="bg-surface-container-lowest text-on-surface border border-outline-variant font-label-lg text-label-lg px-4 py-2 rounded-lg hover:bg-surface-container transition-colors duration-150" id="prev-btn" type="button">
+            Previous
+          </button>
+<button class="bg-surface-container-lowest text-on-surface border border-outline-variant font-label-lg text-label-lg px-4 py-2 rounded-lg hover:bg-surface-container transition-colors duration-150" id="review-btn" type="button">
+            Mark for review
+          </button>
+<button class="bg-primary-container text-on-primary-fixed border border-primary-fixed-dim font-label-lg text-label-lg px-5 py-2 rounded-lg hover:bg-primary-fixed transition-colors duration-150" id="next-btn" type="button">
+            Next
+          </button>
+</div>
+<div class="flex items-center gap-4 text-on-surface-variant font-label-sm text-label-sm">
+<span>Select: A–D</span>
+<span>Navigate: Left/Right</span>
+<span>Flag: M</span>
+</div>
+</div>
+</section>
+<!-- Quiet Right-Hand Seat-Style Question Map -->
+<aside class="col-span-12 lg:col-span-4 bg-surface-container-lowest border border-outline-variant rounded-xl p-6">
+<div class="flex items-baseline justify-between mb-5">
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Question map</h3>
+<span class="font-body-sm text-body-sm text-on-surface-variant tabular-nums">6 answered</span>
+</div>
+<!-- 4 rows by 5 columns, 20 seats -->
+<div class="grid grid-cols-5 gap-2.5 mb-6" id="seat-grid">
+<!-- Seats 1-5: Answered -->
+<button class="seat-btn h-11 rounded-lg bg-primary-container text-on-primary-fixed font-label-lg text-label-lg tabular-nums flex items-center justify-center border border-primary-fixed-dim" data-seat="1" type="button">1</button>
+<button class="seat-btn h-11 rounded-lg bg-primary-container text-on-primary-fixed font-label-lg text-label-lg tabular-nums flex items-center justify-center border border-primary-fixed-dim" data-seat="2" type="button">2</button>
+<button class="seat-btn h-11 rounded-lg bg-primary-container text-on-primary-fixed font-label-lg text-label-lg tabular-nums flex items-center justify-center border border-primary-fixed-dim" data-seat="3" type="button">3</button>
+<button class="seat-btn h-11 rounded-lg bg-primary-container text-on-primary-fixed font-label-lg text-label-lg tabular-nums flex items-center justify-center border border-primary-fixed-dim" data-seat="4" type="button">4</button>
+<button class="seat-btn h-11 rounded-lg bg-primary-container text-on-primary-fixed font-label-lg text-label-lg tabular-nums flex items-center justify-center border border-primary-fixed-dim" data-seat="5" type="button">5</button>
+<!-- Seat 6: Marked for review -->
+<button class="seat-btn h-11 rounded-lg bg-tertiary-fixed text-on-tertiary-fixed font-label-lg text-label-lg tabular-nums flex items-center justify-center border-2 border-tertiary" data-seat="6" type="button">6</button>
+<!-- Seat 7: Current + Answered -->
+<button class="seat-btn h-11 rounded-lg bg-primary-container text-on-primary-fixed font-label-lg text-label-lg tabular-nums flex items-center justify-center ring-2 ring-on-surface ring-offset-2" data-seat="7" type="button">7</button>
+<!-- Seats 8-20: Unanswered -->
+<button class="seat-btn h-11 rounded-lg bg-surface-container-lowest text-on-surface font-label-lg text-label-lg tabular-nums flex items-center justify-center border border-outline-variant hover:bg-surface-container-low" data-seat="8" type="button">8</button>
+<button class="seat-btn h-11 rounded-lg bg-surface-container-lowest text-on-surface font-label-lg text-label-lg tabular-nums flex items-center justify-center border border-outline-variant hover:bg-surface-container-low" data-seat="9" type="button">9</button>
+<button class="seat-btn h-11 rounded-lg bg-surface-container-lowest text-on-surface font-label-lg text-label-lg tabular-nums flex items-center justify-center border border-outline-variant hover:bg-surface-container-low" data-seat="10" type="button">10</button>
+<button class="seat-btn h-11 rounded-lg bg-surface-container-lowest text-on-surface font-label-lg text-label-lg tabular-nums flex items-center justify-center border border-outline-variant hover:bg-surface-container-low" data-seat="11" type="button">11</button>
+<button class="seat-btn h-11 rounded-lg bg-surface-container-lowest text-on-surface font-label-lg text-label-lg tabular-nums flex items-center justify-center border border-outline-variant hover:bg-surface-container-low" data-seat="12" type="button">12</button>
+<button class="seat-btn h-11 rounded-lg bg-surface-container-lowest text-on-surface font-label-lg text-label-lg tabular-nums flex items-center justify-center border border-outline-variant hover:bg-surface-container-low" data-seat="13" type="button">13</button>
+<button class="seat-btn h-11 rounded-lg bg-surface-container-lowest text-on-surface font-label-lg text-label-lg tabular-nums flex items-center justify-center border border-outline-variant hover:bg-surface-container-low" data-seat="14" type="button">14</button>
+<button class="seat-btn h-11 rounded-lg bg-surface-container-lowest text-on-surface font-label-lg text-label-lg tabular-nums flex items-center justify-center border border-outline-variant hover:bg-surface-container-low" data-seat="15" type="button">15</button>
+<button class="seat-btn h-11 rounded-lg bg-surface-container-lowest text-on-surface font-label-lg text-label-lg tabular-nums flex items-center justify-center border border-outline-variant hover:bg-surface-container-low" data-seat="16" type="button">16</button>
+<button class="seat-btn h-11 rounded-lg bg-surface-container-lowest text-on-surface font-label-lg text-label-lg tabular-nums flex items-center justify-center border border-outline-variant hover:bg-surface-container-low" data-seat="17" type="button">17</button>
+<button class="seat-btn h-11 rounded-lg bg-surface-container-lowest text-on-surface font-label-lg text-label-lg tabular-nums flex items-center justify-center border border-outline-variant hover:bg-surface-container-low" data-seat="18" type="button">18</button>
+<button class="seat-btn h-11 rounded-lg bg-surface-container-lowest text-on-surface font-label-lg text-label-lg tabular-nums flex items-center justify-center border border-outline-variant hover:bg-surface-container-low" data-seat="19" type="button">19</button>
+<button class="seat-btn h-11 rounded-lg bg-surface-container-lowest text-on-surface font-label-lg text-label-lg tabular-nums flex items-center justify-center border border-outline-variant hover:bg-surface-container-low" data-seat="20" type="button">20</button>
+</div>
+<!-- Quiet Legend -->
+<div class="pt-4 border-t border-outline-variant flex flex-wrap items-center gap-x-5 gap-y-2 font-body-sm text-body-sm text-on-surface-variant">
+<div class="flex items-center gap-2">
+<span class="w-3.5 h-3.5 rounded bg-primary-container border border-primary-fixed-dim inline-block"></span>
+<span>Answered</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="w-3.5 h-3.5 rounded bg-tertiary-fixed border-2 border-tertiary inline-block"></span>
+<span>Marked for review</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="w-3.5 h-3.5 rounded bg-surface-container-lowest border border-outline-variant inline-block"></span>
+<span>Unanswered</span>
+</div>
+</div>
+</aside>
+</main>
+<script>
+    (function () {
+      const optionRows = document.querySelectorAll('.option-row');
+      const saveStatus = document.getElementById('save-status');
+      const timerEl = document.getElementById('exam-timer');
+
+      function selectOption(targetRow) {
+        optionRows.forEach(row => {
+          row.classList.remove('bg-primary-container', 'text-on-primary-fixed');
+          row.classList.add('bg-surface-container-lowest', 'text-on-surface', 'hover:bg-surface-container-low');
+          row.setAttribute('aria-checked', 'false');
+          const key = row.querySelector('.option-key');
+          key.classList.remove('border-on-primary-fixed', 'bg-surface-container-lowest', 'text-on-primary-fixed');
+          key.classList.add('border-outline-variant', 'text-on-surface-variant');
+          const label = row.querySelector('span:last-child');
+          label.classList.remove('font-medium');
+        });
+
+        targetRow.classList.remove('bg-surface-container-lowest', 'text-on-surface', 'hover:bg-surface-container-low');
+        targetRow.classList.add('bg-primary-container', 'text-on-primary-fixed');
+        targetRow.setAttribute('aria-checked', 'true');
+        const activeKey = targetRow.querySelector('.option-key');
+        activeKey.classList.remove('border-outline-variant', 'text-on-surface-variant');
+        activeKey.classList.add('border-on-primary-fixed', 'bg-surface-container-lowest', 'text-on-primary-fixed');
+        const activeLabel = targetRow.querySelector('span:last-child');
+        activeLabel.classList.add('font-medium');
+
+        saveStatus.textContent = 'Saving...';
+        setTimeout(() => {
+          saveStatus.textContent = 'Saved';
+        }, 350);
+      }
+
+      optionRows.forEach(row => {
+        row.addEventListener('click', () => selectOption(row));
+      });
+
+      document.addEventListener('keydown', (e) => {
+        const key = e.key.toUpperCase();
+        if (['A', 'B', 'C', 'D'].includes(key)) {
+          const match = document.querySelector(`.option-row[data-option="${key}"]`);
+          if (match) selectOption(match);
+        }
+      });
+
+      // Live countdown timer from 41:28
+      let totalSeconds = 41 * 60 + 28;
+      setInterval(() => {
+        if (totalSeconds > 0) {
+          totalSeconds -= 1;
+          const mins = String(Math.floor(totalSeconds / 60)).padStart(2, '0');
+          const secs = String(totalSeconds % 60).padStart(2, '0');
+          timerEl.textContent = `${mins}:${secs}`;
+        }
+      }, 1000);
+    })();
+  </script>
+</body></html>

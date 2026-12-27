@@ -309,7 +309,7 @@ export function AttendancePage({
       <div className="ledger-sheet">
         <div className="sheet-header">
           <h3>Attendance filters</h3>
-          <span className="sheet-meta">QR &amp; MANUAL CHECK-IN</span>
+          <span className="sheet-meta">QR and manual check-in</span>
         </div>
         <div className="sheet-body">
           <div className="field-row">
@@ -384,7 +384,7 @@ export function AttendancePage({
         <div className="sheet-header">
           <h3>Attendance distribution</h3>
           <span className="sheet-meta">
-            {totalPresent} PRESENT · {totalAbsent} ABSENT
+            {totalPresent} present, {totalAbsent} absent
           </span>
         </div>
         <div className="sheet-body">
@@ -432,7 +432,7 @@ export function AttendancePage({
       <div className="ledger-sheet">
         <div className="sheet-header">
           <h3>Exam-wise attendance</h3>
-          <span className="sheet-meta">REGISTERED VS PRESENT</span>
+          <span className="sheet-meta">Registered vs present</span>
         </div>
         <div className="sheet-body">
           {examAnalytics.length === 0 ? (
@@ -460,8 +460,7 @@ export function AttendancePage({
                   />
                 </div>
                 <p className="cell-subline">
-                  Registered: {exam.registered} · Present: {exam.present} · Absent:{" "}
-                  {exam.absent}
+                  Registered: {exam.registered}, Present: {exam.present}, Absent: {exam.absent}
                 </p>
               </div>
             ))

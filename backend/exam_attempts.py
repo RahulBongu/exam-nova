@@ -1,5 +1,6 @@
 
 import traceback
+from datetime import timezone
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
@@ -36,6 +37,13 @@ class PublicationRequest(BaseModel):
 # EXAM SCHEDULE VALIDATION
 # ---------------------------------------------------------
 
+def iso_utc(value):
+    """Serialize a naive UTC datetime from MySQL as an ISO-8601 Z string."""
+    if value is None:
+        return None
+    return value.replace(tzinfo=timezone.utc).isoformat().replace("+00:00", "Z")
+
+
 def validate_exam_schedule(exam):
 
     with engine.connect() as connection:
@@ -43,8 +51,8 @@ def validate_exam_schedule(exam):
             text("""
                 SELECT
                     NOW() AS db_now,
-                    TIMESTAMP(exam_date, start_time) AS start_datetime,
-                    TIMESTAMP(exam_date, end_time) AS end_datetime
+                    (TIMESTAMP(exam_date, start_time) - INTERVAL 330 MINUTE) AS start_datetime,
+                    (TIMESTAMP(exam_date, end_time) - INTERVAL 330 MINUTE) AS end_datetime
                 FROM exams
                 WHERE exam_id = :exam_id
             """),
@@ -112,8 +120,8 @@ def start_exam_attempt(
                 text("""
                     SELECT
                         NOW() AS db_now,
-                        TIMESTAMP(exam_date, start_time) AS start_datetime,
-                        TIMESTAMP(exam_date, end_time) AS end_datetime
+                        (TIMESTAMP(exam_date, start_time) - INTERVAL 330 MINUTE) AS start_datetime,
+                        (TIMESTAMP(exam_date, end_time) - INTERVAL 330 MINUTE) AS end_datetime
                     FROM exams
                     WHERE exam_id = :exam_id
                 """),
@@ -203,7 +211,9 @@ def start_exam_attempt(
                         "message": "Resuming existing examination",
                         "attempt_id": existing_attempt["attempt_id"],
                         "exam_id": request.exam_id,
-                        "status": "IN_PROGRESS"
+                        "status": "IN_PROGRESS",
+                        "server_now": iso_utc(schedule["db_now"]),
+                        "ends_at": iso_utc(schedule["end_datetime"]),
                     }
 
                 connection.execute(
@@ -225,7 +235,9 @@ def start_exam_attempt(
                     "message": "Examination restarted successfully",
                     "attempt_id": existing_attempt["attempt_id"],
                     "exam_id": request.exam_id,
-                    "status": "IN_PROGRESS"
+                    "status": "IN_PROGRESS",
+                    "server_now": iso_utc(schedule["db_now"]),
+                    "ends_at": iso_utc(schedule["end_datetime"]),
                 }
 
             # Create new attempt
@@ -258,7 +270,9 @@ def start_exam_attempt(
             "message": "Examination started successfully",
             "attempt_id": attempt_id,
             "exam_id": request.exam_id,
-            "status": "IN_PROGRESS"
+            "status": "IN_PROGRESS",
+            "server_now": iso_utc(schedule["db_now"]),
+            "ends_at": iso_utc(schedule["end_datetime"]),
         }
 
     except SQLAlchemyError as e:
@@ -321,7 +335,7 @@ def get_exam_attempt(
                 text("""
                     SELECT
                         NOW() AS db_now,
-                        TIMESTAMP(exam_date, end_time) AS end_datetime
+                        (TIMESTAMP(exam_date, end_time) - INTERVAL 330 MINUTE) AS end_datetime
                     FROM exams
                     WHERE exam_id = :exam_id
                 """),
@@ -352,6 +366,8 @@ def get_exam_attempt(
             "attempt_id": attempt["attempt_id"],
             "exam_id": attempt["exam_id"],
             "status": attempt["status"],
+            "server_now": iso_utc(schedule["db_now"]),
+            "ends_at": iso_utc(schedule["end_datetime"]),
             "saved_answers": {
                 str(answer["question_id"]): answer["answer_text"]
                 for answer in saved_answers
@@ -414,7 +430,7 @@ def save_exam_answer(
                 text("""
                     SELECT
                         NOW() AS db_now,
-                        TIMESTAMP(exam_date, end_time) AS end_datetime
+                        (TIMESTAMP(exam_date, end_time) - INTERVAL 330 MINUTE) AS end_datetime
                     FROM exams
                     WHERE exam_id = :exam_id
                 """),
@@ -505,7 +521,9 @@ def save_exam_answer(
         return {
             "message": "Answer saved successfully",
             "attempt_id": attempt_id,
-            "question_id": question_id
+            "question_id": question_id,
+            "server_now": iso_utc(schedule["db_now"]),
+            "ends_at": iso_utc(schedule["end_datetime"]),
         }
 
     except SQLAlchemyError:
@@ -570,7 +588,7 @@ def submit_exam_attempt(
                 text("""
                     SELECT
                         NOW() AS db_now,
-                        TIMESTAMP(exam_date, end_time) AS end_datetime
+                        (TIMESTAMP(exam_date, end_time) - INTERVAL 330 MINUTE) AS end_datetime
                     FROM exams
                     WHERE exam_id = :exam_id
                 """),

@@ -1,5 +1,3 @@
-import JSZip from "jszip";
-
 export const EMPTY_DATA = {
   students: [],
   exams: [],
@@ -140,6 +138,7 @@ export async function downloadAllQrCodesAsZip(qrCodes, students, examId) {
   }
 
   try {
+    const { default: JSZip } = await import("jszip");
     const zip = new JSZip();
 
     availableQrCodes.forEach((qr) => {

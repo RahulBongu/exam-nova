@@ -1,0 +1,328 @@
+/* ExamNova — The Living Hall (Variant A: Calm Editorial, Acid Green)
+   Self-hosted Barlow Condensed (display/timers/counts) + Archivo (UI/tabular). */
+
+@font-face {
+  font-family: "Barlow Condensed";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("/fonts/barlow-condensed-600-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "Barlow Condensed";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("/fonts/barlow-condensed-600-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Barlow Condensed";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("/fonts/barlow-condensed-700-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "Barlow Condensed";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("/fonts/barlow-condensed-700-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Archivo";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("/fonts/archivo-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "Archivo";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("/fonts/archivo-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+:root {
+  color-scheme: light;
+
+  --canvas: #f5f6f2;
+  --sheet: #ffffff;
+  --sheet-alt: #eff1eb;
+  --rule: #dce1da;
+  --rule-strong: #bcc5ba;
+
+  --ink: #16221e;
+  --ink-2: #2d3d37;
+  --muted: #4f6059;
+  --faint: #5e6f67;
+
+  --sidebar: #14241f;
+  --sidebar-2: #1d332b;
+  --sidebar-rule: rgba(245, 246, 242, 0.12);
+  --sidebar-text: #c7d3cc;
+  --sidebar-strong: #f5f6f2;
+
+  /* Acid green primary fill — always paired with --accent-ink (#14241F) */
+  --accent: #a3ff12;
+  --accent-hover: #90e608;
+  --accent-ink: #14241f;
+  --accent-soft: #eefad6;
+  --accent-line: #5f9400;
+  --accent-text: #2c5a00;
+  --live: #a3ff12;
+
+  --assigned-bg: #e2e8e4;
+  --assigned-border: #8e9e96;
+
+  --warning-text: #7a4204;
+  --warning-bg: #fdf4e6;
+  --warning-border: #d9b988;
+  --danger-text: #99201a;
+  --danger-bg: #fdf0ee;
+  --danger-border: #e4b4ad;
+  --info-text: #1c4e68;
+  --info-bg: #ecf4f7;
+  --info-border: #bcd6e1;
+
+  --font-display: "Barlow Condensed", "Archivo", sans-serif;
+  --font-sans: "Archivo", "Segoe UI", sans-serif;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+
+  --radius-sm: 4px;
+  --radius: 6px;
+  --radius-lg: 8px;
+
+  --control-height: 38px;
+  --control-height-sm: 32px;
+  --sidebar-width: 244px;
+  --sidebar-collapsed-width: 68px;
+  --topbar-height: 60px;
+  --bottombar-height: 64px;
+  --content-max: 1440px;
+
+  --z-sticky: 20;
+  --z-header: 30;
+  --z-drawer: 50;
+  --z-dialog: 60;
+  --z-palette: 70;
+  --z-toast: 80;
+
+  --shadow-float: 0 2px 6px rgba(20, 36, 31, 0.08), 0 18px 42px rgba(20, 36, 31, 0.12);
+  --focus-ring: 0 0 0 3px rgba(163, 255, 18, 0.45);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 140ms;
+  --dur-mid: 220ms;
+  --dur-drawer: 250ms;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --canvas: #0e1a16;
+  --sheet: #14241f;
+  --sheet-alt: #1b2f28;
+  --rule: #273e36;
+  --rule-strong: #3c594e;
+
+  --ink: #f5f6f2;
+  --ink-2: #d8e1db;
+  --muted: #a4b4ac;
+  --faint: #8c9d95;
+
+  --sidebar: #0b1411;
+  --sidebar-2: #15251f;
+  --sidebar-rule: rgba(245, 246, 242, 0.1);
+  --sidebar-text: #c4d1ca;
+  --sidebar-strong: #f5f6f2;
+
+  --accent: #a3ff12;
+  --accent-hover: #b6ff42;
+  --accent-ink: #14241f;
+  --accent-soft: #1f3319;
+  --accent-line: #a3ff12;
+  --accent-text: #a3ff12;
+  --live: #a3ff12;
+
+  --assigned-bg: #223830;
+  --assigned-border: #557266;
+
+  --warning-text: #f7c77d;
+  --warning-bg: #2e2412;
+  --warning-border: #775924;
+  --danger-text: #ffaba4;
+  --danger-bg: #321817;
+  --danger-border: #803a35;
+  --info-text: #9bd3ec;
+  --info-bg: #152832;
+  --info-border: #2c5468;
+
+  --shadow-float: 0 2px 10px rgba(0, 0, 0, 0.36), 0 22px 54px rgba(0, 0, 0, 0.45);
+  --focus-ring: 0 0 0 3px rgba(163, 255, 18, 0.38);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  min-width: 320px;
+  min-height: 100%;
+  background: var(--canvas);
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100dvh;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ink-2);
+  background: var(--canvas);
+  font-variant-numeric: tabular-nums;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+
+h1, h2, h3, h4, h5 {
+  margin: 0;
+  color: var(--ink);
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.font-display {
+  font-family: var(--font-display);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+input, select, textarea {
+  caret-color: var(--accent-text);
+}
+
+button, input, select, textarea {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+a {
+  color: var(--accent-text);
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+}
+
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+  box-shadow: var(--focus-ring);
+}
+
+[data-theme="dark"] :focus-visible {
+  outline-color: var(--accent);
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--rule-strong) transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: var(--rule-strong);
+  border-radius: 4px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: fixed;
+  top: -100px;
+  left: 12px;
+  z-index: 100;
+  padding: 10px 14px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  border: 1px solid var(--ink);
+  border-radius: var(--radius);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.skip-link:focus {
+  top: 12px;
+}
+
+/* Route View Transitions (subtle crossfade, transform/opacity only) */
+@view-transition {
+  navigation: auto;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 210ms;
+  animation-timing-function: var(--ease-out);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+}

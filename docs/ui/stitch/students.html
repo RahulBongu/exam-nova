@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Students — ExamNova</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&amp;family=Work+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-secondary-fixed": "#0e1f1a",
+            "on-tertiary-fixed": "#002112",
+            "secondary-fixed": "#d4e7de",
+            "outline": "#6f7975",
+            "surface-container-high": "#e7e9e5",
+            "tertiary-container": "#005c3a",
+            "on-primary-container": "#8bcfb9",
+            "primary-container": "#0e5a49",
+            "error": "#ba1a1a",
+            "on-tertiary-container": "#3cdb96",
+            "surface-tint": "#246958",
+            "surface-container-lowest": "#ffffff",
+            "background": "#f9faf6",
+            "primary": "#004133",
+            "inverse-primary": "#90d4be",
+            "error-container": "#ffdad6",
+            "secondary-fixed-dim": "#b8cbc3",
+            "surface-container-highest": "#e2e3df",
+            "on-tertiary-fixed-variant": "#005233",
+            "tertiary-fixed": "#65fdb5",
+            "tertiary-fixed-dim": "#42e09a",
+            "inverse-on-surface": "#f0f1ed",
+            "surface": "#f9faf6",
+            "surface-dim": "#d9dad7",
+            "on-secondary-container": "#576862",
+            "on-tertiary": "#ffffff",
+            "on-background": "#1a1c1a",
+            "primary-fixed-dim": "#90d4be",
+            "on-surface": "#1a1c1a",
+            "secondary-container": "#d4e7de",
+            "inverse-surface": "#2e312f",
+            "secondary": "#51625c",
+            "tertiary": "#004229",
+            "surface-bright": "#f9faf6",
+            "on-secondary-fixed-variant": "#3a4a44",
+            "on-error": "#ffffff",
+            "outline-variant": "#bfc9c4",
+            "on-primary-fixed-variant": "#005141",
+            "on-surface-variant": "#3f4945",
+            "on-error-container": "#93000a",
+            "primary-fixed": "#acf0da",
+            "on-primary": "#ffffff",
+            "on-primary-fixed": "#002018",
+            "surface-container": "#edeeea",
+            "surface-container-low": "#f3f4f0",
+            "on-secondary": "#ffffff",
+            "surface-variant": "#e2e3df"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
+          },
+          "spacing": {},
+          "fontFamily": {
+            "headline": [
+              "Barlow Condensed"
+            ],
+            "display": [
+              "Barlow Condensed"
+            ],
+            "body": [
+              "Work Sans"
+            ],
+            "label": [
+              "Work Sans"
+            ]
+          },
+          "fontSize": {}
+        },
+      },
+    }
+  </script>
+<style>
+    body {
+      font-family: 'Work Sans', sans-serif;
+      font-variant-numeric: tabular-nums;
+    }
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20;
+      font-size: 20px;
+      line-height: 1;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface antialiased selection:bg-tertiary-fixed selection:text-on-tertiary-fixed">
+<!-- SideNavBar -->
+<aside class="fixed top-0 left-0 h-screen w-64 flex flex-col justify-between py-4 px-3 z-40 bg-primary border-r border-outline-variant">
+<div>
+<!-- Brand Header -->
+<div class="px-3 mb-5">
+<div class="text-xl font-headline font-bold text-on-primary tracking-tight">ExamNova</div>
+<div class="text-xs text-on-primary-container mt-0.5">Examination Office</div>
+</div>
+<!-- Primary CTA -->
+<div class="px-1 mb-5">
+<button class="w-full flex items-center justify-center gap-2 py-2 px-3 rounded-lg bg-tertiary-fixed text-on-tertiary-fixed text-sm font-medium transition-colors duration-150 hover:bg-tertiary-fixed-dim" type="button">
+<span class="material-symbols-outlined" data-icon="add">add</span>
+<span>New Exam</span>
+</button>
+</div>
+<!-- Navigation Links -->
+<nav aria-label="Main navigation" class="space-y-1">
+<a class="flex items-center gap-3 py-2 pr-3 rounded-lg text-sm text-on-primary-container pl-3 hover:text-on-primary hover:bg-primary-container transition-colors duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="today">today</span>
+<span>Today</span>
+</a>
+<a aria-current="page" class="flex items-center gap-3 py-2 pr-3 rounded-lg text-sm text-on-primary font-semibold border-l-2 border-tertiary-fixed-dim pl-3 bg-primary-container transition-colors duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="group">group</span>
+<span>People</span>
+</a>
+<a class="flex items-center gap-3 py-2 pr-3 rounded-lg text-sm text-on-primary-container pl-3 hover:text-on-primary hover:bg-primary-container transition-colors duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="assignment">assignment</span>
+<span>Exams</span>
+</a>
+<a class="flex items-center gap-3 py-2 pr-3 rounded-lg text-sm text-on-primary-container pl-3 hover:text-on-primary hover:bg-primary-container transition-colors duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="meeting_room">meeting_room</span>
+<span>Halls</span>
+</a>
+<a class="flex items-center gap-3 py-2 pr-3 rounded-lg text-sm text-on-primary-container pl-3 hover:text-on-primary hover:bg-primary-container transition-colors duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="how_to_reg">how_to_reg</span>
+<span>Attendance</span>
+</a>
+<a class="flex items-center gap-3 py-2 pr-3 rounded-lg text-sm text-on-primary-container pl-3 hover:text-on-primary hover:bg-primary-container transition-colors duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="computer">computer</span>
+<span>Online</span>
+</a>
+<a class="flex items-center gap-3 py-2 pr-3 rounded-lg text-sm text-on-primary-container pl-3 hover:text-on-primary hover:bg-primary-container transition-colors duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="analytics">analytics</span>
+<span>Results</span>
+</a>
+<a class="flex items-center gap-3 py-2 pr-3 rounded-lg text-sm text-on-primary-container pl-3 hover:text-on-primary hover:bg-primary-container transition-colors duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="admin_panel_settings">admin_panel_settings</span>
+<span>Admin</span>
+</a>
+</nav>
+</div>
+<!-- Footer Navigation -->
+<div class="space-y-1 pt-4 border-t border-primary-container">
+<a class="flex items-center gap-3 py-2 pr-3 rounded-lg text-sm text-on-primary-container pl-3 hover:text-on-primary hover:bg-primary-container transition-colors duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="settings">settings</span>
+<span>Settings</span>
+</a>
+<a class="flex items-center gap-3 py-2 pr-3 rounded-lg text-sm text-on-primary-container pl-3 hover:text-on-primary hover:bg-primary-container transition-colors duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="logout">logout</span>
+<span>Sign out</span>
+</a>
+</div>
+</aside>
+<!-- Main Workspace -->
+<div class="ml-64 min-h-screen flex flex-col">
+<!-- TopNavBar -->
+<header class="sticky top-0 z-30 flex items-center justify-between w-full px-6 h-14 bg-surface-container-lowest border-b border-outline-variant">
+<!-- Global Search -->
+<div class="relative w-80">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant" data-icon="search">search</span>
+<input class="w-full pl-9 pr-3 py-1.5 text-sm bg-surface-container-low border border-outline-variant rounded-lg text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:border-primary" placeholder="Search students, halls, or exams" type="text"/>
+</div>
+<!-- Trailing Actions -->
+<div class="flex items-center gap-3">
+<a class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary text-on-primary text-xs font-medium hover:bg-primary-container transition-colors duration-150" href="#">
+<span class="w-2 h-2 rounded-full bg-tertiary-fixed-dim"></span>
+<span>Live Hall</span>
+</a>
+<button aria-label="Notifications" class="p-1.5 rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low transition-colors duration-150" type="button">
+<span class="material-symbols-outlined" data-icon="notifications">notifications</span>
+</button>
+<button aria-label="Help" class="p-1.5 rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low transition-colors duration-150" type="button">
+<span class="material-symbols-outlined" data-icon="help">help</span>
+</button>
+<img alt="Examination Controller avatar" class="w-8 h-8 rounded-full object-cover border border-outline-variant" data-alt="A composed portrait of an Indian university Examination Controller in their late forties wearing formal attire and glasses inside a quiet, brightly lit administrative office. The lighting is soft, natural daylight with a clean, neutral off-white background, matching a minimal light-mode academic software aesthetic with deep forest green and crisp white tones." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDgPZMxi5MjymPmDMa4MlW4DiFlSU0wpmTwKyTf8rJ1-joNx4qPryw4aFkQ5Nll9flp_3THjdPqxs2QRZ9epg2MfaCH_L28aRRH6BJWuc8J8HwxtALq9aBT1tr2hcTwEQRMc_SETDXYHFbc3Cs80T5RY-xKpa4X6j58_0sq2y3mRhCEvp8A2YKarPiDuqYxs3FBJ-hdYVGi0PpNURJVrGZkpuHZha_G6OCJnnC8yMCiq9jATdJDKtQ3cNEpNVKx6pk"/>
+</div>
+</header>
+<!-- Main Content Area -->
+<main class="flex-1 px-8 py-8 max-w-6xl">
+<!-- Page Header -->
+<div class="flex items-end justify-between mb-6">
+<div>
+<h1 class="font-headline font-semibold text-3xl text-on-surface tracking-tight leading-none">Students</h1>
+<p class="text-sm text-on-surface-variant mt-1.5">Staff register</p>
+</div>
+<button class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-tertiary-fixed text-on-tertiary-fixed text-sm font-medium hover:bg-tertiary-fixed-dim transition-colors duration-150" id="openDrawerBtn" type="button">
+<span class="material-symbols-outlined" data-icon="person_add">person_add</span>
+<span>Add student</span>
+</button>
+</div>
+<!-- Filter & Search Bar -->
+<div class="flex flex-wrap items-center justify-between gap-4 mb-4">
+<div class="relative w-72">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant" data-icon="search">search</span>
+<input class="w-full pl-9 pr-3 py-1.5 text-sm bg-surface-container-lowest border border-outline-variant rounded-lg text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:border-primary" id="studentSearchInput" placeholder="Filter by register no. or name" type="text"/>
+</div>
+<div aria-label="Student filters" class="flex items-center gap-2" role="group">
+<button class="filter-chip px-3 py-1.5 rounded-lg text-sm font-medium bg-tertiary-fixed text-on-tertiary-fixed transition-colors duration-150" data-filter="all" type="button">All</button>
+<button class="filter-chip px-3 py-1.5 rounded-lg text-sm bg-surface-container-lowest border border-outline-variant text-on-surface-variant hover:text-on-surface transition-colors duration-150" data-filter="registered" type="button">Registered</button>
+<button class="filter-chip px-3 py-1.5 rounded-lg text-sm bg-surface-container-lowest border border-outline-variant text-on-surface-variant hover:text-on-surface transition-colors duration-150" data-filter="unassigned" type="button">Unassigned seat</button>
+<button class="filter-chip px-3 py-1.5 rounded-lg text-sm bg-surface-container-lowest border border-outline-variant text-on-surface-variant hover:text-on-surface transition-colors duration-150" data-filter="recent" type="button">Recently added</button>
+</div>
+</div>
+<!-- Ruled White Sheet Table -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl overflow-hidden">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="border-b border-outline-variant bg-surface-container-low">
+<th class="py-3 px-4 text-xs font-medium text-on-surface-variant">Register no.</th>
+<th class="py-3 px-4 text-xs font-medium text-on-surface-variant">Full name</th>
+<th class="py-3 px-4 text-xs font-medium text-on-surface-variant">Email</th>
+<th class="py-3 px-4 text-xs font-medium text-on-surface-variant">Registered exams</th>
+<th class="py-3 px-4 text-xs font-medium text-on-surface-variant text-right">Actions</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant text-sm" id="studentTableBody">
+<tr class="student-row hover:bg-surface-container-low transition-colors duration-150" data-status="registered">
+<td class="py-3 px-4 font-medium text-on-surface">22CS041</td>
+<td class="py-3 px-4 text-on-surface">Aanya Rao</td>
+<td class="py-3 px-4 text-on-surface-variant">aanya.rao@college.edu.in</td>
+<td class="py-3 px-4 text-on-surface">4 exams</td>
+<td class="py-3 px-4 text-right">
+<button aria-label="Row actions" class="edit-row-btn p-1 rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container" data-email="aanya.rao@college.edu.in" data-name="Aanya Rao" data-reg="22CS041" type="button">
+<span class="material-symbols-outlined" data-icon="more_horiz">more_horiz</span>
+</button>
+</td>
+</tr>
+<tr class="student-row hover:bg-surface-container-low transition-colors duration-150" data-status="registered">
+<td class="py-3 px-4 font-medium text-on-surface">22CS018</td>
+<td class="py-3 px-4 text-on-surface">Rohan Kulkarni</td>
+<td class="py-3 px-4 text-on-surface-variant">rohan.kulkarni@college.edu.in</td>
+<td class="py-3 px-4 text-on-surface">3 exams</td>
+<td class="py-3 px-4 text-right">
+<button aria-label="Row actions" class="edit-row-btn p-1 rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container" data-email="rohan.kulkarni@college.edu.in" data-name="Rohan Kulkarni" data-reg="22CS018" type="button">
+<span class="material-symbols-outlined" data-icon="more_horiz">more_horiz</span>
+</button>
+</td>
+</tr>
+<tr class="student-row hover:bg-surface-container-low transition-colors duration-150" data-status="registered">
+<td class="py-3 px-4 font-medium text-on-surface">22CS029</td>
+<td class="py-3 px-4 text-on-surface">Kavya Nair</td>
+<td class="py-3 px-4 text-on-surface-variant">kavya.nair@college.edu.in</td>
+<td class="py-3 px-4 text-on-surface">4 exams</td>
+<td class="py-3 px-4 text-right">
+<button aria-label="Row actions" class="edit-row-btn p-1 rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container" data-email="kavya.nair@college.edu.in" data-name="Kavya Nair" data-reg="22CS029" type="button">
+<span class="material-symbols-outlined" data-icon="more_horiz">more_horiz</span>
+</button>
+</td>
+</tr>
+<tr class="student-row hover:bg-surface-container-low transition-colors duration-150" data-status="unassigned">
+<td class="py-3 px-4 font-medium text-on-surface">22EC012</td>
+<td class="py-3 px-4 text-on-surface">Vikramaditya Joshi</td>
+<td class="py-3 px-4 text-on-surface-variant">vikramaditya.joshi@college.edu.in</td>
+<td class="py-3 px-4 text-on-surface">2 exams</td>
+<td class="py-3 px-4 text-right">
+<button aria-label="Row actions" class="edit-row-btn p-1 rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container" data-email="vikramaditya.joshi@college.edu.in" data-name="Vikramaditya Joshi" data-reg="22EC012" type="button">
+<span class="material-symbols-outlined" data-icon="more_horiz">more_horiz</span>
+</button>
+</td>
+</tr>
+<tr class="student-row hover:bg-surface-container-low transition-colors duration-150" data-status="recent">
+<td class="py-3 px-4 font-medium text-on-surface">22ME007</td>
+<td class="py-3 px-4 text-on-surface">Meera Iyer</td>
+<td class="py-3 px-4 text-on-surface-variant">meera.iyer@college.edu.in</td>
+<td class="py-3 px-4 text-on-surface">3 exams</td>
+<td class="py-3 px-4 text-right">
+<button aria-label="Row actions" class="edit-row-btn p-1 rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container" data-email="meera.iyer@college.edu.in" data-name="Meera Iyer" data-reg="22ME007" type="button">
+<span class="material-symbols-outlined" data-icon="more_horiz">more_horiz</span>
+</button>
+</td>
+</tr>
+<tr class="student-row hover:bg-surface-container-low transition-colors duration-150" data-status="registered">
+<td class="py-3 px-4 font-medium text-on-surface">22CS055</td>
+<td class="py-3 px-4 text-on-surface">Siddharth Patel</td>
+<td class="py-3 px-4 text-on-surface-variant">siddharth.patel@college.edu.in</td>
+<td class="py-3 px-4 text-on-surface">4 exams</td>
+<td class="py-3 px-4 text-right">
+<button aria-label="Row actions" class="edit-row-btn p-1 rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container" data-email="siddharth.patel@college.edu.in" data-name="Siddharth Patel" data-reg="22CS055" type="button">
+<span class="material-symbols-outlined" data-icon="more_horiz">more_horiz</span>
+</button>
+</td>
+</tr>
+<tr class="student-row hover:bg-surface-container-low transition-colors duration-150" data-status="recent">
+<td class="py-3 px-4 font-medium text-on-surface">22IT019</td>
+<td class="py-3 px-4 text-on-surface">Divya Menon</td>
+<td class="py-3 px-4 text-on-surface-variant">divya.menon@college.edu.in</td>
+<td class="py-3 px-4 text-on-surface">3 exams</td>
+<td class="py-3 px-4 text-right">
+<button aria-label="Row actions" class="edit-row-btn p-1 rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container" data-email="divya.menon@college.edu.in" data-name="Divya Menon" data-reg="22IT019" type="button">
+<span class="material-symbols-outlined" data-icon="more_horiz">more_horiz</span>
+</button>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</main>
+</div>
+<!-- Right-Hand Slide-Over Drawer -->
+<aside aria-label="Add or edit student" class="fixed top-0 right-0 h-screen w-96 bg-surface-container-lowest border-l border-outline-variant z-50 flex flex-col justify-between" id="studentDrawer">
+<div>
+<!-- Drawer Header -->
+<div class="flex items-center justify-between px-6 h-14 border-b border-outline-variant">
+<h2 class="font-headline font-semibold text-xl text-on-surface tracking-tight">Add or edit student</h2>
+<button aria-label="Close drawer" class="p-1.5 rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low transition-colors duration-150" id="closeDrawerBtn" type="button">
+<span class="material-symbols-outlined" data-icon="close">close</span>
+</button>
+</div>
+<!-- Drawer Form -->
+<form class="p-6 space-y-5" id="studentForm">
+<div>
+<label class="block text-xs font-medium text-on-surface-variant mb-1.5" for="regNumberInput">Register number</label>
+<input class="w-full px-3 py-2 text-sm bg-surface-container-lowest border border-outline-variant rounded-lg text-on-surface focus:outline-none focus:border-primary" id="regNumberInput" type="text" value="22CS041"/>
+</div>
+<div>
+<label class="block text-xs font-medium text-on-surface-variant mb-1.5" for="fullNameInput">Full name</label>
+<input class="w-full px-3 py-2 text-sm bg-surface-container-lowest border border-outline-variant rounded-lg text-on-surface focus:outline-none focus:border-primary" id="fullNameInput" type="text" value="Aanya Rao"/>
+</div>
+<div>
+<label class="block text-xs font-medium text-on-surface-variant mb-1.5" for="emailInput">Email</label>
+<input class="w-full px-3 py-2 text-sm bg-surface-container-lowest border border-outline-variant rounded-lg text-on-surface focus:outline-none focus:border-primary" id="emailInput" type="email" value="aanya.rao@college.edu.in"/>
+</div>
+</form>
+</div>
+<!-- Drawer Footer -->
+<div class="flex items-center justify-end gap-3 px-6 py-4 border-t border-outline-variant bg-surface-container-lowest">
+<button class="px-4 py-2 rounded-lg text-sm font-medium bg-surface-container-lowest border border-outline-variant text-on-surface hover:bg-surface-container-low transition-colors duration-150" id="cancelDrawerBtn" type="button">Cancel</button>
+<button class="px-4 py-2 rounded-lg text-sm font-medium bg-tertiary-fixed text-on-tertiary-fixed hover:bg-tertiary-fixed-dim transition-colors duration-150" form="studentForm" type="submit">Save student</button>
+</div>
+</aside>
+<script>
+    const searchInput = document.getElementById('studentSearchInput');
+    const filterChips = document.querySelectorAll('.filter-chip');
+    const rows = document.querySelectorAll('.student-row');
+    const drawer = document.getElementById('studentDrawer');
+    const openDrawerBtn = document.getElementById('openDrawerBtn');
+    const closeDrawerBtn = document.getElementById('closeDrawerBtn');
+    const cancelDrawerBtn = document.getElementById('cancelDrawerBtn');
+    const editRowBtns = document.querySelectorAll('.edit-row-btn');
+    const regInput = document.getElementById('regNumberInput');
+    const nameInput = document.getElementById('fullNameInput');
+    const emailInput = document.getElementById('emailInput');
+    const studentForm = document.getElementById('studentForm');
+
+    let activeFilter = 'all';
+
+    function applyFilters() {
+      const query = searchInput.value.trim().toLowerCase();
+      rows.forEach(row => {
+        const text = row.textContent.toLowerCase();
+        const status = row.getAttribute('data-status');
+        const matchesQuery = text.includes(query);
+        const matchesChip = activeFilter === 'all' || status === activeFilter;
+        row.style.display = (matchesQuery && matchesChip) ? '' : 'none';
+      });
+    }
+
+    searchInput.addEventListener('input', applyFilters);
+
+    filterChips.forEach(chip => {
+      chip.addEventListener('click', () => {
+        activeFilter = chip.getAttribute('data-filter');
+        filterChips.forEach(c => {
+          c.classList.remove('bg-tertiary-fixed', 'text-on-tertiary-fixed', 'font-medium');
+          c.classList.add('bg-surface-container-lowest', 'border', 'border-outline-variant', 'text-on-surface-variant');
+        });
+        chip.classList.remove('bg-surface-container-lowest', 'border', 'border-outline-variant', 'text-on-surface-variant');
+        chip.classList.add('bg-tertiary-fixed', 'text-on-tertiary-fixed', 'font-medium');
+        applyFilters();
+      });
+    });
+
+    function openDrawer(reg = '', name = '', email = '') {
+      regInput.value = reg;
+      nameInput.value = name;
+      emailInput.value = email;
+      drawer.classList.remove('hidden');
+    }
+
+    function closeDrawer() {
+      drawer.classList.add('hidden');
+    }
+
+    openDrawerBtn.addEventListener('click', () => openDrawer('', '', ''));
+    closeDrawerBtn.addEventListener('click', closeDrawer);
+    cancelDrawerBtn.addEventListener('click', closeDrawer);
+
+    editRowBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        openDrawer(btn.dataset.reg, btn.dataset.name, btn.dataset.email);
+      });
+    });
+
+    studentForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      closeDrawer();
+    });
+  </script>
+</body></html>

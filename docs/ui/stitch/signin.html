@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Sign in — ExamNova</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&amp;family=Barlow+Condensed:wght@500;600;700&amp;family=Work+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-error-container": "#93000a",
+            "on-tertiary-fixed-variant": "#285000",
+            "tertiary-fixed": "#b8f484",
+            "primary-container": "#a3ff12",
+            "on-primary-fixed": "#102000",
+            "surface-container-highest": "#e2e3df",
+            "surface-dim": "#d9dad7",
+            "on-secondary-fixed": "#0e1f1a",
+            "secondary-fixed-dim": "#b8cbc3",
+            "primary-fixed-dim": "#8bdc00",
+            "inverse-surface": "#2e312f",
+            "surface-bright": "#f9faf6",
+            "secondary-container": "#d4e7de",
+            "error": "#ba1a1a",
+            "on-secondary-fixed-variant": "#3a4a44",
+            "background": "#f9faf6",
+            "tertiary": "#396a05",
+            "inverse-primary": "#8bdc00",
+            "surface-container-lowest": "#ffffff",
+            "on-secondary-container": "#576862",
+            "surface-tint": "#406900",
+            "outline-variant": "#c0caae",
+            "on-background": "#1a1c1a",
+            "tertiary-fixed-dim": "#9dd76b",
+            "on-primary": "#ffffff",
+            "on-tertiary": "#ffffff",
+            "secondary-fixed": "#d4e7de",
+            "surface-container-high": "#e7e9e5",
+            "tertiary-container": "#bcf887",
+            "outline": "#717b62",
+            "surface-variant": "#e2e3df",
+            "surface-container-low": "#f3f4f0",
+            "on-surface-variant": "#414a34",
+            "primary-fixed": "#9ffb06",
+            "primary": "#406900",
+            "on-tertiary-container": "#417311",
+            "on-tertiary-fixed": "#0d2000",
+            "surface-container": "#edeeea",
+            "surface": "#f9faf6",
+            "on-error": "#ffffff",
+            "on-primary-fixed-variant": "#2f4f00",
+            "on-secondary": "#ffffff",
+            "secondary": "#51625c",
+            "inverse-on-surface": "#f0f1ed",
+            "error-container": "#ffdad6",
+            "on-surface": "#1a1c1a",
+            "on-primary-container": "#467300"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
+          },
+          "spacing": {
+            "space-lg": "1.5rem",
+            "space-sm": "0.5rem",
+            "space-md": "1rem",
+            "space-xl": "2rem",
+            "space-xs": "0.25rem",
+            "margin": "1.5rem",
+            "gutter": "1rem"
+          },
+          "fontFamily": {
+            "body-lg": ["Archivo", "Work Sans"],
+            "label-lg": ["Archivo", "Work Sans"],
+            "body-sm": ["Archivo", "Work Sans"],
+            "display-lg": ["Barlow Condensed"],
+            "headline-lg": ["Barlow Condensed"],
+            "body-md": ["Archivo", "Work Sans"],
+            "headline-lg-mobile": ["Barlow Condensed"],
+            "label-md": ["Archivo", "Work Sans"],
+            "headline-sm": ["Barlow Condensed"],
+            "label-sm": ["Archivo", "Work Sans"],
+            "headline-md": ["Barlow Condensed"]
+          },
+          "fontSize": {
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "fontWeight": "500" }],
+            "body-sm": ["12px", { "lineHeight": "16px", "fontWeight": "400" }],
+            "display-lg": ["48px", { "lineHeight": "52px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "headline-lg": ["32px", { "lineHeight": "36px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "headline-lg-mobile": ["28px", { "lineHeight": "32px", "fontWeight": "600" }],
+            "label-md": ["12px", { "lineHeight": "16px", "fontWeight": "500" }],
+            "headline-sm": ["20px", { "lineHeight": "24px", "fontWeight": "600" }],
+            "label-sm": ["11px", { "lineHeight": "14px", "fontWeight": "500" }],
+            "headline-md": ["24px", { "lineHeight": "28px", "fontWeight": "600" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    :root {
+      --night-hall-bg: #14241F;
+      --night-hall-ink: #F5F6F2;
+      --night-hall-muted: rgba(245, 246, 242, 0.62);
+      --night-hall-rule: rgba(245, 246, 242, 0.14);
+      --night-hall-tile-occupied: rgba(245, 246, 242, 0.08);
+      --night-hall-input-bg: rgba(245, 246, 242, 0.03);
+    }
+
+    body {
+      background-color: var(--night-hall-bg);
+      color: var(--night-hall-ink);
+      font-family: 'Archivo', 'Work Sans', sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .hall-rule-right {
+      border-right: 1px solid var(--night-hall-rule);
+    }
+
+    .hall-rule-bottom {
+      border-bottom: 1px solid var(--night-hall-rule);
+    }
+
+    .hall-input {
+      background-color: var(--night-hall-input-bg);
+      border: 1px solid var(--night-hall-rule);
+      color: var(--night-hall-ink);
+      transition: border-color 150ms ease;
+    }
+
+    .hall-input::placeholder {
+      color: rgba(245, 246, 242, 0.36);
+    }
+
+    .hall-input:focus {
+      outline: none;
+      border-color: #a3ff12;
+      box-shadow: none;
+    }
+
+    .seat-tile {
+      border: 1px solid var(--night-hall-rule);
+      border-radius: 4px;
+      aspect-ratio: 4 / 3;
+      transition: border-color 150ms ease, background-color 150ms ease;
+    }
+
+    .seat-tile--occupied {
+      background-color: var(--night-hall-tile-occupied);
+    }
+
+    .seat-tile--live {
+      background-color: #a3ff12;
+      border-color: #a3ff12;
+    }
+
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20;
+    }
+  </style>
+</head>
+<body class="min-h-screen w-full overflow-x-hidden">
+<main class="min-h-screen w-full max-w-[1440px] mx-auto grid grid-cols-1 lg:grid-cols-12">
+<!-- Left Column: Architectural Living Hall -->
+<section class="lg:col-span-7 flex flex-col justify-between px-6 py-8 md:px-12 md:py-12 lg:px-16 lg:py-14 hall-rule-right">
+<!-- Subtle Wordmark -->
+<header>
+<span class="font-headline-sm text-headline-sm tracking-tight" style="color: var(--night-hall-ink);">
+          ExamNova
+        </span>
+</header>
+<!-- Headline & 6x8 Living Hall Seat Grid -->
+<div class="my-auto py-12 lg:py-16 max-w-xl">
+<h1 class="font-display-lg text-display-lg mb-10" style="color: var(--night-hall-ink);">
+          Every seat accounted for.
+        </h1>
+<!-- 6x8 Seat Grid (48 tiles total) -->
+<div aria-label="Living Hall seat grid" class="grid grid-cols-8 gap-2.5 sm:gap-3 w-full max-w-[520px]">
+<!-- Row 1 -->
+<div class="seat-tile seat-tile--occupied"></div>
+<div class="seat-tile"></div>
+<div class="seat-tile seat-tile--occupied"></div>
+<div class="seat-tile seat-tile--live"></div>
+<div class="seat-tile seat-tile--occupied"></div>
+<div class="seat-tile"></div>
+<div class="seat-tile seat-tile--occupied"></div>
+<div class="seat-tile"></div>
+<!-- Row 2 -->
+<div class="seat-tile"></div>
+<div class="seat-tile seat-tile--live"></div>
+<div class="seat-tile seat-tile--occupied"></div>
+<div class="seat-tile"></div>
+<div class="seat-tile seat-tile--occupied"></div>
+<div class="seat-tile seat-tile--occupied"></div>
+<div class="seat-tile"></div>
+<div class="seat-tile seat-tile--occupied"></div>
+<!-- Row 3 -->
+<div class="seat-tile seat-tile--occupied"></div>
+<div class="seat-tile"></div>
+<div class="seat-tile"></div>
+<div class="seat-tile seat-tile--occupied"></div>
+<div class="seat-tile seat-tile--live"></div>
+<div class="seat-tile"></div>
+<div class="seat-tile seat-tile--occupied"></div>
+<div class="seat-tile seat-tile--occupied"></div>
+<!-- Row 4 -->
+<div class="seat-tile seat-tile--occupied"></div>
+<div class="seat-tile seat-tile--occupied"></div>
+<div class="seat-tile seat-tile--live"></div>
+<div class="seat-tile"></div>
+<div class="seat-tile"></div>
+<div class="seat-tile seat-tile--occupied"></div>
+<div class="seat-tile seat-tile--live"></div>
+<div class="seat-tile"></div>
+<!-- Row 5 -->
+<div class="seat-tile"></div>
+<div class="seat-tile seat-tile--occupied"></div>
+<div class="seat-tile"></div>
+<div class="seat-tile seat-tile--occupied"></div>
+<div class="seat-tile seat-tile--occupied"></div>
+<div class="seat-tile"></div>
+<div class="seat-tile"></div>
+<div class="seat-tile seat-tile--live"></div>
+<!-- Row 6 -->
+<div class="seat-tile seat-tile--occupied"></div>
+<div class="seat-tile"></div>
+<div class="seat-tile seat-tile--occupied"></div>
+<div class="seat-tile"></div>
+<div class="seat-tile seat-tile--occupied"></div>
+<div class="seat-tile seat-tile--live"></div>
+<div class="seat-tile seat-tile--occupied"></div>
+<div class="seat-tile"></div>
+</div>
+</div>
+<div class="h-4"></div>
+</section>
+<!-- Right Column: Clean Matte Sign-in Sheet -->
+<section class="lg:col-span-5 flex flex-col justify-center px-6 py-12 md:px-12 lg:px-16">
+<div class="w-full max-w-[380px] mx-auto">
+<h2 class="font-headline-lg text-headline-lg mb-8" style="color: var(--night-hall-ink);">
+          Sign in
+        </h2>
+<form class="space-y-6" id="sign-in-form" novalidate="">
+<div>
+<label class="block font-label-lg text-label-lg mb-2" for="username" style="color: var(--night-hall-ink);">
+              Username
+            </label>
+<input autocomplete="username" class="hall-input w-full h-11 px-3.5 rounded-lg font-body-md text-body-md" id="username" name="username" placeholder="Enter your username" required="" type="text"/>
+</div>
+<div>
+<label class="block font-label-lg text-label-lg mb-2" for="password" style="color: var(--night-hall-ink);">
+              Password
+            </label>
+<div class="relative">
+<input autocomplete="current-password" class="hall-input w-full h-11 pl-3.5 pr-11 rounded-lg font-body-md text-body-md" id="password" name="password" placeholder="Enter your password" required="" type="password"/>
+<button aria-label="Show password" class="absolute inset-y-0 right-0 flex items-center justify-center w-11 transition-opacity hover:opacity-100 opacity-70" id="toggle-password" style="color: var(--night-hall-ink);" type="button">
+<span class="material-symbols-outlined text-[20px]" id="toggle-password-icon">visibility</span>
+</button>
+</div>
+</div>
+<div class="pt-2">
+<button class="w-full h-11 rounded-lg bg-primary-container font-label-lg text-label-lg font-semibold transition-opacity hover:opacity-95 active:opacity-90" style="color: #14241F;" type="submit">
+              Sign in
+            </button>
+</div>
+<div class="pt-1">
+<a class="inline-block font-body-md text-body-md transition-opacity hover:opacity-100 opacity-75" href="#reset-password" style="color: var(--night-hall-ink);">
+              Reset password by email
+            </a>
+</div>
+</form>
+</div>
+</section>
+</main>
+<script>
+    const passwordInput = document.getElementById('password');
+    const toggleBtn = document.getElementById('toggle-password');
+    const toggleIcon = document.getElementById('toggle-password-icon');
+
+    toggleBtn.addEventListener('click', () => {
+      const isPassword = passwordInput.type === 'password';
+      passwordInput.type = isPassword ? 'text' : 'password';
+      toggleIcon.textContent = isPassword ? 'visibility_off' : 'visibility';
+      toggleBtn.setAttribute('aria-label', isPassword ? 'Hide password' : 'Show password');
+    });
+  </script>
+</body></html>

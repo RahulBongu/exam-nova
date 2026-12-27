@@ -60,7 +60,7 @@ export function PasswordChangePage({ currentUser, onPasswordChanged, onLogout })
 
         <p className="login-identity">
           Signed in as <strong>{currentUser?.username || "User"}</strong>
-          {currentUser?.role ? ` · ${currentUser.role}` : ""}
+          {currentUser?.role ? ` (${currentUser.role})` : ""}
         </p>
 
         <form onSubmit={handleSubmit}>
@@ -129,7 +129,7 @@ export function PasswordChangePage({ currentUser, onPasswordChanged, onLogout })
           Logout
         </button>
 
-        <p className="login-footer">ExamNova · Examination Office</p>
+        <p className="login-footer">ExamNova examination office</p>
       </div>
     </div>
   );

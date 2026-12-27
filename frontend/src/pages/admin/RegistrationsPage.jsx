@@ -136,7 +136,7 @@ export function RegistrationsPage({
         <div className="ledger-sheet">
           <div className="sheet-header">
             <h3>Register student for examination</h3>
-            <span className="sheet-meta">NEW ENTRY</span>
+            <span className="sheet-meta">New entry</span>
           </div>
           <div className="sheet-body">
             <form onSubmit={handleCreateRegistration}>

@@ -1,104 +1,134 @@
-# ExamNova Design System — Registrar's Ledger
+# ExamNova Design System — The Living Hall (Acid Green)
 
-Visual world: the examination office's printed register translated into
-software. Ruled hairlines, tabular numerals, generous margins, one accent.
-Mode: **Operate** (scanability, consistency, native affordances).
+Visual world: **The Living Hall**, Variant A (**Calm Editorial**). The seat grid
+of an exam hall is the one memorable element across the product — the live
+attendance map for staff, the question map for students, and the motif on
+sign-in. Everything around it stays quiet, flat, and ruled.
+Mode: **Operate** (scanability, consistency, speed, trust).
 
 ## Palette
 
+### Light theme (default workspace)
+
 | Token | Value | Role |
 |---|---|---|
-| `--canvas` | `#f5f6f2` | Cool paper workspace ground |
-| `--sheet` | `#ffffff` | Sheets, tables, forms |
-| `--sheet-alt` | `#f9faf7` | Row hover, quiet fills |
-| `--rule` | `#dce1da` | Hairline dividers |
-| `--rule-strong` | `#c3ccc1` | Input and control borders |
-| `--ink` | `#16221e` | Headings and primary copy |
-| `--ink-2` | `#34443d` | Body copy |
-| `--muted` | `#55665e` | Secondary copy, labels |
-| `--faint` | `#66766e` | Hints and placeholders (4.7:1 on white) |
-| `--sidebar` | `#14241f` | Deep ink-green navigation rail |
-| `--accent` | `#0e5a49` | Forest green: primary actions, current selection, state |
-| `--accent-hover` | `#0a4639` | Primary hover |
-| `--accent-soft` | `#e6f0ec` | Active tint, success, assigned seats |
-| `--accent-line` | `#b8d5ca` | Tinted borders |
-| `--warning-text` | `#8a4b08` | Offline mode, warnings |
-| `--danger-text` | `#a32620` | Errors and destructive actions |
+| `--canvas` | `#F5F6F2` | Cool paper workspace ground |
+| `--sheet` | `#FFFFFF` | Sheets, tables, forms, drawers |
+| `--sheet-alt` | `#EFF1EB` | Quiet hover and secondary surface |
+| `--rule` | `#DCE1DA` | Hairline dividers |
+| `--rule-strong` | `#BFC8BD` | Control borders, dashed empty seats |
+| `--ink` | `#16221E` | Headings, primary text, dark outlines, text on acid fills |
+| `--ink-2` | `#2D3D37` | Body copy |
+| `--muted` | `#50615A` | Secondary copy, labels (≥ 5.9:1 on paper/sheet) |
+| `--faint` | `#5F6F68` | Hints and placeholders (≥ 4.7:1 on white) |
+| `--sidebar` | `#14241F` | Deep night-hall navigation rail |
+| `--sidebar-2` | `#1C312A` | Sidebar hover surface |
+| `--sidebar-rule` | `rgba(245, 246, 242, 0.12)` | Hairline dividers inside night hall |
+| `--sidebar-text` | `#C7D3CC` | Sidebar navigation copy (≥ 8.5:1 on night hall) |
+| `--sidebar-strong` | `#F5F6F2` | Active/brand text on night hall |
+| `--accent` | `#A3FF12` | Vivid acid green: primary fills, present seats, selected answers, active indicators |
+| `--accent-hover` | `#8FE00A` | Primary acid hover |
+| `--accent-ink` | `#14241F` | Text/icons on acid green (> 12:1 contrast) |
+| `--accent-soft` | `#EDFBD4` | Subtle acid wash for assigned/hover states |
+| `--accent-line` | `#6DA800` | Crisp border accent |
+| `--accent-text` | `#2E5C00` | Links and inline green text on light paper (≥ 6.8:1 on paper/sheet) |
+| `--live` | `#A3FF12` | Live pulse indicator (used on dark surfaces only) |
+| `--warning-text` | `#7A4204` | Warnings, marked questions (≥ 6.5:1 on warning-bg) |
+| `--warning-bg` | `#FDF4E6` | Warning background |
+| `--warning-border` | `#DFC191` | Warning outline |
+| `--danger-text` | `#9A201A` | Errors and destructive actions (≥ 6.4:1 on white) |
+| `--danger-bg` | `#FDF0EE` | Error background |
+| `--danger-border` | `#E8BBB5` | Error outline |
 
-One accent per page. Semantic warning/danger colors appear only for state.
+### Dark theme (`[data-theme="dark"]`)
+
+| Token | Value | Role |
+|---|---|---|
+| `--canvas` | `#0E1A16` | Deep night-hall ground |
+| `--sheet` | `#14241F` | Night-hall sheets, tables, drawers |
+| `--sheet-alt` | `#1B2F28` | Row hover, muted tiles |
+| `--rule` | `#273E36` | Hairlines on dark |
+| `--rule-strong` | `#3A574C` | Control borders on dark |
+| `--ink` | `#F5F6F2` | Primary text |
+| `--ink-2` | `#D7E0DA` | Body copy |
+| `--muted` | `#A5B5AE` | Secondary copy (≥ 6.5:1 on night hall) |
+| `--faint` | `#8C9E96` | Placeholders (≥ 4.6:1 on night hall) |
+| `--accent` | `#A3FF12` | Acid green fill / live highlight |
+| `--accent-ink` | `#14241F` | Text on acid green (> 12:1) |
+| `--accent-text` | `#A3FF12` | Links and inline accent text on dark (> 12:1) |
+
+Critical rule: **never place white text on `#A3FF12` acid green.** Always pair
+`--accent` fills with `--accent-ink` (`#14241F`).
 
 ## Typography
 
-Self-hosted variable **Archivo** (`frontend/public/fonts/archivo-latin*.woff2`),
-`font-display: swap`, weights 100–900. No external font requests.
+Self-hosted variable **Archivo** and **Barlow Condensed**
+(`frontend/public/fonts/`), `font-display: swap`. Zero external font requests.
 
-- Fixed rem scale; headings 650 weight, tracking `-0.025em` to `-0.035em`.
-- `font-variant-numeric: tabular-nums` globally for counts, dates, seat and
-  register numbers.
-- One family carries headings, labels, buttons, body and data.
+- **Barlow Condensed** (600, 700): timers, large KPI counts, hall tallies,
+  seat numbers, page headlines, and sign-in display line.
+- **Archivo** (400–700, `font-variant-numeric: tabular-nums`): body copy,
+  controls, navigation, labels, tables, and metadata.
+- **Sentence case everywhere.** No all-caps labels or table headers.
+- No numbered `01/02` markers on items that are not a true sequence.
+- No meta strings joined with middle dots; use spacing or table columns.
 
-## Shape and depth
+## Layout & Architecture
 
-One radius scale: `6px` controls and badges, `8px` inner surfaces, `10px`
-sheets. 1px borders define structure; elevation is a soft, offset shadow
-`0 1px 2px rgba(22,34,30,.04), 0 8px 24px rgba(22,34,30,.03)`. No colored
-halos, no gradient text, no decorative pills.
+- **Variant A (Calm Editorial):** On Today and Hall, the Living Hall seat grid
+  commands the left two-thirds of the canvas; countdown, attention list, online
+  attempts, or selected-student details stack cleanly in a quiet hairline-ruled
+  right column.
+- **Sidebar:** Collapsible night-hall rail grouped by task (Overview, People &
+  Schedule, Halls & Attendance, Online & Results, Administration). On phones
+  (< 768px), collapses to a bottom bar with four primary items plus "More".
+- **Command palette:** `Ctrl/Cmd+K` searches pages, students, and exams.
+- **Exam mode:** Full-screen distraction-free layout with no sidebar, no bottom
+  bar, and no logout control; keyboard shortcuts `A–D`, `←`/`→`, `M`;
+  review-before-submit screen with jump links.
+- **Forms & secondary creation:** Slide-over drawers (e.g. Add/Edit student
+  merged into Students) instead of separate pages or unnecessary modals.
 
-## Components
+## Shape, Depth & Surface Rules
 
-- **Sidebar rail:** grouped navigation (Register, Hall & Attendance,
-  Online & Insights, Administration) with hairline separators; active item
-  gets a filled tint and brighter icon. Collapses to a horizontal scroll
-  strip under 760px.
-- **Top bar:** 68px, uppercase path + page title on the left, identity and
-  logout on the right.
-- **Register strip:** 4-column ruled summary with large tabular numerals,
-  separated by vertical hairlines (not icon cards). `StatCard` elsewhere
-  follows the same ruled-grid pattern.
-- **Ledger sheets:** `.ledger-sheet` + `.sheet-header`; examinations as
-  numbered hairline rows; workflow as a numbered task list.
-- **Tables:** uppercase 11px headers, horizontal hairlines only, hover tint,
-  horizontally scrollable on narrow screens.
-- **Buttons:** primary forest green, secondary white with strong rule, danger
-  outlined. All have hover, active press, focus ring and disabled states.
-- **Forms:** label above input, helper/error text in place, accent focus ring.
-- **Password fields:** show/hide control using Phosphor `Eye`/`EyeSlash`.
+- Radius scale: `4px` seats/badges, `6px` controls, `8px` sheets/drawers.
+- Structure comes from `1px` hairline rules (`--rule`), not identical rounded
+  card boxes.
+- No gradients, no glassmorphism, no decorative icons beside headings or stats.
+- Minimal subtle shadows only on floating overlays (drawer, dialog, toast,
+  command palette).
+
+## Motion & Feel
+
+- Press feedback within 100 ms (`transform: scale(0.98)`).
+- State changes: 120–200 ms. Drawers and route View Transitions: 200–280 ms.
+- Animate `transform` and `opacity` only.
+- Signature moments only (no blanket entrance animation on every card):
+  1. Live seat check-in transitions to acid green with a single soft pulse
+     (polling every 5 s on Today/Hall).
+  2. Score reveal on the student result screen.
+  3. Calm submission confirmation state.
+- Full `prefers-reduced-motion` support.
+- Skeletons matching layout appear only after a 150 ms delay.
+- Requests taking > 3 s display a "Server is waking up" status. Sign-in calls
+  `/health` on open to warm the backend.
 
 ## Icons
 
-`@phosphor-icons/react`, weight `regular`, one family (`src/components/icons.jsx`).
-No emoji glyphs or hand-drawn SVG paths in the interface.
+`@phosphor-icons/react` (regular weight), single family via
+`src/components/icons.jsx`. No emoji glyphs or decorative icons.
 
-## Motion
+## Landing Page
 
-150–200ms transitions for state and hover only; 100ms active press. No
-page-load choreography. `prefers-reduced-motion` reduces all durations.
+Self-hosted `frontend/public/landing.html` aligned with The Living Hall palette
+(`#14241F`, `#F5F6F2`, `#A3FF12`) and typography (Barlow Condensed + Archivo).
+Three.js loads after first paint, pauses when off-screen, and falls back to a
+static illustration on low-end / reduced-motion devices.
 
-## Browser surfaces
+## Stitch Reference
 
-Selection, caret, focus rings and thin scrollbars are themed from the palette.
-Printed QR hall-card sheets use Archivo and the same ink/rule colors.
-
-## 3D kinetic landing site
-
-A separate cinematic 3D landing experience lives at `frontend/public/landing.html`
-(served at `/landing.html` and linked from the sign-in screen). Designed with
-Google Stitch in project `1696280792701742759` ("ExamNova — The Examination
-Machine") and made fully self-hosted:
-
-- Real Three.js WebGL scene (`public/vendor/three.min.js`): suspended ruled
-  answer sheets, a 3D exam-hall seat grid and a glowing countdown orbit, with
-  mouse parallax and scroll-linked camera drift.
-- Palette: obsidian `#0c0f0e`, paper `#e1e3e1`, luminous emerald `#3ddc97`.
-- Type: self-hosted Barlow Condensed (display), Archivo (body), JetBrains Mono
-  (indices and timers); no external CDN dependencies.
-- Distinct scroll sections: kinetic capability band, 3D perspective seat map,
-  15-second auto-submission countdown stage, and closing CTA to `/`.
-- Reduced-motion freezes camera and animations; all content is visible without JS.
-- Styles in `public/landing.css` (self-hosted utility/motion layer).
-
-## Verification
-
-- `npm run lint` and `npm run build` pass.
-- `impeccable detect --json frontend/src` returns zero findings.
-- Login and dashboard captured at 1440x900 and 390x844 and reviewed.
+Project `14595737279115597826` ("ExamNova — The Living Hall"), saved in
+`docs/ui/stitch/` (base Today + variants A/B/C, Students, Hall, Exam, Review
+before submit, Results & analytics, Sign in, Phone QR scanner, Phone exam).
+Rebuilt from scratch in React + CSS custom properties (no pasted HTML, no
+Tailwind CDN).
