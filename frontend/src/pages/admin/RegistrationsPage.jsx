@@ -1,7 +1,17 @@
 import { useState } from "react";
 import { createRegistration, deleteRegistration } from "../../api";
-import { getStudentName, getExamName, getRecordId, getExamId } from "../../lib/utils";
-import { DataTable } from "../../components/common";
+import {
+  getStudentName,
+  getExamName,
+  getRecordId,
+  getExamId,
+} from "../../lib/utils";
+import {
+  ConfirmDialog,
+  DataTable,
+  InlineAlert,
+} from "../../components/common";
+import { Icon } from "../../components/icons";
 
 export function RegistrationsPage({
   registrations,
@@ -12,42 +22,29 @@ export function RegistrationsPage({
   const [showForm, setShowForm] = useState(false);
   const [studentId, setStudentId] = useState("");
   const [examId, setExamId] = useState("");
+  const [examFilter, setExamFilter] = useState("all");
+  const [search, setSearch] = useState("");
   const [saving, setSaving] = useState(false);
-  const [deletingRegistrationId, setDeletingRegistrationId] = useState(null);
+  const [deleteTarget, setDeleteTarget] = useState(null);
+  const [deleting, setDeleting] = useState(false);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
 
-  async function handleDeleteRegistration(item) {
-    const registrationId = item.registration_id ?? item.id;
+  async function performDelete() {
+    const registrationId = deleteTarget?.registration_id ?? deleteTarget?.id;
     if (!registrationId) return;
-
-    const student = students.find(
-      (entry) => Number(getRecordId(entry)) === Number(item.student_id)
-    );
-    const studentName = getStudentName(student) ?? `Student ${item.student_id}`;
-
-    const confirmed = window.confirm(
-      `Remove the registration for ${studentName} (Registration ID: ${registrationId})?`
-    );
-
-    if (!confirmed) return;
-
     setError("");
     setMessage("");
-    setDeletingRegistrationId(registrationId);
-
+    setDeleting(true);
     try {
       const result = await deleteRegistration(registrationId);
-
-      if (onRegistrationCreated) {
-        await onRegistrationCreated();
-      }
-
-      setMessage(result?.message || "Registration deleted successfully.");
+      await onRegistrationCreated?.();
+      setMessage(result?.message || "Registration removed successfully.");
+      setDeleteTarget(null);
     } catch (requestError) {
       setError(requestError.message || "Unable to delete the registration.");
     } finally {
-      setDeletingRegistrationId(null);
+      setDeleting(false);
     }
   }
 
@@ -58,35 +55,28 @@ export function RegistrationsPage({
 
     const selectedStudentId = Number(studentId);
     const selectedExamId = Number(examId);
-
     if (!selectedStudentId || !selectedExamId) {
-      setError("Please select both a student and an examination.");
+      setError("Select both a student and an examination.");
       return;
     }
-
-    const alreadyRegistered = registrations.some(
-      (item) =>
-        Number(item.student_id) === selectedStudentId &&
-        Number(item.exam_id) === selectedExamId
-    );
-
-    if (alreadyRegistered) {
+    if (
+      registrations.some(
+        (item) =>
+          Number(item.student_id) === selectedStudentId &&
+          Number(item.exam_id) === selectedExamId
+      )
+    ) {
       setError("This student is already registered for the selected examination.");
       return;
     }
 
     setSaving(true);
-
     try {
       const result = await createRegistration({
         exam_id: selectedExamId,
         student_id: selectedStudentId,
       });
-
-      if (onRegistrationCreated) {
-        await onRegistrationCreated();
-      }
-
+      await onRegistrationCreated?.();
       setMessage(result?.message || "Student registered successfully.");
       setStudentId("");
       setExamId("");
@@ -101,24 +91,30 @@ export function RegistrationsPage({
     }
   }
 
+  const visibleRegistrations = registrations.filter((item) => {
+    const matchesExam =
+      examFilter === "all" || Number(item.exam_id) === Number(examFilter);
+    const query = search.trim().toLowerCase();
+    const student = students.find(
+      (entry) => Number(getRecordId(entry)) === Number(item.student_id)
+    );
+    const matchesText =
+      !query ||
+      String(getStudentName(student) ?? "").toLowerCase().includes(query) ||
+      String(item.student_id ?? "").includes(query) ||
+      String(getExamName(exams.find((e) => Number(getExamId(e)) === Number(item.exam_id))) ?? "")
+        .toLowerCase()
+        .includes(query);
+    return matchesExam && matchesText;
+  });
+
   return (
     <section>
-      <div
-        className="page-heading"
-        style={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-          gap: "16px",
-          flexWrap: "wrap",
-          marginBottom: "16px",
-        }}
-      >
+      <div className="sheet-toolbar">
         <div>
-          <h2>Exam Registrations</h2>
-          <p>Register students for examinations and view existing registrations.</p>
+          <h3>Exam registrations</h3>
+          <p>Register students for examinations and manage eligibility.</p>
         </div>
-
         <button
           type="button"
           className="primary-button"
@@ -128,144 +124,204 @@ export function RegistrationsPage({
             setMessage("");
           }}
         >
-          {showForm ? "Cancel" : "+ Add Registration"}
+          <Icon name={showForm ? "arrowLeft" : "plus"} size={15} />
+          {showForm ? "Cancel" : "Add registration"}
         </button>
       </div>
 
-      {message && (
-        <p role="status" style={{ color: "var(--accent)", margin: "12px 0" }}>
-          {message}
-        </p>
-      )}
-
-      {error && (
-        <p role="alert" style={{ color: "var(--danger-text)", margin: "12px 0" }}>
-          {error}
-        </p>
-      )}
+      {message && <InlineAlert tone="success">{message}</InlineAlert>}
+      {error && <InlineAlert tone="error">{error}</InlineAlert>}
 
       {showForm && (
-        <div className="table-container" style={{ marginBottom: "24px" }}>
-          <h3>Register Student for Examination</h3>
-
-          <form onSubmit={handleCreateRegistration}>
-            <div className="form-group">
-              <label htmlFor="registration-student">Select Student *</label>
-              <select
-                id="registration-student"
-                value={studentId}
-                onChange={(event) => setStudentId(event.target.value)}
-                required
-                disabled={saving}
+        <div className="ledger-sheet">
+          <div className="sheet-header">
+            <h3>Register student for examination</h3>
+            <span className="sheet-meta">NEW ENTRY</span>
+          </div>
+          <div className="sheet-body">
+            <form onSubmit={handleCreateRegistration}>
+              <div className="field-row">
+                <div className="form-group">
+                  <label htmlFor="registration-student">Student</label>
+                  <select
+                    id="registration-student"
+                    value={studentId}
+                    onChange={(event) => setStudentId(event.target.value)}
+                    required
+                    disabled={saving}
+                  >
+                    <option value="">Choose a student</option>
+                    {students.map((student, index) => {
+                      const id = getRecordId(student);
+                      return (
+                        <option key={id ?? index} value={id ?? ""}>
+                          {getStudentName(student) ?? `Student ${id}`} (ID: {id})
+                        </option>
+                      );
+                    })}
+                  </select>
+                </div>
+                <div className="form-group">
+                  <label htmlFor="registration-exam">Examination</label>
+                  <select
+                    id="registration-exam"
+                    value={examId}
+                    onChange={(event) => setExamId(event.target.value)}
+                    required
+                    disabled={saving}
+                  >
+                    <option value="">Choose an examination</option>
+                    {exams.map((exam, index) => {
+                      const id = getExamId(exam);
+                      return (
+                        <option key={id ?? index} value={id ?? ""}>
+                          {getExamName(exam)} (ID: {id})
+                        </option>
+                      );
+                    })}
+                  </select>
+                </div>
+              </div>
+              {students.length === 0 && (
+                <InlineAlert tone="info">
+                  No student records are available. Add a student first.
+                </InlineAlert>
+              )}
+              {exams.length === 0 && (
+                <InlineAlert tone="info">
+                  No examinations are available. Create an examination first.
+                </InlineAlert>
+              )}
+              <button
+                type="submit"
+                className="primary-button"
+                disabled={
+                  saving ||
+                  students.length === 0 ||
+                  exams.length === 0 ||
+                  !studentId ||
+                  !examId
+                }
               >
-                <option value="">Choose a student</option>
-                {students.map((student, index) => {
-                  const id = getRecordId(student);
-                  return (
-                    <option key={id ?? index} value={id ?? ""}>
-                      {getStudentName(student) ?? `Student ${id}`} (ID: {id})
-                    </option>
-                  );
-                })}
-              </select>
-            </div>
-
-            <div className="form-group">
-              <label htmlFor="registration-exam">Select Examination *</label>
-              <select
-                id="registration-exam"
-                value={examId}
-                onChange={(event) => setExamId(event.target.value)}
-                required
-                disabled={saving}
-              >
-                <option value="">Choose an examination</option>
-                {exams.map((exam, index) => {
-                  const id = getExamId(exam);
-                  return (
-                    <option key={id ?? index} value={id ?? ""}>
-                      {getExamName(exam)} (ID: {id})
-                    </option>
-                  );
-                })}
-              </select>
-            </div>
-
-            {students.length === 0 && (
-              <p>No student records are available. Add a student first.</p>
-            )}
-            {exams.length === 0 && (
-              <p>No examinations are available. Create an examination first.</p>
-            )}
-
-            <button
-              type="submit"
-              className="primary-button"
-              disabled={
-                saving ||
-                students.length === 0 ||
-                exams.length === 0 ||
-                !studentId ||
-                !examId
-              }
-            >
-              {saving ? "Adding Registration..." : "Add Registration"}
-            </button>
-          </form>
+                <Icon name="check" size={15} />
+                {saving ? "Adding registration..." : "Add registration"}
+              </button>
+            </form>
+          </div>
         </div>
       )}
 
-      <DataTable
-        rows={registrations}
-        emptyMessage="No registrations found."
-        columns={[
-          {
-            key: "registration_id",
-            label: "Registration ID",
-            render: (item) => item.registration_id ?? item.id ?? "—",
-          },
-          {
-            key: "student_id",
-            label: "Student ID",
-            render: (item) => item.student_id ?? "—",
-          },
-          {
-            key: "student_name",
-            label: "Student Name",
-            render: (item) => {
-              const student = students.find(
-                (entry) =>
-                  Number(getRecordId(entry)) === Number(item.student_id)
-              );
-              return getStudentName(student) ?? "—";
+      <div className="ledger-sheet">
+        <div className="sheet-toolbar">
+          <div className="toolbar-group">
+            <label className="sr-only" htmlFor="registration-search">
+              Search registrations
+            </label>
+            <input
+              id="registration-search"
+              type="search"
+              className="search-input"
+              placeholder="Search student or exam"
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+            />
+            <label className="sr-only" htmlFor="registration-exam-filter">
+              Filter by examination
+            </label>
+            <select
+              id="registration-exam-filter"
+              className="filter-select"
+              value={examFilter}
+              onChange={(event) => setExamFilter(event.target.value)}
+            >
+              <option value="all">All examinations</option>
+              {exams.map((exam) => (
+                <option key={getExamId(exam)} value={getExamId(exam)}>
+                  {getExamName(exam)}
+                </option>
+              ))}
+            </select>
+          </div>
+          <span className="sheet-meta">
+            {visibleRegistrations.length} / {registrations.length} ENTRIES
+          </span>
+        </div>
+        <DataTable
+          caption="Examination registrations"
+          rows={visibleRegistrations}
+          emptyMessage={
+            registrations.length === 0
+              ? "No registrations found. Register a student for an examination."
+              : "No registrations match the current filters."
+          }
+          columns={[
+            {
+              key: "registration_id",
+              label: "Reg. ID",
+              render: (item) => item.registration_id ?? item.id ?? "—",
             },
-          },
-          {
-            key: "exam_id",
-            label: "Exam ID",
-            render: (item) => item.exam_id ?? "—",
-          },
-          {
-            key: "actions",
-            label: "Actions",
-            render: (item) => {
-              const registrationId = item.registration_id ?? item.id;
-              const isDeleting =
-                Number(deletingRegistrationId) === Number(registrationId);
+            {
+              key: "student",
+              label: "Student",
+              render: (item) => {
+                const student = students.find(
+                  (entry) => Number(getRecordId(entry)) === Number(item.student_id)
+                );
+                return (
+                  <>
+                    <strong>{getStudentName(student) ?? "—"}</strong>
+                    <span className="cell-subline">Student #{item.student_id}</span>
+                  </>
+                );
+              },
+            },
+            {
+              key: "exam",
+              label: "Examination",
+              render: (item) => {
+                const exam = exams.find(
+                  (entry) => Number(getExamId(entry)) === Number(item.exam_id)
+                );
+                return (
+                  <>
+                    <strong>{getExamName(exam) ?? `Exam #${item.exam_id}`}</strong>
+                    <span className="cell-subline">Exam #{item.exam_id}</span>
+                  </>
+                );
+              },
+            },
+            {
+              key: "actions",
+              label: "Actions",
+              render: (item) => (
+                <div className="table-actions">
+                  <button
+                    type="button"
+                    className="danger-button small-button"
+                    onClick={() => setDeleteTarget(item)}
+                    disabled={deleting}
+                  >
+                    Remove
+                  </button>
+                </div>
+              ),
+            },
+          ]}
+        />
+      </div>
 
-              return (
-                <button
-                  type="button"
-                  className="danger-button small-button"
-                  onClick={() => handleDeleteRegistration(item)}
-                  disabled={deletingRegistrationId !== null}
-                >
-                  {isDeleting ? "Deleting..." : "Delete"}
-                </button>
-              );
-            },
-          },
-        ]}
+      <ConfirmDialog
+        open={Boolean(deleteTarget)}
+        title="Remove registration?"
+        message={`Remove registration #${
+          deleteTarget?.registration_id ?? deleteTarget?.id
+        } for student #${deleteTarget?.student_id} on exam #${
+          deleteTarget?.exam_id
+        }?`}
+        confirmLabel="Remove registration"
+        busy={deleting}
+        onConfirm={performDelete}
+        onCancel={() => setDeleteTarget(null)}
       />
     </section>
   );

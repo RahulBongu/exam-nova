@@ -1,19 +1,74 @@
-import { useState } from "react";
-import { getStudentExamResult } from "../../api";
-import { StatCard } from "../../components/common";
+import { useEffect, useState } from "react";
+import { getMyRegistrations, getStudentExamResult } from "../../api";
+import { getList } from "../../lib/utils";
+import {
+  EmptyState,
+  InlineAlert,
+  SkeletonRows,
+  StatCard,
+  StatusBadge,
+} from "../../components/common";
+import { Icon } from "../../components/icons";
+
+function formatStudentResultDate(value) {
+  if (!value) return "—";
+  const date = new Date(value);
+  return Number.isNaN(date.getTime())
+    ? String(value)
+    : date.toLocaleString("en-IN");
+}
 
 export function StudentResultsPage() {
-  const [examId, setExamId] = useState("3");
+  const [registrations, setRegistrations] = useState([]);
+  const [loadingList, setLoadingList] = useState(true);
+  const [listError, setListError] = useState("");
+  const [examId, setExamId] = useState("");
   const [result, setResult] = useState(null);
   const [loadingResult, setLoadingResult] = useState(false);
   const [resultError, setResultError] = useState("");
 
+  function applyRegistrations(response) {
+    const list = getList(response, ["registrations", "data"]);
+    setRegistrations(list);
+    setExamId((previous) => previous || (list[0] ? String(list[0].exam_id) : ""));
+  }
+
+  function loadRegistrations() {
+    setLoadingList(true);
+    setListError("");
+    getMyRegistrations()
+      .then(applyRegistrations)
+      .catch((error) =>
+        setListError(error.message || "Unable to load your registered examinations.")
+      )
+      .finally(() => setLoadingList(false));
+  }
+
+  useEffect(() => {
+    let cancelled = false;
+    getMyRegistrations()
+      .then((response) => {
+        if (!cancelled) applyRegistrations(response);
+      })
+      .catch((error) => {
+        if (!cancelled)
+          setListError(
+            error.message || "Unable to load your registered examinations."
+          );
+      })
+      .finally(() => {
+        if (!cancelled) setLoadingList(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   async function loadStudentResult(event) {
     event.preventDefault();
-
     const numericExamId = Number(examId);
     if (!Number.isInteger(numericExamId) || numericExamId <= 0) {
-      setResultError("Enter a valid examination ID.");
+      setResultError("Select one of your registered examinations.");
       setResult(null);
       return;
     }
@@ -29,7 +84,7 @@ export function StudentResultsPage() {
       const message = error.message || "Unable to load your examination result.";
       setResultError(
         message.toLowerCase().includes("not been published")
-          ? "Your examination result has not been published by the administrator yet. Please check again later."
+          ? "Your result has not been published by the administrator yet. Please check again later."
           : message
       );
     } finally {
@@ -37,65 +92,126 @@ export function StudentResultsPage() {
     }
   }
 
-  function formatStudentResultDate(value) {
-    if (!value) return "—";
-    const date = new Date(value);
-    return Number.isNaN(date.getTime())
-      ? String(value)
-      : date.toLocaleString("en-IN");
-  }
-
   return (
     <section>
-      <div className="table-container">
-        <h2>My Examination Results</h2>
-        <p>Enter the examination ID to view your own online examination result.</p>
+      <div className="ledger-sheet">
+        <div className="sheet-header">
+          <h3>My examination results</h3>
+          <span className="sheet-meta">PUBLISHED RESULTS ONLY</span>
+        </div>
+        <div className="sheet-body">
+          {listError && (
+            <InlineAlert
+              tone="error"
+              action={
+                <button
+                  type="button"
+                  className="secondary-button small-button"
+                  onClick={loadRegistrations}
+                >
+                  Retry
+                </button>
+              }
+            >
+              {listError}
+            </InlineAlert>
+          )}
 
-        <form
-          onSubmit={loadStudentResult}
-          style={{ display: "flex", flexWrap: "wrap", gap: "10px", marginTop: "18px" }}
-        >
-          <label htmlFor="student-result-exam-id" style={{ width: "100%", fontWeight: "600" }}>
-            Examination ID
-          </label>
-          <input
-            id="student-result-exam-id"
-            type="number"
-            min="1"
-            value={examId}
-            onChange={(event) => setExamId(event.target.value)}
-            required
-            style={{ padding: "10px", border: "1px solid var(--rule-strong)", borderRadius: "6px", maxWidth: "220px" }}
-          />
-          <button type="submit" className="primary-button" disabled={loadingResult}>
-            {loadingResult ? "Loading Result..." : "View My Result"}
-          </button>
-        </form>
+          {loadingList ? (
+            <SkeletonRows rows={2} label="Loading registered examinations" />
+          ) : registrations.length === 0 ? (
+            <EmptyState
+              icon="results"
+              title="No registered examinations"
+              message="Results appear here after you are registered for an online examination and an administrator publishes them."
+            />
+          ) : (
+            <form onSubmit={loadStudentResult}>
+              <div className="form-group">
+                <label htmlFor="student-result-exam-id">Registered examination</label>
+                <select
+                  id="student-result-exam-id"
+                  value={examId}
+                  onChange={(event) => {
+                    setExamId(event.target.value);
+                    setResult(null);
+                    setResultError("");
+                  }}
+                  required
+                >
+                  <option value="">Select an examination</option>
+                  {registrations.map((registration) => (
+                    <option
+                      key={registration.registration_id ?? registration.exam_id}
+                      value={registration.exam_id}
+                    >
+                      #{registration.exam_id} ·{" "}
+                      {registration.exam_name || `Examination ${registration.exam_id}`}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div className="button-row">
+                <button
+                  type="submit"
+                  className="primary-button"
+                  disabled={loadingResult || !examId}
+                >
+                  <Icon name="results" size={15} />
+                  {loadingResult ? "Loading result..." : "View my result"}
+                </button>
+              </div>
+            </form>
+          )}
 
-        {resultError && (
-          <p role="alert" style={{ color: "var(--danger-text)", marginTop: "16px" }}>
-            {resultError}
-          </p>
-        )}
+          {resultError && <InlineAlert tone="warning">{resultError}</InlineAlert>}
+        </div>
       </div>
 
       {result && (
-        <div className="table-container" style={{ marginTop: "20px" }}>
-          <h2>{result.exam_name || `Examination ${result.exam_id}`}</h2>
-          <p><strong>Exam ID:</strong> {result.exam_id}</p>
-          <p><strong>Student ID:</strong> {result.student_id}</p>
-
-          <div className="stats-grid" style={{ marginTop: "18px" }}>
-            <StatCard title="Marks Obtained" value={result.score ?? "—"} icon="🏆" description="Your score" />
-            <StatCard title="Total Marks" value={result.total_marks ?? "—"} icon="📝" description="Maximum marks" />
-            <StatCard title="Percentage" value={result.percentage == null ? "—" : `${result.percentage}%`} icon="📊" description="Your result" />
-            <StatCard title="Status" value={result.status || "—"} icon="📋" description="Attempt status" />
+        <div className="ledger-sheet">
+          <div className="sheet-header">
+            <h3>{result.exam_name || `Examination ${result.exam_id}`}</h3>
+            <StatusBadge tone="success" icon="check">
+              {result.status || "PUBLISHED"}
+            </StatusBadge>
           </div>
-
-          <div style={{ marginTop: "18px" }}>
-            <p><strong>Started At:</strong> {formatStudentResultDate(result.started_at)}</p>
-            <p><strong>Submitted At:</strong> {formatStudentResultDate(result.submitted_at)}</p>
-            <p role="status" style={{ marginTop: "12px" }}>{result.message}</p>
+          <div className="sheet-body">
+            <p>
+              <strong>Exam ID:</strong> {result.exam_id} ·{" "}
+              <strong>Student ID:</strong> {result.student_id}
+            </p>
+            <div className="stats-grid">
+              <StatCard
+                title="Marks obtained"
+                value={result.score ?? "—"}
+                description="Your score"
+              />
+              <StatCard
+                title="Total marks"
+                value={result.total_marks ?? "—"}
+                description="Maximum marks"
+              />
+              <StatCard
+                title="Percentage"
+                value={
+                  result.percentage == null ? "—" : `${result.percentage}%`
+                }
+                description="Result percentage"
+              />
+              <StatCard
+                title="Status"
+                value={result.status || "—"}
+                description="Attempt status"
+              />
+            </div>
+            <p>
+              <strong>Started at:</strong> {formatStudentResultDate(result.started_at)} ·{" "}
+              <strong>Submitted at:</strong> {formatStudentResultDate(result.submitted_at)}
+            </p>
+            {result.message && (
+              <InlineAlert tone="info">{result.message}</InlineAlert>
+            )}
           </div>
         </div>
       )}

@@ -3,6 +3,18 @@ import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 import { getExamResults, updateResultPublication } from "../../api";
 import { getExamName, getExamId, getExamMode } from "../../lib/utils";
+import {
+  ConfirmDialog,
+  DataTable,
+  InlineAlert,
+  StatCard,
+  StatusBadge,
+} from "../../components/common";
+import { Icon } from "../../components/icons";
+
+function formatResultDate(value) {
+  return value ? new Date(value).toLocaleString() : "—";
+}
 
 export function OnlineResultsPage({ exams, registrations = [] }) {
   const onlineExams = (exams || []).filter(
@@ -15,28 +27,26 @@ export function OnlineResultsPage({ exams, registrations = [] }) {
   const [resultsError, setResultsError] = useState("");
   const [publicationMessage, setPublicationMessage] = useState("");
   const [publicationError, setPublicationError] = useState("");
+  const [exportError, setExportError] = useState("");
   const [updatingPublication, setUpdatingPublication] = useState(false);
+  const [confirmPublish, setConfirmPublish] = useState(null);
 
-  // Default to the first online exam until the user picks one. Derived
-  // during render instead of syncing state in an effect.
   const selectedExamId =
     selectedExamIdState ||
     (onlineExams.length > 0 ? String(getExamId(onlineExams[0])) : "");
 
   async function loadResults() {
     if (!selectedExamId) {
-      setResultsError("Please select an online examination.");
+      setResultsError("Select an online examination.");
       return;
     }
-
     try {
       setLoadingResults(true);
       setResultsError("");
       setPublicationMessage("");
       setPublicationError("");
-
-      const response = await getExamResults(Number(selectedExamId));
-      setResultsData(response);
+      setExportError("");
+      setResultsData(await getExamResults(Number(selectedExamId)));
     } catch (error) {
       setResultsData(null);
       setResultsError(error.message || "Unable to load examination results.");
@@ -45,36 +55,26 @@ export function OnlineResultsPage({ exams, registrations = [] }) {
     }
   }
 
-  async function handlePublicationChange(published) {
-    if (!selectedExamId) return;
-
+  async function performPublicationChange() {
+    const published = confirmPublish;
+    if (!selectedExamId || published == null) return;
     const action = published ? "publish" : "unpublish";
-    const confirmed = window.confirm(
-      `Are you sure you want to ${action} the results for this examination?`
-    );
-
-    if (!confirmed) return;
-
+    setUpdatingPublication(true);
+    setPublicationMessage("");
+    setPublicationError("");
+    setConfirmPublish(null);
     try {
-      setUpdatingPublication(true);
-      setPublicationMessage("");
-      setPublicationError("");
-
       const response = await updateResultPublication(
         Number(selectedExamId),
         published
       );
-
       setPublicationMessage(
         response.message ||
           (published
             ? "Examination results published successfully."
             : "Examination results unpublished successfully.")
       );
-
-      // Refresh from the backend so the displayed status reflects the database.
-      const refreshedResults = await getExamResults(Number(selectedExamId));
-      setResultsData(refreshedResults);
+      setResultsData(await getExamResults(Number(selectedExamId)));
     } catch (error) {
       setPublicationError(
         error.message || `Unable to ${action} examination results.`
@@ -84,58 +84,41 @@ export function OnlineResultsPage({ exams, registrations = [] }) {
     }
   }
 
-  const results = Array.isArray(resultsData?.results)
-    ? resultsData.results
-    : [];
+  const results = Array.isArray(resultsData?.results) ? resultsData.results : [];
   const resultsPublished = Boolean(resultsData?.results_published);
-
-  // Calculate these cards from the registration list and returned attempts.
-  // This avoids depending on summary-property names that may differ in the API.
-  const examRegistrationRows = (Array.isArray(registrations) ? registrations : [])
-    .filter(
-      (registration) =>
-        Number(registration.exam_id) === Number(selectedExamId)
-    );
-
   const registeredStudentIds = new Set(
-    examRegistrationRows
-      .map((registration) => Number(registration.student_id))
-      .filter((studentId) => Number.isFinite(studentId) && studentId > 0)
+    registrations
+      .filter((r) => Number(r.exam_id) === Number(selectedExamId))
+      .map((r) => Number(r.student_id))
+      .filter((id) => Number.isFinite(id) && id > 0)
   );
-
-  const submittedStudentIds = new Set(
-    results
-      .filter((result) => {
-        const status = String(result.status ?? "").trim().toUpperCase();
-        return status === "SUBMITTED" || Boolean(result.submitted_at);
-      })
-      .map((result) => Number(result.student_id))
-      .filter((studentId) => Number.isFinite(studentId) && studentId > 0)
-  );
-
+  const submittedCount = results.filter((r) => {
+    const status = String(r.status ?? "").trim().toUpperCase();
+    return (
+      (status === "SUBMITTED" || Boolean(r.submitted_at)) &&
+      registeredStudentIds.has(Number(r.student_id))
+    );
+  }).length;
   const totalRegistered = registeredStudentIds.size;
-  const submittedCount = [...submittedStudentIds].filter((studentId) =>
-    registeredStudentIds.has(studentId)
-  ).length;
   const pendingCount = Math.max(0, totalRegistered - submittedCount);
-
   const submissionRate =
     totalRegistered > 0
       ? ((submittedCount / totalRegistered) * 100).toFixed(1)
       : "0.0";
 
-  function formatResultDate(value) {
-    if (!value) return "—";
-
-    return new Date(value).toLocaleString();
+  function handleExport(action) {
+    setExportError("");
+    try {
+      if (!resultsData || results.length === 0) {
+        throw new Error("No results available to export.");
+      }
+      action();
+    } catch (error) {
+      setExportError(error.message || "Unable to export results.");
+    }
   }
 
   function downloadResultsCSV() {
-    if (!resultsData || results.length === 0) {
-      alert("No results available to export.");
-      return;
-    }
-
     const headers = [
       "Student ID",
       "Register Number",
@@ -148,7 +131,6 @@ export function OnlineResultsPage({ exams, registrations = [] }) {
       "Started At",
       "Submitted At",
     ];
-
     const rows = results.map((result) => [
       result.student_id,
       result.register_number,
@@ -161,21 +143,14 @@ export function OnlineResultsPage({ exams, registrations = [] }) {
       formatResultDate(result.started_at),
       formatResultDate(result.submitted_at),
     ]);
-
-    const escapeCSV = (value) =>
-      `"${String(value ?? "").replace(/"/g, '""')}"`;
-
-    const csvContent = [
-      headers.map(escapeCSV).join(","),
-      ...rows.map((row) => row.map(escapeCSV).join(",")),
-    ].join("\n");
-
-    const blob = new Blob(["\uFEFF" + csvContent], {
-      type: "text/csv;charset=utf-8;",
-    });
-    const url = URL.createObjectURL(blob);
+    const escapeCSV = (value) => `"${String(value ?? "").replace(/"/g, '""')}"`;
+    const csvContent = [headers, ...rows]
+      .map((row) => row.map(escapeCSV).join(","))
+      .join("\r\n");
+    const url = URL.createObjectURL(
+      new Blob(["\uFEFF" + csvContent], { type: "text/csv;charset=utf-8;" })
+    );
     const link = document.createElement("a");
-
     link.href = url;
     link.download = `ExamNova_Results_Exam_${selectedExamId}.csv`;
     document.body.appendChild(link);
@@ -185,11 +160,6 @@ export function OnlineResultsPage({ exams, registrations = [] }) {
   }
 
   function downloadResultsPDF() {
-    if (!resultsData || results.length === 0) {
-      alert("No results available to export.");
-      return;
-    }
-
     const doc = new jsPDF({ orientation: "landscape" });
     doc.setFontSize(18);
     doc.text("ExamNova - Online Examination Results", 14, 18);
@@ -205,7 +175,6 @@ export function OnlineResultsPage({ exams, registrations = [] }) {
       14,
       41
     );
-
     autoTable(doc, {
       startY: 49,
       head: [[
@@ -233,199 +202,197 @@ export function OnlineResultsPage({ exams, registrations = [] }) {
         formatResultDate(result.submitted_at),
       ]),
       styles: { fontSize: 7, cellPadding: 2 },
-      headStyles: { fillColor: [37, 99, 235] },
+      headStyles: { fillColor: [14, 90, 73] },
       margin: { left: 10, right: 10 },
     });
-
     doc.save(`ExamNova_Results_Exam_${selectedExamId}.pdf`);
   }
 
   return (
-    <div className="page-content">
-      <div className="page-heading">
-        <div>
-          <h2>Online Examination Results</h2>
-          <p>View student-wise online examination performance.</p>
+    <section>
+      <div className="ledger-sheet">
+        <div className="sheet-header">
+          <h3>Online examination results</h3>
+          <span className="sheet-meta">REVIEW &amp; PUBLICATION</span>
         </div>
-      </div>
-
-      <div className="card">
-        <h3>Select Examination</h3>
-
-        <div className="form-group">
-          <label htmlFor="online-results-exam">
-            Online Examination
-          </label>
-
-          <select
-            id="online-results-exam"
-            value={selectedExamId}
-            onChange={(e) => {
-              setSelectedExamId(e.target.value);
-              setResultsData(null);
-              setResultsError("");
-              setPublicationMessage("");
-              setPublicationError("");
-            }}
-          >
-            <option value="">Select an examination</option>
-
-            {onlineExams.map((exam) => (
-              <option
-                key={getExamId(exam)}
-                value={getExamId(exam)}
-              >
-                {getExamName(exam)} (ID: {getExamId(exam)})
-              </option>
-            ))}
-          </select>
-        </div>
-
-        <button
-          type="button"
-          onClick={loadResults}
-          disabled={!selectedExamId || loadingResults || updatingPublication}
-        >
-          {loadingResults ? "Loading Results..." : "Load Results"}
-        </button>
-      </div>
-
-      {resultsError && (
-        <div className="error-message" role="alert">{resultsError}</div>
-      )}
-
-      {publicationMessage && (
-        <p role="status" style={{ color: "var(--accent)", marginTop: "14px" }}>
-          {publicationMessage}
-        </p>
-      )}
-
-      {publicationError && (
-        <p role="alert" style={{ color: "var(--danger-text)", marginTop: "14px" }}>
-          {publicationError}
-        </p>
-      )}
-
-      {resultsData && (
-        <>
-          <div className="card" style={{ marginTop: "18px" }}>
-            <h3>Result Publication Management</h3>
-            <p>
-              <strong>Publication Status: </strong>
-              <span
-                style={{
-                  display: "inline-block",
-                  padding: "5px 10px",
-                  borderRadius: "6px",
-                  fontWeight: "600",
-                  color: resultsPublished ? "var(--accent)" : "var(--warning-text)",
-                  background: resultsPublished ? "var(--accent-soft)" : "var(--warning-bg)",
-                }}
-              >
-                {resultsPublished ? "PUBLISHED" : "UNPUBLISHED"}
-              </span>
-            </p>
-            <p>
-              {resultsPublished
-                ? "Students can view their submitted results."
-                : "Students cannot view their scores until you publish the results."}
-            </p>
+        <div className="sheet-body">
+          <div className="form-group">
+            <label htmlFor="online-results-exam">Examination</label>
+            <select
+              id="online-results-exam"
+              value={selectedExamId}
+              onChange={(event) => {
+                setSelectedExamId(event.target.value);
+                setResultsData(null);
+                setResultsError("");
+                setPublicationMessage("");
+                setPublicationError("");
+                setExportError("");
+              }}
+            >
+              <option value="">Select an examination</option>
+              {onlineExams.map((exam) => (
+                <option key={getExamId(exam)} value={getExamId(exam)}>
+                  {getExamName(exam)} (ID: {getExamId(exam)})
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="button-row">
             <button
               type="button"
               className="primary-button"
-              onClick={() => handlePublicationChange(!resultsPublished)}
-              disabled={updatingPublication || loadingResults}
+              onClick={loadResults}
+              disabled={!selectedExamId || loadingResults || updatingPublication}
             >
-              {updatingPublication
-                ? "Updating Publication..."
-                : resultsPublished
-                  ? "Unpublish Results"
-                  : "Publish Results"}
+              <Icon name="results" size={15} />
+              {loadingResults ? "Loading results..." : "Load results"}
             </button>
           </div>
+          {onlineExams.length === 0 && (
+            <InlineAlert tone="info">
+              No online examinations are currently available.
+            </InlineAlert>
+          )}
+          {resultsError && <InlineAlert tone="error">{resultsError}</InlineAlert>}
+        </div>
+      </div>
 
-          <div className="stats-grid">
-            <div className="stat-card">
-              <h3>Total Registered</h3>
-              <h2>{totalRegistered}</h2>
+      {publicationMessage && (
+        <InlineAlert tone="success">{publicationMessage}</InlineAlert>
+      )}
+      {publicationError && (
+        <InlineAlert tone="error">{publicationError}</InlineAlert>
+      )}
+      {exportError && <InlineAlert tone="error">{exportError}</InlineAlert>}
+
+      {resultsData && (
+        <>
+          <div className="ledger-sheet">
+            <div className="sheet-header">
+              <h3>Result publication</h3>
+              <StatusBadge tone={resultsPublished ? "success" : "warning"}>
+                {resultsPublished ? "Published" : "Unpublished"}
+              </StatusBadge>
             </div>
-
-            <div className="stat-card">
-              <h3>Submitted</h3>
-              <h2>{submittedCount}</h2>
-            </div>
-
-            <div className="stat-card">
-              <h3>Pending</h3>
-              <h2>{pendingCount}</h2>
-            </div>
-
-            <div className="stat-card">
-              <h3>Submission Rate</h3>
-              <h2>{submissionRate}%</h2>
+            <div className="sheet-body">
+              <p>
+                {resultsPublished
+                  ? "Students can view their submitted results for this examination."
+                  : "Results are hidden from students until you publish them."}
+              </p>
+              <button
+                type="button"
+                className={resultsPublished ? "secondary-button" : "primary-button"}
+                onClick={() => setConfirmPublish(!resultsPublished)}
+                disabled={updatingPublication || loadingResults}
+              >
+                <Icon name={resultsPublished ? "arrowLeft" : "check"} size={15} />
+                {updatingPublication
+                  ? "Updating publication..."
+                  : resultsPublished
+                    ? "Unpublish results"
+                    : "Publish results"}
+              </button>
             </div>
           </div>
 
-          <div className="card">
-            <h3>{resultsData.exam_name} — Student Results</h3>
+          <div className="stats-grid" aria-label="Submission summary">
+            <StatCard title="Total registered" value={totalRegistered} />
+            <StatCard title="Submitted" value={submittedCount} />
+            <StatCard title="Pending" value={pendingCount} />
+            <StatCard title="Submission rate" value={`${submissionRate}%`} />
+          </div>
 
-            <div style={{ display: "flex", flexWrap: "wrap", gap: "10px", margin: "12px 0" }}>
-              <button type="button" onClick={downloadResultsCSV} disabled={results.length === 0}>
-                Download CSV
-              </button>
-              <button type="button" onClick={downloadResultsPDF} disabled={results.length === 0}>
-                Download PDF
-              </button>
+          <div className="ledger-sheet">
+            <div className="sheet-header">
+              <h3>{resultsData.exam_name} · student results</h3>
+              <span className="sheet-meta">{results.length} RECORDS</span>
             </div>
-
-            {results.length === 0 ? (
-              <p>No student results are available.</p>
-            ) : (
-              <div className="table-container">
-                <table>
-                  <thead>
-                    <tr>
-                      <th>Student ID</th>
-                      <th>Register Number</th>
-                      <th>Student Name</th>
-                      <th>Attempt ID</th>
-                      <th>Score</th>
-                      <th>Total Marks</th>
-                      <th>Percentage</th>
-                      <th>Status</th>
-                      <th>Started At</th>
-                      <th>Submitted At</th>
-                    </tr>
-                  </thead>
-
-                  <tbody>
-                    {results.map((result) => (
-                      <tr key={result.attempt_id}>
-                        <td>{result.student_id}</td>
-                        <td>{result.register_number}</td>
-                        <td>{result.student_name}</td>
-                        <td>{result.attempt_id}</td>
-                        <td>{result.score}</td>
-                        <td>{result.total_marks}</td>
-                        <td>{result.percentage}%</td>
-                        <td>{result.status}</td>
-                        <td>{formatResultDate(result.started_at)}</td>
-                        <td>{formatResultDate(result.submitted_at)}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+            <div className="sheet-body">
+              <div className="button-row">
+                <button
+                  type="button"
+                  className="secondary-button small-button"
+                  onClick={() => handleExport(downloadResultsCSV)}
+                  disabled={results.length === 0}
+                >
+                  <Icon name="clipboard" size={14} />
+                  Download CSV
+                </button>
+                <button
+                  type="button"
+                  className="secondary-button small-button"
+                  onClick={() => handleExport(downloadResultsPDF)}
+                  disabled={results.length === 0}
+                >
+                  <Icon name="clipboard" size={14} />
+                  Download PDF
+                </button>
               </div>
-            )}
+              <DataTable
+                caption="Student results for selected online examination"
+                rows={results}
+                emptyMessage="No student results are available for this examination."
+                columns={[
+                  { key: "student_id", label: "Student ID" },
+                  { key: "register_number", label: "Register no." },
+                  { key: "student_name", label: "Student name" },
+                  { key: "attempt_id", label: "Attempt ID" },
+                  { key: "score", label: "Score" },
+                  { key: "total_marks", label: "Total" },
+                  {
+                    key: "percentage",
+                    label: "Percentage",
+                    render: (row) =>
+                      row.percentage == null ? "—" : `${row.percentage}%`,
+                  },
+                  {
+                    key: "status",
+                    label: "Status",
+                    render: (row) => (
+                      <StatusBadge
+                        tone={
+                          String(row.status ?? "").toUpperCase() === "SUBMITTED"
+                            ? "success"
+                            : "neutral"
+                        }
+                      >
+                        {row.status ?? "—"}
+                      </StatusBadge>
+                    ),
+                  },
+                  {
+                    key: "started_at",
+                    label: "Started at",
+                    render: (row) => formatResultDate(row.started_at),
+                  },
+                  {
+                    key: "submitted_at",
+                    label: "Submitted at",
+                    render: (row) => formatResultDate(row.submitted_at),
+                  },
+                ]}
+              />
+            </div>
           </div>
         </>
       )}
 
-      {onlineExams.length === 0 && (
-        <div className="card">
-          <p>No online examinations are currently available.</p>
-        </div>
-      )}
-    </div>
+      <ConfirmDialog
+        open={confirmPublish !== null}
+        title={confirmPublish ? "Publish results?" : "Unpublish results?"}
+        message={
+          confirmPublish
+            ? "Students will be able to view their results for this examination. Make sure all attempts and marks are final."
+            : "Students will no longer be able to view their results until you publish them again."
+        }
+        confirmLabel={confirmPublish ? "Publish results" : "Unpublish results"}
+        tone="primary"
+        busy={updatingPublication}
+        onConfirm={performPublicationChange}
+        onCancel={() => setConfirmPublish(null)}
+      />
+    </section>
   );
 }

@@ -13,12 +13,18 @@ export function SeatingPage({ assignments, rooms, students }) {
       <h2>Visual Seating Chart</h2>
       <p>Room-wise seating allocation for your examination.</p>
 
-      <div className="seat-legend">
-        <span>
-          <span className="legend-square assigned-square" /> Assigned
+      <div className="legend-list" aria-label="Seat legend">
+        <span className="legend-item">
+          <span className="legend-mark legend-mark--assigned" aria-hidden="true">
+            ✓
+          </span>
+          Assigned
         </span>
-        <span>
-          <span className="legend-square empty-square" /> Empty
+        <span className="legend-item">
+          <span className="legend-mark" aria-hidden="true">
+            ·
+          </span>
+          Empty
         </span>
       </div>
 
@@ -97,11 +103,14 @@ export function SeatingPage({ assignments, rooms, students }) {
                       <strong>
                         {roomName} - {seatNumber}
                       </strong>
+                      <span className="seat-state">
+                        {assignment ? "✓ Assigned" : "· Empty"}
+                      </span>
                       <span>
                         {assignment
                           ? getStudentName(student) ??
                             `Student ${assignment.student_id}`
-                          : "Empty"}
+                          : "No student"}
                       </span>
                       {assignment && (
                         <small>ID: {assignment.student_id}</small>
@@ -117,11 +126,16 @@ export function SeatingPage({ assignments, rooms, students }) {
 
       {rooms.length === 0 && <p>No rooms available.</p>}
 
-      <h2 style={{ marginTop: "28px" }}>Seating Assignments</h2>
-      <p>
-        Total assigned: {assignments.length} | Total capacity: {totalCapacity} |
-        Empty seats: {Math.max(0, totalCapacity - assignments.length)}
-      </p>
+      <div className="sheet-toolbar">
+        <div>
+          <h3>Seating assignments</h3>
+          <p>
+            Total assigned: {assignments.length} · Total capacity: {totalCapacity} ·
+            Empty seats: {Math.max(0, totalCapacity - assignments.length)}
+          </p>
+        </div>
+        <span className="sheet-meta">ROOM-WISE ALLOCATION</span>
+      </div>
 
       <DataTable
         rows={assignments}

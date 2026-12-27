@@ -167,7 +167,7 @@ function SidebarShell({ heading, navigation, activePage, onNavigate, footerLabel
 
       <div className="sidebar-footer">
         <span>Examination Office</span>
-        <strong>2026</strong>
+        <strong>{new Date().getFullYear()}</strong>
       </div>
     </aside>
   );
@@ -210,6 +210,7 @@ export default function App() {
 
   const [currentUser, setCurrentUser] = useState(null);
   const [authLoading, setAuthLoading] = useState(true);
+  const [sessionError, setSessionError] = useState("");
 
   const [generatingSeating, setGeneratingSeating] = useState(false);
   const [seatingMessage, setSeatingMessage] = useState("");
@@ -304,6 +305,11 @@ export default function App() {
         }
       } catch (error) {
         console.error("Session validation error:", error);
+        if (!cancelled) {
+          setSessionError(
+            "Could not verify your session. Check that the server is running, then sign in again."
+          );
+        }
       } finally {
         if (!cancelled) {
           setAuthLoading(false);
@@ -664,7 +670,16 @@ export default function App() {
   }
 
   if (!currentUser) {
-    return <Login onLoginSuccess={handleLoginSuccess} />;
+    return (
+      <>
+        {sessionError && (
+          <div className="session-banner" role="alert">
+            {sessionError}
+          </div>
+        )}
+        <Login onLoginSuccess={handleLoginSuccess} />
+      </>
+    );
   }
 
   if (passwordChangeRequiredFor(currentUser)) {
