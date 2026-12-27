@@ -1,6 +1,15 @@
 # ExamNova v4 — Design Samples First Progress
 
-Stage: **Stage 2 — Building approved design on branch `ui-v4`**.
+Stage: **Stage 2 — Complete on branch `ui-v4`**.
+
+## Stage 2 phases completed
+- Phase 2 backend: `backend/insights.py` (admin-only `GET /dashboard/insights`), mounted in `backend/main.py`, tested in `backend/test_insights.py` (401/403/200 + live DB + empty DB zero-invented-values). Verified `seed_demo.py` `assert_local_database()` guard.
+- Phase 3 foundation: self-hosted `Space Grotesk` + `DM Sans` in `frontend/public/fonts/`, daylight frosted glassmorphism + dark-mode tokens (`tokens.css`), floating thin icon rail + top pill nav + snug group sub-nav + floating phone bottom bar (`layout.css`, `App.jsx`), circular mono neon `SeatGrid` without tick marks (`hall.css`), calm solid/matte exam mode (`exam.css`), frosted primitives (`primitives.css`, `pages.css`).
+- Phase 4 Today view: `components/charts/TodayCharts.jsx` (A-style diagonal-striped weekly bars + C-style hatched exam-day comparison band) and `DashboardPage.jsx` wired to real `GET /dashboard/insights` + `GET /dashboard/summary` (5s live attendance polling, 15s insights polling).
+- Phase 5 screens: restyled `Login.css` and `public/landing.html` (glassmorphism + circular mono neon seats + lazy Three.js disc hall scene); fixed `Attendance` exam-row spacing bug, `Analytics` auto-loading latest exam (including React StrictMode double-mount fix), `Students` initials avatars, `Super admin` / `Online` / `Offline` / `records` / `entries` sentence-case labels.
+- Phase 6 motion & verification: one-shot `240 ms` chart draw animations, `prefers-reduced-motion` honoured, `npm run lint` 0 errors/warnings, `npm run build` clean (`index-*.js` `135.64 kB` gzipped), `tests/verify_v4.py` passed (`8/8` light contrast, `8/8` dark contrast after fixing dark present-seat specificity, `0` horizontal overflow at `360px`, `Ctrl+K` palette, Attendance flex gap, calm opaque Exam Mode with zero chrome/backdrop, keyboard-only `B` + `ArrowRight` answering).
+- Phase 7 docs: rewrote `DESIGN.md` and `PRODUCT.md`.
+- Hook suppression disclosed: `.impeccable/config.json` ignores `overused-font` for `"Space Grotesk"` (explicitly selected by user as `f4 + c1`).
 
 ## Approved choice (exact user selections)
 - Direction mix: **B (Pastel sunrise base)** + **A bar graph** (striped teal/lime weekly attendance) + **C attendance gauge** (hatched exam-day comparison band) + **circular mono neon (`#C6F432`) hall seat grid with no tick marks**.

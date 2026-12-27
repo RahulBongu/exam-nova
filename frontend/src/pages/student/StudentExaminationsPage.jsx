@@ -176,12 +176,13 @@ export function StudentExaminationsPage({ onStartExam }) {
               label: "Mode",
               render: (item) => {
                 const mode = String(item.mode ?? item.exam_mode ?? "").toUpperCase();
+                const label = mode === "ONLINE" ? "Online" : mode === "OFFLINE" ? "Offline" : mode || "Unspecified";
                 return (
                   <StatusBadge
-                    tone={mode === "ONLINE" ? "success" : "warning"}
+                    tone={mode === "ONLINE" ? "info" : "warning"}
                     icon={mode === "ONLINE" ? "online" : "rooms"}
                   >
-                    {mode || "Unspecified"}
+                    {label}
                   </StatusBadge>
                 );
               },
@@ -193,25 +194,31 @@ export function StudentExaminationsPage({ onStartExam }) {
                 const mode = String(item.mode ?? item.exam_mode ?? "").toUpperCase();
                 if (mode !== "ONLINE") {
                   return (
-                    <StatusBadge tone="neutral" icon="seating">
-                      Offline hall
-                    </StatusBadge>
+                    <div className="cell-actions">
+                      <StatusBadge tone="neutral" icon="seating">
+                        Offline hall
+                      </StatusBadge>
+                    </div>
                   );
                 }
                 const isSubmitted = submittedExamIds.includes(Number(item.exam_id));
-                return isSubmitted ? (
-                  <StatusBadge tone="success" icon="check">
-                    Completed
-                  </StatusBadge>
-                ) : (
-                  <button
-                    type="button"
-                    className="primary-button small-button"
-                    onClick={() => onStartExam(item)}
-                  >
-                    Start exam
-                    <Icon name="arrowRight" size={14} />
-                  </button>
+                return (
+                  <div className="cell-actions">
+                    {isSubmitted ? (
+                      <StatusBadge tone="success" icon="check">
+                        Completed
+                      </StatusBadge>
+                    ) : (
+                      <button
+                        type="button"
+                        className="primary-button small-button"
+                        onClick={() => onStartExam(item)}
+                      >
+                        Start exam
+                        <Icon name="arrowRight" size={14} />
+                      </button>
+                    )}
+                  </div>
                 );
               },
             },

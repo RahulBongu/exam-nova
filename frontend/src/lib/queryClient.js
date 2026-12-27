@@ -18,6 +18,7 @@ export const queryClient = new QueryClient({
 
 export const queryKeys = {
   summary: ["dashboard", "summary"],
+  insights: ["dashboard", "insights"],
   students: ["students"],
   exams: ["exams"],
   rooms: ["rooms"],

@@ -85,28 +85,44 @@ const StudentResultsPage = lazyNamed("studentResults", "StudentResultsPage");
 const StudentProfilePage = lazyNamed("studentProfile", "StudentProfilePage");
 
 const ADMIN_NAV = [
-  { to: "/", label: "Today", icon: "dashboard", group: "Overview", prefetch: "dashboard", end: true },
-  { to: "/students", label: "Students", icon: "students", group: "People and schedule", prefetch: "students" },
-  { to: "/exams", label: "Exams", icon: "exams", group: "People and schedule", prefetch: "exams" },
-  { to: "/rooms", label: "Rooms", icon: "rooms", group: "People and schedule", prefetch: "rooms" },
-  { to: "/registrations", label: "Registrations", icon: "registrations", group: "People and schedule", prefetch: "registrations" },
-  { to: "/seating", label: "Hall map", icon: "seating", group: "Halls and attendance", prefetch: "seating" },
-  { to: "/qr-codes", label: "QR hall cards", icon: "qr", group: "Halls and attendance", prefetch: "qrCodes" },
-  { to: "/qr-verification", label: "Scan QR", icon: "scan", group: "Halls and attendance", prefetch: "qrVerification" },
-  { to: "/attendance", label: "Attendance", icon: "attendance", group: "Halls and attendance", prefetch: "attendance" },
-  { to: "/online-exams", label: "Online papers", icon: "online", group: "Online and results", prefetch: "onlineExam" },
-  { to: "/online-results", label: "Results", icon: "results", group: "Online and results", prefetch: "onlineResults" },
-  { to: "/analytics", label: "Analytics", icon: "analytics", group: "Online and results", prefetch: "analytics" },
-  { to: "/admins", label: "Admins", icon: "admin", group: "Administration", prefetch: "admins", superOnly: true },
+  { to: "/", label: "Today", icon: "dashboard", group: "Today", prefetch: "dashboard", end: true },
+  { to: "/students", label: "Students", icon: "students", group: "People", prefetch: "students" },
+  { to: "/registrations", label: "Registrations", icon: "registrations", group: "People", prefetch: "registrations" },
+  { to: "/admins", label: "Admins", icon: "admin", group: "People", prefetch: "admins", superOnly: true },
+  { to: "/exams", label: "Exams", icon: "exams", group: "Exams", prefetch: "exams" },
+  { to: "/online-exams", label: "Online papers", icon: "online", group: "Exams", prefetch: "onlineExam" },
+  { to: "/rooms", label: "Rooms", icon: "rooms", group: "Exams", prefetch: "rooms" },
+  { to: "/seating", label: "Hall map", icon: "seating", group: "Halls", prefetch: "seating" },
+  { to: "/qr-codes", label: "QR cards", icon: "qr", group: "Halls", prefetch: "qrCodes" },
+  { to: "/qr-verification", label: "Scan QR", icon: "scan", group: "Halls", prefetch: "qrVerification" },
+  { to: "/attendance", label: "Attendance", icon: "attendance", group: "Halls", prefetch: "attendance" },
+  { to: "/online-results", label: "Results", icon: "results", group: "Insights", prefetch: "onlineResults" },
+  { to: "/analytics", label: "Analytics", icon: "analytics", group: "Insights", prefetch: "analytics" },
 ];
 
-const ADMIN_MOBILE_PRIMARY = ["/", "/seating", "/qr-verification", "/attendance"];
+const GROUP_ICONS = {
+  Today: "dashboard",
+  People: "students",
+  Exams: "exams",
+  Halls: "seating",
+  Insights: "analytics",
+  "My exams": "exams",
+  "My results": "results",
+  Profile: "user",
+};
 
 const STUDENT_NAV = [
-  { to: "/student/exams", label: "My exams", icon: "exams", group: "Student portal", prefetch: "studentExams" },
-  { to: "/student/results", label: "My results", icon: "results", group: "Student portal", prefetch: "studentResults" },
-  { to: "/student/profile", label: "Profile", icon: "user", group: "Student portal", prefetch: "studentProfile" },
+  { to: "/student/exams", label: "My exams", icon: "exams", group: "My exams", prefetch: "studentExams" },
+  { to: "/student/results", label: "My results", icon: "results", group: "My results", prefetch: "studentResults" },
+  { to: "/student/profile", label: "Profile", icon: "user", group: "Profile", prefetch: "studentProfile" },
 ];
+
+function formatRoleLabel(role) {
+  if (role === "SUPER_ADMIN") return "Super admin";
+  if (role === "ADMIN") return "Admin";
+  if (role === "STUDENT") return "Student";
+  return role || "User";
+}
 
 function isAdminRole(user) {
   return user?.role === "ADMIN" || user?.role === "SUPER_ADMIN";
@@ -129,9 +145,9 @@ function prefetchRoute(key) {
   }
 }
 
-function PermissionDenied({ roleNeeded = "SUPER_ADMIN" }) {
+function PermissionDenied({ roleNeeded = "Super admin" }) {
   return (
-    <section className="page-placeholder" role="alert">
+    <section className="page-placeholder glass-card" role="alert">
       <Icon name="admin" size={28} />
       <h2>Permission denied</h2>
       <p>This area requires {roleNeeded} access. Contact the examination controller if you need permission.</p>
@@ -168,40 +184,20 @@ function StudentExamRoute() {
 function AppShell({
   currentUser,
   navItems,
-  mobilePrimaryPaths,
   onLogout,
   onOpenPalette,
   children,
 }) {
   const location = useLocation();
-  const [collapsed, setCollapsed] = useState(() => {
-    try {
-      return localStorage.getItem("examnova_sidebar_collapsed") === "1";
-    } catch {
-      return false;
-    }
-  });
   const [moreOpen, setMoreOpen] = useState(false);
-
-  const toggleCollapsed = () => {
-    setCollapsed((prev) => {
-      const next = !prev;
-      try {
-        localStorage.setItem("examnova_sidebar_collapsed", next ? "1" : "0");
-      } catch {
-        // ignore
-      }
-      return next;
-    });
-  };
 
   const groups = useMemo(() => {
     const out = [];
     navItems.forEach((item) => {
-      const groupName = item.group || "Menu";
+      const groupName = item.group || item.label;
       let g = out.find((entry) => entry.name === groupName);
       if (!g) {
-        g = { name: groupName, items: [] };
+        g = { name: groupName, icon: GROUP_ICONS[groupName] || item.icon, items: [] };
         out.push(g);
       }
       g.items.push(item);
@@ -209,187 +205,228 @@ function AppShell({
     return out;
   }, [navItems]);
 
-  const primaryMobileItems = mobilePrimaryPaths
-    .map((p) => navItems.find((item) => item.to === p))
-    .filter(Boolean);
+  const activeGroup = useMemo(() => {
+    const found = groups.find((g) =>
+      g.items.some((item) =>
+        item.end ? location.pathname === item.to : location.pathname.startsWith(item.to)
+      )
+    );
+    return found || groups[0] || null;
+  }, [groups, location.pathname]);
 
   const pageTitle = titleForPath(location.pathname, navItems);
   const homePath = isAdminRole(currentUser) ? "/" : "/student/exams";
+  const isToday = location.pathname === "/";
+  const roleLabel = formatRoleLabel(currentUser?.role);
 
   return (
-    <div className={`app-layout${collapsed ? " sidebar-collapsed" : ""}`}>
-      <a href="#main-content" className="skip-link">
-        Skip to content
-      </a>
+    <>
+      <div className="glass-backdrop" aria-hidden="true" />
+      <div className="app-layout">
+        <a href="#main-content" className="skip-link">
+          Skip to content
+        </a>
 
-      <aside className="sidebar" aria-label="Primary navigation">
-        <div className="sidebar-top">
-          <NavLink to={homePath} className="brand" viewTransition>
-            <span className="brand-mark" aria-hidden="true">E</span>
-            <span className="brand-copy">
-              <strong>ExamNova</strong>
-              <span>{isAdminRole(currentUser) ? "Examination office" : "Student portal"}</span>
-            </span>
+        {/* Floating thin frosted icon rail (desktop) */}
+        <aside className="icon-rail" aria-label="Primary groups">
+          <NavLink to={homePath} className="rail-brand-mark" aria-label="ExamNova home" viewTransition>
+            E
           </NavLink>
-          <button
-            type="button"
-            className="sidebar-collapse-btn"
-            onClick={toggleCollapsed}
-            aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-            title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-          >
-            <Icon name="sidebar" size={16} />
-          </button>
-        </div>
+          {groups.map((group) => {
+            const first = group.items[0];
+            const isActive = activeGroup?.name === group.name;
+            return (
+              <NavLink
+                key={group.name}
+                to={first.to}
+                end={Boolean(first.end)}
+                viewTransition
+                className={`rail-btn${isActive ? " active" : ""}`}
+                onMouseEnter={() => prefetchRoute(first.prefetch)}
+                onFocus={() => prefetchRoute(first.prefetch)}
+                aria-label={group.name}
+                title={group.name}
+              >
+                <Icon name={group.icon} size={18} />
+              </NavLink>
+            );
+          })}
+          <span className="rail-spacer" aria-hidden="true" />
+          <div className="rail-theme-btn">
+            <ThemeToggle compact />
+          </div>
+        </aside>
 
-        <nav className="sidebar-nav" aria-label="Main menu">
-          {groups.map((group) => (
-            <div className="nav-group" key={group.name}>
-              <p className="nav-group-label">{group.name}</p>
-              {group.items.map((item) => (
+        <div className="main-content">
+          <header className="topbar">
+            <NavLink to={homePath} className="topbar-brand" viewTransition>
+              <span className="topbar-brand-mobile-mark" aria-hidden="true">E</span>
+              <span>ExamNova</span>
+            </NavLink>
+
+            <nav className="top-pill-nav" aria-label="Main navigation">
+              {groups.map((group) => {
+                const first = group.items[0];
+                const isActive = activeGroup?.name === group.name;
+                return (
+                  <NavLink
+                    key={group.name}
+                    to={first.to}
+                    end={Boolean(first.end)}
+                    viewTransition
+                    className={`top-pill${isActive ? " active" : ""}`}
+                    onMouseEnter={() => prefetchRoute(first.prefetch)}
+                    onFocus={() => prefetchRoute(first.prefetch)}
+                  >
+                    {group.name}
+                  </NavLink>
+                );
+              })}
+            </nav>
+
+            <div className="topbar-right">
+              {isAdminRole(currentUser) && (
+                <button
+                  type="button"
+                  className="palette-trigger"
+                  onClick={onOpenPalette}
+                  aria-label="Search pages, students, and exams"
+                >
+                  <Icon name="search" size={15} />
+                  <span className="palette-trigger-label">Search</span>
+                  <span className="kbd">Ctrl K</span>
+                </button>
+              )}
+
+              <button
+                type="button"
+                className="mobile-menu-trigger"
+                onClick={() => setMoreOpen(true)}
+                aria-label="Open menu"
+                aria-expanded={moreOpen}
+              >
+                <Icon name="menu" size={18} />
+              </button>
+
+              <div className="user-pill">
+                <span className="user-initial" aria-hidden="true">
+                  {(currentUser?.username || "U").charAt(0).toUpperCase()}
+                </span>
+                <div className="user-meta">
+                  <strong>{currentUser?.username || "User"}</strong>
+                  <span>{roleLabel}</span>
+                </div>
+                <button
+                  type="button"
+                  className="signout-pill"
+                  onClick={onLogout}
+                  aria-label="Sign out"
+                  title="Sign out"
+                >
+                  <Icon name="logout" size={16} />
+                </button>
+              </div>
+            </div>
+          </header>
+
+          {activeGroup && activeGroup.items.length > 1 && (
+            <nav className="sub-pill-nav" aria-label={`${activeGroup.name} pages`}>
+              {activeGroup.items.map((item) => (
                 <NavLink
                   key={item.to}
                   to={item.to}
                   end={Boolean(item.end)}
                   viewTransition
-                  className={({ isActive }) => `nav-item${isActive ? " active" : ""}`}
+                  className={({ isActive }) => `sub-pill${isActive ? " active" : ""}`}
                   onMouseEnter={() => prefetchRoute(item.prefetch)}
                   onFocus={() => prefetchRoute(item.prefetch)}
-                  title={collapsed ? item.label : undefined}
                 >
-                  <span className="nav-icon">
-                    <Icon name={item.icon} size={18} />
-                  </span>
-                  <span className="nav-label">{item.label}</span>
+                  {item.label}
                 </NavLink>
               ))}
+            </nav>
+          )}
+
+          {!isToday && (
+            <div className="page-head-block">
+              <h1 className="page-title-xl">{pageTitle}</h1>
             </div>
-          ))}
+          )}
+
+          <main id="main-content" className="page-content">
+            <Suspense fallback={<DelayedSkeleton rows={5} delayMs={150} label="Loading page" />}>
+              {children}
+            </Suspense>
+          </main>
+
+          <footer className="app-footer">
+            <span>ExamNova examination office</span>
+            <span>Asia/Kolkata schedule time</span>
+          </footer>
+        </div>
+
+        <nav className="mobile-bottom-nav" aria-label="Quick navigation">
+          {groups.slice(0, 5).map((group) => {
+            const first = group.items[0];
+            const isActive = activeGroup?.name === group.name;
+            return (
+              <NavLink
+                key={group.name}
+                to={first.to}
+                end={Boolean(first.end)}
+                viewTransition
+                className={`mobile-nav-item${isActive ? " active" : ""}`}
+                onMouseEnter={() => prefetchRoute(first.prefetch)}
+              >
+                <Icon name={group.icon} size={18} />
+                <span>{group.name}</span>
+              </NavLink>
+            );
+          })}
         </nav>
 
-        <div className="sidebar-footer">
-          <ThemeToggle compact={collapsed} />
-        </div>
-      </aside>
-
-      <div className="main-content">
-        <header className="topbar">
-          <div className="topbar-left">
-            <h1 className="topbar-title">{pageTitle}</h1>
-          </div>
-
-          <div className="topbar-right">
-            {isAdminRole(currentUser) && (
-              <button
-                type="button"
-                className="palette-trigger"
-                onClick={onOpenPalette}
-                aria-label="Search pages, students, and exams"
-              >
-                <Icon name="search" size={15} />
-                <span className="palette-trigger-label">Search</span>
-                <span className="kbd">Ctrl K</span>
-              </button>
-            )}
-
-            <div className="user-pill">
-              <span className="user-initial" aria-hidden="true">
-                {(currentUser?.username || "U").charAt(0).toUpperCase()}
-              </span>
-              <div className="user-meta">
-                <strong>{currentUser?.username || "User"}</strong>
-                <span>{currentUser?.role}</span>
-              </div>
+        <Drawer
+          open={moreOpen}
+          title="Navigation"
+          onClose={() => setMoreOpen(false)}
+          footer={
+            <div className="button-row" style={{ width: "100%", justifyContent: "space-between" }}>
+              <ThemeToggle />
               <button
                 type="button"
                 className="secondary-button small-button"
-                onClick={onLogout}
+                onClick={() => {
+                  setMoreOpen(false);
+                  onLogout();
+                }}
               >
                 <Icon name="logout" size={15} />
-                <span>Sign out</span>
+                Sign out
               </button>
             </div>
-          </div>
-        </header>
-
-        <main id="main-content" className="page-content">
-          <Suspense fallback={<DelayedSkeleton rows={5} delayMs={150} label="Loading page" />}>
-            {children}
-          </Suspense>
-        </main>
-
-        <footer className="app-footer">
-          <span>ExamNova examination office</span>
-          <span>Asia/Kolkata schedule time</span>
-        </footer>
-      </div>
-
-      <nav className="mobile-bottom-nav" aria-label="Quick navigation">
-        {primaryMobileItems.map((item) => (
-          <NavLink
-            key={item.to}
-            to={item.to}
-            end={Boolean(item.end)}
-            viewTransition
-            className={({ isActive }) => `mobile-nav-item${isActive ? " active" : ""}`}
-            onMouseEnter={() => prefetchRoute(item.prefetch)}
-          >
-            <Icon name={item.icon} size={20} />
-            <span>{item.label}</span>
-          </NavLink>
-        ))}
-        <button
-          type="button"
-          className="mobile-nav-item"
-          onClick={() => setMoreOpen(true)}
-          aria-expanded={moreOpen}
+          }
         >
-          <Icon name="more" size={20} />
-          <span>More</span>
-        </button>
-      </nav>
-
-      <Drawer
-        open={moreOpen}
-        title="Navigation"
-        onClose={() => setMoreOpen(false)}
-        footer={
-          <div className="button-row" style={{ width: "100%", justifyContent: "space-between" }}>
-            <ThemeToggle />
-            <button
-              type="button"
-              className="secondary-button small-button"
-              onClick={() => {
-                setMoreOpen(false);
-                onLogout();
-              }}
-            >
-              <Icon name="logout" size={15} />
-              Sign out
-            </button>
+          <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+            {navItems.map((item) => (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                end={Boolean(item.end)}
+                viewTransition
+                onClick={() => setMoreOpen(false)}
+                className={({ isActive }) =>
+                  `btn ${isActive ? "btn--primary" : "btn--ghost"}`
+                }
+                style={{ justifyContent: "flex-start" }}
+              >
+                <Icon name={item.icon} size={18} />
+                <span>{item.label}</span>
+              </NavLink>
+            ))}
           </div>
-        }
-      >
-        <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-          {navItems.map((item) => (
-            <NavLink
-              key={item.to}
-              to={item.to}
-              end={Boolean(item.end)}
-              viewTransition
-              onClick={() => setMoreOpen(false)}
-              className={({ isActive }) =>
-                `btn ${isActive ? "btn--primary" : "btn--ghost"}`
-              }
-              style={{ justifyContent: "flex-start" }}
-            >
-              <Icon name={item.icon} size={18} />
-              <span>{item.label}</span>
-            </NavLink>
-          ))}
-        </div>
-      </Drawer>
-    </div>
+        </Drawer>
+      </div>
+    </>
   );
 }
 
@@ -596,7 +633,6 @@ function AdminWorkspace({ currentUser, onLogout }) {
       <AppShell
         currentUser={currentUser}
         navItems={navItems}
-        mobilePrimaryPaths={ADMIN_MOBILE_PRIMARY}
         onLogout={onLogout}
         onOpenPalette={() => setPaletteOpen(true)}
       >
@@ -737,7 +773,7 @@ function AdminWorkspace({ currentUser, onLogout }) {
               currentUser?.role === "SUPER_ADMIN" ? (
                 <AdminManagementPage />
               ) : (
-                <PermissionDenied roleNeeded="SUPER_ADMIN" />
+                <PermissionDenied roleNeeded="Super admin" />
               )
             }
           />
@@ -788,7 +824,6 @@ function StudentWorkspace({ currentUser, onLogout }) {
     <AppShell
       currentUser={currentUser}
       navItems={STUDENT_NAV}
-      mobilePrimaryPaths={["/student/exams", "/student/results", "/student/profile"]}
       onLogout={onLogout}
     >
       <Routes>

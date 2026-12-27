@@ -1,92 +1,40 @@
-# ExamNova Design System — v3 Deep Navy Analytics (Variant 3)
+# ExamNova — Design System (`v4` Approved: B-Mix Glassmorphism, `F4 + C1`)
 
-Visual direction: **Executive Telemetry Strip (Variant 3)** with a **no-purple**
-multi-series data palette on layered deep-navy surfaces. Replaces the earlier
-acid-green/Registrar palettes. Mode: **Operate** (dashboard, registers, halls,
-exam mode) and **Persuade** (landing showcase & sign-in).
+Supersedes earlier v2/v3 visual directions. Approved explicitly after the Stage 1 HTML sample gates (`docs/ui/samples/`).
 
-## Palette
+## Direction & Signature Element
+- **Base layout:** Pastel sunrise glassmorphism — daylight mesh backdrop (teal, lime, sky blue, soft sunrise; **zero purple or violet**) behind frosted translucent cards, a floating thin left icon rail, and grouped top navigation pills.
+- **Signature hall grid:** Circular seats with **no tick marks** inside the seating grid.
+  - **Present / Answered:** mono neon `#C6F432` fill + `2px solid #0F1315` ring (`14.58:1` contrast).
+  - **Assigned:** pale blue `#DCEBFF` fill + `1.5px solid #2F6BFF` border + inner white gap ring.
+  - **Empty:** `1.5px dashed #47525C` outline on translucent white glass.
+  - Exam question map reuses circular tiles with an `M` corner badge only when a student marks a question for review.
+- **Active exam exception:** Distraction-free exam mode (`/student/exams/:examId`) uses calm, matte opaque surfaces (`#F5F6F3` / `#FFFFFF` light, `#0E1616` / `#141F20` dark) with **no glass blur, no backdrop mesh, no navigation, no charts, and no decoration**.
 
-### Deep Navy (default theme)
+## Colour Tokens (`frontend/src/styles/tokens.css`)
+- **Primary ink (`C1 Jet Charcoal`):** `#0F1315` · secondary `#21292E` · muted `#3B454D`.
+- **Frosted surfaces (light):** `--canvas #D7E3E4`, `--sheet rgba(255, 255, 255, 0.48)`, `--sheet-strong rgba(255, 255, 255, 0.68)`, `--glass-border rgba(255, 255, 255, 0.86)`, `--blur-glass blur(24px) saturate(180%)`.
+- **Pastel KPI glass tints:** lime `rgba(217, 249, 75, 0.40)`, orange `rgba(255, 206, 130, 0.45)`, blue `rgba(168, 208, 255, 0.45)`.
+- **Accents:** mono neon `#C6F432` (always paired with `#0F1315` dark ink — never white text on lime/neon), striped lime `#9BE36A` + teal `#14433D` (weekly attendance bars), blue `#2F6BFF`, orange `#F2762E`.
+- **Dark mode (`[data-theme="dark"]`):** obsidian-teal frosted surfaces (`#0B1414` canvas, `rgba(18, 29, 30, 0.62)` cards) keeping neon `#C6F432` with `#0F1315` dark text.
+- **Banned:** purple, violet, white text on lime/neon.
 
-| Token | Value | Role |
-|---|---|---|
-| `--canvas` | `#021340` | Page ground |
-| `--sheet` | `#091C51` | Primary cards, tables, panels |
-| `--raised` | `#142366` | Sidebar rail, nested tiles, raised controls, tooltips |
-| `--rule` | `rgba(255, 255, 255, 0.08)` | 1px card border and hairline dividers |
-| `--rule-strong` | `rgba(255, 255, 255, 0.18)` | Inputs, empty seat outlines |
-| `--ink` | `#F4F7FF` | Headings and primary copy |
-| `--ink-2` | `#DCE4F8` | Body copy |
-| `--muted` | `#A2B3DB` | Secondary copy, axis labels (≥ 6.5:1 on card) |
-| `--faint` | `#8497C4` | Hints and placeholders (≥ 4.8:1 on card) |
-| `--cyan` | `#51CBFD` | Primary accent, present seats, pass series, attendance series |
-| `--cyan-ink` | `#021340` | Text/icons on cyan fills (≥ 9.8:1) |
-| `--coral` | `#FF6B6B` | Second series: online attempts, fail bars, at-risk, errors |
-| `--amber` | `#FEE47B` | Highlights, peak marker, QR ring, warnings, pending badges |
-| `--emerald` | `#34D399` | Fourth series: scheduled exams, results ring, success accents |
+## Typography (`F4`, self-hosted under `frontend/public/fonts/`)
+- **Display, KPIs, headings & circular seats:** `Space Grotesk` (variable 300–700). User-confirmed exception recorded in `.impeccable/config.json`.
+- **Body, tables, controls:** `DM Sans` (variable 100–900) with `tabular-nums`.
+- **Exam timer:** `Barlow Condensed` (600/700) for calm high-legibility countdown numerals.
+- **Sentence case** everywhere (`Super admin`, `Online`, `Offline`, `records`, `entries`).
 
-Strictly **no purple, violet, or magenta** anywhere. Always use `#021340` navy
-text on `--cyan` (`#51CBFD`) fills.
+## Charts (Today view)
+- **Weekly attendance:** diagonal-striped rounded SVG bars (`#9BE36A` lime stripes; peak exam day highlighted in `#14433D` teal stripes + pill callout). Hover/focus reveals exact counts.
+- **Attendance gauge:** diagonal hatched cumulative check-in curve over IST time buckets with `#C6F432` latest-rate pill and QR/manual/remaining summary.
+- Every figure comes directly from `GET /dashboard/insights`. No invented numbers, no fake percentage deltas; empty states render cleanly when tables are empty.
 
-### Light theme (`[data-theme="light"]`)
+## Navigation Shell
+- **Desktop:** thin floating left icon rail + frosted top pill nav (`Today`; `People`: Students, Registrations, Admins; `Exams`: Exams, Online papers, Rooms; `Halls`: Hall map, QR cards, Scan QR, Attendance; `Insights`: Results, Analytics) + snug group sub-nav pill strip.
+- **Phones (`<= 960px`):** floating frosted bottom pill bar (5 groups) + compact menu drawer for search, theme toggle, and sign-out.
 
-Derived cleanly for daylight readability with WCAG AA contrast:
-- `--canvas`: `#EEF2FA`, `--sheet`: `#FFFFFF`, `--raised`: `#E3E9F6`
-- `--ink`: `#08163A`, `--ink-2`: `#1E2F5C`, `--muted`: `#475882`, `--faint`: `#5E6F99`
-- `--cyan`: `#51CBFD` (`#021340` text), `--cyan-text`: `#035E8C` (≥ 6.2:1 on white)
-- `--coral-text`: `#B42323`, `--amber-text`: `#7A5600`, `--emerald-text`: `#046C4E`
-
-## Surfaces & Gradients
-
-- Cards: `14px` border radius (`--radius-lg`), `1px solid rgba(255, 255, 255, 0.08)`,
-  soft ambient shadow (`0 10px 30px rgba(1, 8, 28, 0.35)`).
-- Gradients allowed **only** beneath chart area lines and on the active sidebar
-  navigation pill.
-
-## Typography
-
-- **Manrope** (self-hosted via `@fontsource-variable/manrope`) everywhere with
-  `font-variant-numeric: tabular-nums`.
-- **Barlow Condensed** (self-hosted in `frontend/public/fonts/`) reserved
-  specifically for the exam countdown timer.
-- Sentence case everywhere — no all-caps mode badges, entry counts, or table
-  headers.
-
-## Signature Element
-
-- **The Living Hall seat grid** stays as ExamNova's signature component:
-  present seats glow crisp cyan (`#51CBFD`) with `#021340` navy numerals;
-  assigned seats use raised navy (`#142366`); empty seats use subtle dashed
-  outlines. Also used as the calm question map in exam mode.
-
-## Layout & Shell
-
-- **Sidebar:** grouped collapsible rail (`#142366`) with active cyan pill and
-  clean icon-only collapsed mode (~68px, default collapsed on Today desktop per
-  Variant 3). Mobile (< 900px) uses a 5-slot bottom bar (4 primary + More).
-- **Top bar:** command palette search trigger (`Ctrl/Cmd+K`), live status dot
-  (the sole looping pulse), notification bell built from real "needs your
-  attention" items, and profile menu showing `"Super admin"` / `"Admin"` /
-  `"Student"` (never raw enum strings).
-- **Today (Variant 3 Executive Telemetry Strip):**
-  - Hero row: wide 14-day attendance (cyan) & attempts (coral) area chart with
-    dashed amber peak marker, beside Next exam countdown + 3 readiness arc
-    gauges (seats assigned, QR cards issued, results published).
-  - Lower 4-column strip: 4 compact sparkline KPIs, Hall live seat grid,
-    pass/fail bars by subject, and live activity stream.
-
-## Charts & Motion
-
-- **Recharts** (lazy-loaded!) with shared theme, custom dark tooltips, legends,
-  and accessible text summaries (`aria-label` / `.sr-only` summaries).
-- **Motion** (`motion/react`): route transitions 220 ms; card hover lift `2px`;
-  chart lines draw and KPI figures count up once (< 700 ms); drawers spring in;
-  layout-matched skeletons. Only the live status dot loops. Full
-  `prefers-reduced-motion` support.
-
-## References & Stitch
-
-- References logged in `docs/references/NOTES.md`.
-- Stitch project `2456890879961668363` (`docs/ui/v3/stitch/`: base Today +
-  3 variants, final no-purple Today, Students, Analytics, Landing, Exam).
+## Motion
+- `150–240 ms` cubic-bezier transitions (`transform` and `opacity` only), one-shot chart draw animation on load, sliding drawers, subtle arrival pulse when live attendance flips a seat to present.
+- Only the `Live · Asia/Kolkata` indicator dot loops continuously.
+- Honours `prefers-reduced-motion: reduce`.

@@ -202,7 +202,7 @@ export function OnlineResultsPage({ exams, registrations = [] }) {
         formatResultDate(result.submitted_at),
       ]),
       styles: { fontSize: 7, cellPadding: 2 },
-      headStyles: { fillColor: [14, 90, 73] },
+      headStyles: { fillColor: [15, 19, 21] },
       margin: { left: 10, right: 10 },
     });
     doc.save(`ExamNova_Results_Exam_${selectedExamId}.pdf`);

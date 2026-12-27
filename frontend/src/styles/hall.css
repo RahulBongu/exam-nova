@@ -1,10 +1,13 @@
-/* The Living Hall — signature seat grid shared by Today, Hall, Exam, and Sign-in */
+/* Circular mono neon seat grid — no tick marks on hall seating grid */
 
 .hall-canvas {
   background: var(--sheet);
-  border: 1px solid var(--rule);
+  backdrop-filter: var(--blur-glass);
+  -webkit-backdrop-filter: var(--blur-glass);
+  border: 1px solid var(--glass-border);
   border-radius: var(--radius-lg);
-  padding: 24px;
+  padding: 22px;
+  box-shadow: var(--shadow-glass);
 }
 
 .hall-canvas-head {
@@ -13,151 +16,182 @@
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 12px;
-  margin-bottom: 20px;
+  margin-bottom: 18px;
 }
 
 .hall-canvas-head h2,
 .hall-canvas-head h3 {
   font-family: var(--font-display);
-  font-size: 28px;
-  line-height: 1.05;
+  font-size: 22px;
+  line-height: 1.08;
 }
 
 .hall-tally {
   font-family: var(--font-display);
-  font-size: 28px;
+  font-size: 24px;
   font-weight: 700;
   color: var(--ink);
   font-variant-numeric: tabular-nums;
 }
 
 .hall-desk-marker {
-  width: min(240px, 60%);
-  margin: 0 auto 22px;
+  width: min(240px, 64%);
+  margin: 0 auto 18px;
   padding: 6px 12px;
   text-align: center;
-  border: 1px solid var(--rule-strong);
-  border-radius: var(--radius-sm);
-  background: var(--sheet-alt);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.52);
   font-size: 12px;
-  font-weight: 500;
+  font-weight: 600;
   color: var(--muted);
+}
+
+[data-theme="dark"] .hall-desk-marker {
+  background: rgba(255, 255, 255, 0.08);
 }
 
 .seat-matrix {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 10px;
+  justify-items: center;
 }
 
 .seat-matrix--compact {
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 8px;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 9px;
 }
 
+/* Circular seats — states clear via fill luminance + border style without tick marks */
 .seat-tile {
   position: relative;
+  width: 46px;
+  height: 46px;
+  border-radius: 999px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  min-height: 52px;
-  padding: 6px 4px;
-  border-radius: var(--radius-sm);
-  border: 1px dashed var(--rule-strong);
-  background: var(--sheet);
+  padding: 0;
+  border: 1.5px dashed #47525c;
+  background: rgba(255, 255, 255, 0.36);
   color: var(--muted);
   font-family: var(--font-display);
-  font-size: 19px;
-  font-weight: 700;
-  line-height: 1.05;
-  transition: transform 90ms var(--ease-out),
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1;
+  transition: transform var(--dur-fast) var(--ease-out),
     background-color var(--dur-fast) var(--ease-out),
     border-color var(--dur-fast) var(--ease-out);
 }
 
+[data-theme="dark"] .seat-tile {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.35);
+}
+
 .seat-tile:hover:not(:disabled) {
+  transform: scale(1.06);
   border-color: var(--ink);
   border-style: solid;
 }
 
 .seat-tile:active:not(:disabled) {
-  transform: scale(0.96);
+  transform: scale(0.95);
 }
 
 .seat-tile--empty {
   border-style: dashed;
-  border-color: var(--rule-strong);
-  background: var(--sheet);
-  color: var(--muted);
 }
 
 .seat-tile--assigned {
   border-style: solid;
+  border-width: 1.5px;
   border-color: var(--assigned-border);
   background: var(--assigned-bg);
+  box-shadow: inset 0 0 0 2.5px rgba(255, 255, 255, 0.9);
+  color: var(--ink);
+  font-weight: 700;
+}
+
+[data-theme="dark"] .seat-tile--assigned {
+  background: var(--assigned-bg);
+  border-color: var(--assigned-border);
+  box-shadow: inset 0 0 0 2px rgba(17, 28, 29, 0.85);
   color: var(--ink);
 }
 
 .seat-tile--present,
 .seat-tile--answered {
   border-style: solid;
-  border-color: var(--ink);
+  border-width: 2px;
+  border-color: #0f1315;
   background: var(--accent);
-  color: var(--accent-ink);
+  color: #0f1315;
+  font-weight: 700;
+  box-shadow: 0 3px 10px rgba(15, 19, 21, 0.1);
+}
+
+[data-theme="dark"] .seat-tile--present,
+[data-theme="dark"] .seat-tile--answered {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #0f1315;
 }
 
 .seat-tile--marked {
   border-style: solid;
   border-width: 2px;
   border-color: var(--ink);
-  background: var(--sheet);
+  background: var(--exam-sheet);
   color: var(--ink);
 }
 
 .seat-tile--marked.seat-tile--answered {
-  background: var(--accent-soft);
-  color: var(--accent-text);
+  background: var(--tint-lime-solid);
+  color: #0f1315;
 }
 
 .seat-tile--selected,
 .seat-tile--current {
-  box-shadow: 0 0 0 2px var(--sheet), 0 0 0 4px var(--ink);
+  box-shadow: 0 0 0 2.5px rgba(255, 255, 255, 0.95), 0 0 0 4.5px var(--ink);
 }
 
 [data-theme="dark"] .seat-tile--selected,
 [data-theme="dark"] .seat-tile--current {
-  box-shadow: 0 0 0 2px var(--sheet), 0 0 0 4px var(--accent);
+  box-shadow: 0 0 0 2.5px #0b1414, 0 0 0 4.5px var(--accent);
 }
 
-/* Signature moment: live check-in arrival pulse */
+/* Signature moment: subtle live pulse when attendance arrives */
 .seat-tile--just-arrived {
   animation: seat-arrive 900ms var(--ease-out);
 }
 
 @keyframes seat-arrive {
   0% { transform: scale(1); }
-  35% { transform: scale(1.07); }
+  35% { transform: scale(1.1); }
   100% { transform: scale(1); }
 }
 
 .seat-tile-sub {
-  font-family: var(--font-sans);
-  font-size: 10.5px;
-  font-weight: 500;
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  display: none;
 }
 
 .seat-mark-flag {
   position: absolute;
-  top: 3px;
-  right: 4px;
+  top: -3px;
+  right: -3px;
+  width: 15px;
+  height: 15px;
+  border-radius: 999px;
+  background: #0f1315;
+  color: var(--accent);
   font-family: var(--font-sans);
-  font-size: 10px;
-  font-weight: 700;
+  font-size: 9px;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
   line-height: 1;
 }
 
@@ -166,10 +200,11 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 16px;
-  margin-top: 20px;
-  padding-top: 14px;
+  margin-top: 18px;
+  padding-top: 12px;
   border-top: 1px solid var(--rule);
-  font-size: 12.5px;
+  font-size: 12px;
+  font-weight: 600;
   color: var(--muted);
 }
 
@@ -182,9 +217,9 @@
 .legend-swatch {
   width: 14px;
   height: 14px;
-  border-radius: 3px;
-  border: 1px dashed var(--rule-strong);
-  background: var(--sheet);
+  border-radius: 999px;
+  border: 1.5px dashed #47525c;
+  background: rgba(255, 255, 255, 0.45);
   flex-shrink: 0;
 }
 
@@ -192,11 +227,13 @@
   border-style: solid;
   border-color: var(--assigned-border);
   background: var(--assigned-bg);
+  box-shadow: inset 0 0 0 2px #ffffff;
 }
 
 .legend-swatch--present {
   border-style: solid;
-  border-color: var(--ink);
+  border-width: 2px;
+  border-color: #0f1315;
   background: var(--accent);
 }
 
@@ -204,21 +241,21 @@
   border-style: solid;
   border-width: 2px;
   border-color: var(--ink);
-  background: var(--sheet);
+  background: var(--exam-sheet);
 }
 
 .hall-progress-track {
   width: 100%;
-  height: 6px;
-  background: var(--rule);
-  border-radius: 3px;
+  height: 8px;
+  background: rgba(15, 19, 21, 0.12);
+  border-radius: var(--radius-pill);
   overflow: hidden;
 }
 
 .hall-progress-fill {
   height: 100%;
   background: var(--accent);
-  border-right: 1px solid var(--ink);
+  border-right: 1.5px solid #0f1315;
   transition: transform var(--dur-mid) var(--ease-out);
   transform-origin: left center;
 }
@@ -233,7 +270,7 @@
   align-items: baseline;
   justify-content: space-between;
   gap: 12px;
-  padding: 11px 0;
+  padding: 10px 0;
   border-bottom: 1px solid var(--rule);
   font-size: 13.5px;
 }
@@ -256,8 +293,15 @@
     padding: 16px;
   }
 
-  .seat-matrix {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+  .seat-matrix,
+  .seat-matrix--compact {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: 8px;
+  }
+
+  .seat-tile {
+    width: 42px;
+    height: 42px;
+    font-size: 12.5px;
   }
 }
