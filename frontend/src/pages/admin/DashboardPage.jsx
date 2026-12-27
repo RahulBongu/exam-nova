@@ -99,8 +99,14 @@ export function DashboardPage({
     };
   }, [exams, effectiveNow]);
 
+  // Default to the first room that actually has assigned seats for this exam.
   const activeRoom =
-    rooms.find((r) => String(r.room_id ?? r.id) === String(selectedRoomId)) || rooms[0] || null;
+    rooms.find((r) => String(r.room_id ?? r.id) === String(selectedRoomId)) ||
+    rooms.find((r) =>
+      assignments.some((a) => Number(a.room_id) === Number(r.room_id ?? r.id))
+    ) ||
+    rooms[0] ||
+    null;
   const activeRoomId = activeRoom ? Number(activeRoom.room_id ?? activeRoom.id) : null;
   const roomCapacity = Number(activeRoom?.capacity ?? activeRoom?.total_seats ?? 0);
 
@@ -380,6 +386,12 @@ export function DashboardPage({
                 const minsLeft = Number.isFinite(endsMs)
                   ? Math.max(0, Math.ceil((endsMs - effectiveNow) / 60000))
                   : null;
+                const remainingLabel =
+                  minsLeft === null
+                    ? ""
+                    : minsLeft >= 60
+                      ? `${Math.floor(minsLeft / 60)}h ${minsLeft % 60}m left`
+                      : `${minsLeft}m left`;
                 return (
                   <div className="today-ruled-row" key={attempt.attempt_id}>
                     <div>
@@ -388,7 +400,7 @@ export function DashboardPage({
                     </div>
                     <div style={{ textAlign: "right" }}>
                       <strong>{attempt.answered_count} of {attempt.total_questions}</strong>
-                      <span>{minsLeft !== null ? `${minsLeft}m left` : ""}</span>
+                      <span>{remainingLabel}</span>
                     </div>
                   </div>
                 );

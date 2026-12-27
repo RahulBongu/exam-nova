@@ -26,7 +26,12 @@ export function SeatingPage({
   const [arrivedKeys, setArrivedKeys] = useState(new Set());
 
   const activeRoom =
-    rooms.find((r) => String(r.room_id ?? r.id) === String(selectedRoomId)) || rooms[0] || null;
+    rooms.find((r) => String(r.room_id ?? r.id) === String(selectedRoomId)) ||
+    rooms.find((r) =>
+      assignments.some((a) => Number(a.room_id) === Number(r.room_id ?? r.id))
+    ) ||
+    rooms[0] ||
+    null;
   const activeRoomId = activeRoom ? Number(activeRoom.room_id ?? activeRoom.id) : null;
   const capacity = Number(activeRoom?.capacity ?? activeRoom?.total_seats ?? 0);
 
@@ -174,8 +179,8 @@ export function SeatingPage({
         </button>
       </div>
 
-      {seatingMessage && <InlineAlert tone="success">{seatingMessage}</InlineAlert>}
       {seatingError && <InlineAlert tone="error">{seatingError}</InlineAlert>}
+      {!seatingError && seatingMessage && <span className="sr-only" role="status">{seatingMessage}</span>}
 
       {activeRoom && capacity > 0 && (
         <div style={{ marginBottom: 18 }}>

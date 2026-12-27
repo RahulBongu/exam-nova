@@ -335,10 +335,30 @@
     left: 0;
     right: 0;
     bottom: 0;
-    padding: 10px 12px env(safe-area-inset-bottom, 10px);
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 10px 10px env(safe-area-inset-bottom, 10px);
     background: var(--sheet);
     border-top: 1px solid var(--rule-strong);
     z-index: var(--z-header);
+  }
+
+  .exam-actions .button-row {
+    flex-wrap: nowrap;
+    gap: 6px;
+    flex: 1;
+  }
+
+  .exam-actions .btn,
+  .exam-actions .primary-button,
+  .exam-actions .secondary-button {
+    min-height: 40px;
+    padding: 0 10px;
+    font-size: 12.5px;
+    gap: 4px;
   }
 
   .exam-kbd-hint {

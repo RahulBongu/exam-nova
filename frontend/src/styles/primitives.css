@@ -828,7 +828,7 @@
 .toast-region {
   position: fixed;
   right: 16px;
-  bottom: 16px;
+  bottom: 52px;
   z-index: var(--z-toast);
   display: flex;
   flex-direction: column;

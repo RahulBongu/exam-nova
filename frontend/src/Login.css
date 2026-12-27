@@ -246,6 +246,7 @@
 }
 
 .login-footer {
+  display: none;
   margin-top: 28px;
   font-size: 12px;
   color: #93a79e;
@@ -347,5 +348,9 @@
 
   .login-form-panel {
     padding: 28px 20px 40px;
+  }
+
+  .login-footer {
+    display: block;
   }
 }
