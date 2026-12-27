@@ -2,6 +2,7 @@
 import os
 from pathlib import Path
 from datetime import datetime, timedelta, timezone
+from typing import Literal
 
 from dotenv import load_dotenv
 from fastapi import APIRouter, Depends, HTTPException, status
@@ -59,6 +60,7 @@ def utc_now_naive():
 class LoginRequest(BaseModel):
     username: str
     password: str
+    portal: Literal["admin", "student"] | None = None
 
 
 class ChangePasswordRequest(BaseModel):
@@ -144,6 +146,18 @@ def login(request: LoginRequest):
         raise HTTPException(
             status_code=401,
             detail="Invalid username or password."
+        )
+
+    if request.portal == "admin" and user["role"] not in ("ADMIN", "SUPER_ADMIN"):
+        raise HTTPException(
+            status_code=403,
+            detail="This account is a student account. Please use Student sign-in."
+        )
+
+    if request.portal == "student" and user["role"] != "STUDENT":
+        raise HTTPException(
+            status_code=403,
+            detail="This account is an administrator account. Please use Administrator sign-in."
         )
 
     must_change_password = bool(

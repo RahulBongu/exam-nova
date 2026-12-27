@@ -75,6 +75,163 @@ def get_attendance(
 
 
 # ======================================
+# SHARED STUDENT ATTENDANCE QUERY HELPER
+# ======================================
+
+def _fetch_student_attendance(student_id: int, include_unrecorded_as_absent: bool):
+    with engine.connect() as connection:
+        student = connection.execute(
+            text("""
+                SELECT
+                    student_id,
+                    register_number,
+                    full_name,
+                    email
+                FROM students
+                WHERE student_id = :student_id
+            """),
+            {"student_id": student_id}
+        ).mappings().first()
+
+        if student is None:
+            raise HTTPException(
+                status_code=404,
+                detail="Student not found."
+            )
+
+        records = connection.execute(
+            text("""
+                SELECT
+                    er.registration_id,
+                    e.exam_id,
+                    e.exam_name,
+                    e.subject,
+                    e.exam_date,
+                    e.start_time,
+                    e.end_time,
+                    e.mode,
+                    r.room_name,
+                    st.seat_number,
+                    a.attendance_id,
+                    a.attendance_status AS recorded_status,
+                    COALESCE(
+                        a.attendance_status,
+                        'ABSENT'
+                    ) AS attendance_status,
+                    a.checked_in_at,
+                    a.verification_method
+                FROM exam_registrations er
+                INNER JOIN exams e
+                    ON er.exam_id = e.exam_id
+                LEFT JOIN seating_assignments sa
+                    ON sa.exam_id = er.exam_id
+                    AND sa.student_id = er.student_id
+                LEFT JOIN rooms r
+                    ON r.room_id = sa.room_id
+                LEFT JOIN seats st
+                    ON st.seat_id = sa.seat_id
+                    AND st.room_id = sa.room_id
+                LEFT JOIN attendance a
+                    ON a.exam_id = er.exam_id
+                    AND a.student_id = er.student_id
+                WHERE er.student_id = :student_id
+                ORDER BY e.exam_date DESC, e.exam_id DESC
+            """),
+            {"student_id": student_id}
+        ).mappings().all()
+
+    history = []
+    present_count = 0
+    absent_count = 0
+    recorded_count = 0
+
+    for record in records:
+        row = dict(record)
+        recorded_status = row.pop("recorded_status")
+        if recorded_status is not None:
+            recorded_count += 1
+            if recorded_status == "PRESENT":
+                present_count += 1
+            elif recorded_status == "ABSENT":
+                absent_count += 1
+        if not include_unrecorded_as_absent:
+            row["attendance_status"] = recorded_status or "NOT_RECORDED"
+        history.append(row)
+
+    total_registered = len(history)
+
+    if include_unrecorded_as_absent:
+        legacy_absent = total_registered - present_count
+        legacy_pct = (
+            round((present_count / total_registered) * 100, 2)
+            if total_registered > 0
+            else 0.0
+        )
+        return {
+            "student": dict(student),
+            "summary": {
+                "total_examinations": total_registered,
+                "present": present_count,
+                "absent": legacy_absent,
+                "attendance_percentage": legacy_pct,
+                "recorded_sessions": recorded_count,
+                "unrecorded": total_registered - recorded_count,
+            },
+            "attendance_history": history,
+        }
+
+    unrecorded_count = total_registered - recorded_count
+    attendance_percentage = (
+        round((present_count / recorded_count) * 100, 2)
+        if recorded_count > 0
+        else None
+    )
+
+    return {
+        "student": dict(student),
+        "summary": {
+            "total_examinations": total_registered,
+            "recorded_sessions": recorded_count,
+            "present": present_count,
+            "absent": absent_count,
+            "unrecorded": unrecorded_count,
+            "attendance_percentage": attendance_percentage,
+        },
+        "attendance_history": history,
+    }
+
+
+# ======================================
+# STUDENT: OWN ATTENDANCE HISTORY
+# Identity derived strictly from session
+# ======================================
+
+@router.get("/student/me")
+def get_my_attendance_history(
+    current_user=Depends(require_role("STUDENT"))
+):
+    student_id = current_user.get("student_id")
+    if student_id is None:
+        raise HTTPException(
+            status_code=403,
+            detail="Your account is not linked to a student record."
+        )
+
+    try:
+        return _fetch_student_attendance(
+            student_id,
+            include_unrecorded_as_absent=False,
+        )
+    except HTTPException:
+        raise
+    except SQLAlchemyError:
+        raise HTTPException(
+            status_code=500,
+            detail="Unable to retrieve your attendance history."
+        )
+
+
+# ======================================
 # STUDENT-WISE ATTENDANCE HISTORY
 # ADMIN: ANY STUDENT
 # STUDENT: OWN RECORDS ONLY
@@ -86,6 +243,21 @@ def get_student_attendance_history(
     current_user=Depends(get_current_user)
 ):
 
+    if current_user.get("must_change_password"):
+        raise HTTPException(
+            status_code=403,
+            detail=(
+                "You must change your temporary password "
+                "before accessing this resource."
+            )
+        )
+
+    if current_user.get("role") not in ("ADMIN", "SUPER_ADMIN", "STUDENT"):
+        raise HTTPException(
+            status_code=403,
+            detail="You do not have permission to access this resource."
+        )
+
     if student_id <= 0:
         raise HTTPException(
             status_code=400,
@@ -94,108 +266,25 @@ def get_student_attendance_history(
 
     # Students can only access their own attendance.
     if current_user["role"] == "STUDENT":
-        if current_user["student_id"] != student_id:
-            raise HTTPException(
-                status_code=403,
-                detail="You can only access your own attendance history."
-            )
-
         if current_user["student_id"] is None:
             raise HTTPException(
                 status_code=403,
                 detail="Your account is not linked to a student record."
             )
 
+        if current_user["student_id"] != student_id:
+            raise HTTPException(
+                status_code=403,
+                detail="You can only access your own attendance history."
+            )
+
     try:
-        with engine.connect() as connection:
-
-            student = connection.execute(
-                text("""
-                    SELECT
-                        student_id,
-                        register_number,
-                        full_name,
-                        email
-                    FROM students
-                    WHERE student_id = :student_id
-                """),
-                {"student_id": student_id}
-            ).mappings().first()
-
-            if student is None:
-                raise HTTPException(
-                    status_code=404,
-                    detail="Student not found."
-                )
-
-            records = connection.execute(
-                text("""
-                    SELECT
-                        er.registration_id,
-                        e.exam_id,
-                        e.exam_name,
-                        e.subject,
-                        e.exam_date,
-                        e.start_time,
-                        e.end_time,
-                        e.mode,
-                        a.attendance_id,
-                        COALESCE(
-                            a.attendance_status,
-                            'ABSENT'
-                        ) AS attendance_status,
-                        a.checked_in_at,
-                        a.verification_method
-
-                    FROM exam_registrations er
-
-                    INNER JOIN exams e
-                        ON er.exam_id = e.exam_id
-
-                    LEFT JOIN attendance a
-                        ON a.exam_id = er.exam_id
-                        AND a.student_id = er.student_id
-
-                    WHERE er.student_id = :student_id
-
-                    ORDER BY e.exam_date DESC, e.exam_id DESC
-                """),
-                {"student_id": student_id}
-            ).mappings().all()
-
-        history = [dict(record) for record in records]
-
-        total_registered = len(history)
-
-        present_count = sum(
-            1 for record in history
-            if record["attendance_status"] == "PRESENT"
+        return _fetch_student_attendance(
+            student_id,
+            include_unrecorded_as_absent=True,
         )
-
-        absent_count = total_registered - present_count
-
-        attendance_percentage = (
-            round((present_count / total_registered) * 100, 2)
-            if total_registered > 0
-            else 0.0
-        )
-
-        return {
-            "student": dict(student),
-
-            "summary": {
-                "total_examinations": total_registered,
-                "present": present_count,
-                "absent": absent_count,
-                "attendance_percentage": attendance_percentage
-            },
-
-            "attendance_history": history
-        }
-
     except HTTPException:
         raise
-
     except SQLAlchemyError:
         raise HTTPException(
             status_code=500,
