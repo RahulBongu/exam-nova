@@ -5,9 +5,11 @@ import {
   getStudentExamAttempt,
   saveExamAnswer,
   submitExamAttempt,
+  recordProctoringEvent,
 } from "../../api";
 import { getList, formatTime, formatDate } from "../../lib/utils";
 import { EmptyState, InlineAlert, SeatGrid, StatusBadge } from "../../components/ui";
+import { FaceMonitor } from "../../components/exam/FaceMonitor";
 import { Icon } from "../../components/icons";
 
 function formatRemaining(totalSeconds) {
@@ -65,6 +67,9 @@ export function StudentOnlineExamPage({ exam, onBack }) {
     typeof navigator !== "undefined" ? !navigator.onLine : false
   );
   const [timeWarning, setTimeWarning] = useState("");
+  const [proctorWarnings, setProctorWarnings] = useState(0);
+  const [proctorBanner, setProctorBanner] = useState("");
+  const [preGrantedStream, setPreGrantedStream] = useState(null);
 
   const desiredRef = useRef({});
   const confirmedRef = useRef({});
@@ -388,7 +393,32 @@ export function StudentOnlineExamPage({ exam, onBack }) {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [examStarted, reviewMode, currentQuestion, currentQid, questions.length, handleSelectAnswer, toggleMark]);
 
-  async function handleStartExam() {
+  const handleProctorWarning = useCallback(
+    async (eventType, bannerMessage, detail) => {
+      setProctorWarnings((n) => n + 1);
+      setProctorBanner(bannerMessage);
+      if (!attemptId) return;
+      try {
+        const res = await recordProctoringEvent(attemptId, eventType, detail);
+        if (typeof res?.warning_count === "number") {
+          setProctorWarnings(res.warning_count);
+        }
+      } catch {
+        // Keep local warning visible even if network drops briefly.
+      }
+    },
+    [attemptId]
+  );
+
+  const handleCameraIssue = useCallback(
+    (eventType, detail) => {
+      if (!attemptId) return;
+      recordProctoringEvent(attemptId, eventType, detail).catch(() => {});
+    },
+    [attemptId]
+  );
+
+  const handleStartExam = async () => {
     if (!Number.isInteger(examId) || examId <= 0) {
       setError("A valid examination ID was not provided.");
       return;
@@ -400,9 +430,25 @@ export function StudentOnlineExamPage({ exam, onBack }) {
     setSavingCountByQ({});
     setMessage("");
     setTimeWarning("");
+    setProctorWarnings(0);
+    setProctorBanner("");
     autoSubmittedRef.current = false;
     warnedMarksRef.current.clear();
     inFlightRef.current.clear();
+
+    // Request camera permission right when the student clicks Start (keeps stream ready for exam).
+    let capturedStream = null;
+    if (navigator.mediaDevices?.getUserMedia) {
+      try {
+        capturedStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: "user", width: { ideal: 320 }, height: { ideal: 240 } },
+          audio: false,
+        });
+      } catch {
+        capturedStream = null;
+      }
+    }
+    setPreGrantedStream(capturedStream);
 
     try {
       const attemptResponse = await startExamAttempt(examId);
@@ -447,6 +493,10 @@ export function StudentOnlineExamPage({ exam, onBack }) {
         });
       }
     } catch (startError) {
+      if (capturedStream) {
+        capturedStream.getTracks().forEach((track) => track.stop());
+      }
+      setPreGrantedStream(null);
       setError(startError.message || "Unable to start the examination.");
     } finally {
       setLoadingExam(false);
@@ -529,6 +579,9 @@ export function StudentOnlineExamPage({ exam, onBack }) {
               </div>
               <p className="field-hint" style={{ marginBottom: 18 }}>
                 Navigation and logout are hidden while the attempt is active. Answers save automatically and unsent choices retry if your connection drops.
+              </p>
+              <p className="field-hint" style={{ marginBottom: 18 }}>
+                <strong>Camera check:</strong> Your browser will request webcam access to check that your face stays centered during the exam. Processing runs locally in your browser—video is never recorded or uploaded. Only brief warning flags (looking away, no face, or multiple faces) are logged for examination office review.
               </p>
               <button
                 type="button"
@@ -808,6 +861,17 @@ export function StudentOnlineExamPage({ exam, onBack }) {
         </div>
       )}
 
+      {proctorBanner && (
+        <div className="exam-proctor-banner" role="alert" aria-live="assertive">
+          <span>
+            Warning {proctorWarnings}: {proctorBanner}
+          </span>
+          <button type="button" onClick={() => setProctorBanner("")}>
+            Dismiss
+          </button>
+        </div>
+      )}
+
       <main className="exam-main">
         <div>
           {firstFailed && (
@@ -954,6 +1018,14 @@ export function StudentOnlineExamPage({ exam, onBack }) {
               Unanswered
             </span>
           </div>
+
+          <FaceMonitor
+            active={examStarted && !examResult}
+            warningCount={proctorWarnings}
+            onWarning={handleProctorWarning}
+            onCameraIssue={handleCameraIssue}
+            initialStream={preGrantedStream}
+          />
         </aside>
       </main>
     </div>

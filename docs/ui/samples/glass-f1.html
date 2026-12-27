@@ -1,0 +1,543 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>ExamNova — Glass F1: Inter Tight + Jet Charcoal</title>
+<style>
+  @font-face { font-family: "Inter Tight Local"; src: url("./fonts/inter-tight-latin.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+  @font-face { font-family: "Plus Jakarta Sans Local"; src: url("./fonts/plus-jakarta-sans-latin.woff2") format("woff2"); font-weight: 200 800; font-display: swap; }
+  @font-face { font-family: "Manrope Local"; src: url("./fonts/manrope-latin.woff2") format("woff2"); font-weight: 200 800; font-display: swap; }
+  @font-face { font-family: "Space Grotesk Local"; src: url("./fonts/space-grotesk-latin.woff2") format("woff2"); font-weight: 300 700; font-display: swap; }
+  @font-face { font-family: "DM Sans Local"; src: url("./fonts/dm-sans-latin.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+  @font-face { font-family: "Barlow Condensed Local"; src: url("./fonts/barlow-condensed-600-latin.woff2") format("woff2"); font-weight: 600; font-display: swap; }
+  @font-face { font-family: "Barlow Condensed Local"; src: url("./fonts/barlow-condensed-700-latin.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+  @font-face { font-family: "Archivo Local"; src: url("./fonts/archivo-latin.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+
+  :root {
+    --page: #d7e3e4;
+    --glass: rgba(255, 255, 255, 0.44);
+    --glass-strong: rgba(255, 255, 255, 0.58);
+    --glass-border: rgba(255, 255, 255, 0.85);
+    --ink: #0f1315;
+    --ink-2: #21292e;
+    --muted: #3b454d;
+    --line: rgba(15, 19, 21, 0.14);
+    --active-bg: rgba(15, 19, 21, 0.92);
+    --font-display: "Inter Tight Local", system-ui, sans-serif;
+    --kpi-size: 38px;
+    --h1-size: 32px;
+    --lime: #d9f94b;
+    --neon: #c6f432;
+    --tint-lime-glass: rgba(217, 249, 75, 0.36);
+    --orange: #f2762e;
+    --tint-orange-glass: rgba(255, 206, 130, 0.42);
+    --blue: #2f6bff;
+    --tint-blue-glass: rgba(162, 204, 255, 0.42);
+    --tint-blue-solid: #dcebff;
+    --teal: #14433d;
+    --radius: 22px;
+    --font: "Inter Tight Local", system-ui, sans-serif;
+    --shadow-glass: 0 14px 36px rgba(15, 32, 34, 0.12), 0 2px 8px rgba(15, 32, 34, 0.06), inset 0 1.5px 0 rgba(255, 255, 255, 0.92), inset 0 -1px 0 rgba(255, 255, 255, 0.35);
+    --blur: blur(24px) saturate(180%);
+  }
+
+  * { box-sizing: border-box; }
+  html { margin: 0; padding: 0; background-color: var(--page); overflow-x: clip; }
+  body {
+    margin: 0; padding: 0; color: var(--ink); font-family: var(--font);
+    font-variant-numeric: tabular-nums; overflow-x: clip;
+    background: transparent;
+  }
+  a, button { font: inherit; color: inherit; }
+
+  /* Rich daylight mesh backdrop (teal, lime, sky blue, warm sunrise — zero purple/violet) */
+  .backdrop {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden;
+    background:
+      radial-gradient(560px 420px at 6% 8%, rgba(198, 244, 50, 0.85), transparent 64%),
+      radial-gradient(580px 460px at 94% 12%, rgba(47, 107, 255, 0.54), transparent 62%),
+      radial-gradient(520px 420px at 46% 36%, rgba(242, 118, 46, 0.42), transparent 64%),
+      radial-gradient(640px 500px at 22% 72%, rgba(20, 67, 61, 0.34), transparent 64%),
+      radial-gradient(620px 480px at 84% 78%, rgba(155, 227, 106, 0.72), transparent 64%),
+      radial-gradient(460px 380px at 58% 92%, rgba(47, 107, 255, 0.48), transparent 66%),
+      linear-gradient(135deg, #c9dad9 0%, #d4e0e9 48%, #d2dfd1 100%);
+  }
+  /* Crisp floating bokeh shapes behind glass so refraction is immediately legible */
+  .backdrop::before, .backdrop::after {
+    content: ""; position: absolute; border-radius: 999px; filter: blur(18px); opacity: 0.72;
+  }
+  .backdrop::before {
+    width: 340px; height: 340px; top: 18%; left: 32%;
+    background: linear-gradient(135deg, #f2762e, #ffe08a);
+  }
+  .backdrop::after {
+    width: 380px; height: 380px; bottom: 8%; right: 18%;
+    background: linear-gradient(135deg, #2f6bff, #9be36a);
+  }
+
+  .frame { position: relative; z-index: 1; max-width: 1440px; margin: 0 auto; padding: 18px 22px 56px; display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 18px; align-items: start; }
+
+  /* Thin frosted icon rail */
+  .rail {
+    position: sticky; top: 18px;
+    background: var(--glass); backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur);
+    border: 1px solid var(--glass-border); border-radius: 28px; padding: 10px 6px;
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    box-shadow: var(--shadow-glass);
+  }
+  .rail-mark {
+    width: 38px; height: 38px; border-radius: 12px; background: var(--neon); color: var(--ink);
+    border: 1.5px solid var(--ink); display: grid; place-items: center; font-weight: 800; font-size: 16px; margin-bottom: 6px;
+  }
+  .rail-btn {
+    width: 38px; height: 38px; border-radius: 999px; border: none; background: transparent;
+    color: var(--muted); display: grid; place-items: center; cursor: pointer; font-size: 16px;
+  }
+  .rail-btn.active { background: var(--active-bg); color: #ffffff; }
+
+  /* Main column */
+  .main { min-width: 0; }
+  .topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 20px; flex-wrap: wrap; }
+  .brand-word { font-weight: 800; font-size: 19px; letter-spacing: -0.02em; }
+  .nav-pills {
+    display: inline-flex; align-items: center; gap: 4px; padding: 4px;
+    background: var(--glass); backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur);
+    border: 1px solid var(--glass-border); border-radius: 999px; box-shadow: var(--shadow-glass);
+  }
+  .nav-pill {
+    border: none; background: transparent; padding: 8px 15px; border-radius: 999px;
+    font-size: 13px; font-weight: 600; color: var(--muted); cursor: pointer; white-space: nowrap;
+  }
+  .nav-pill.active { background: var(--active-bg); color: #ffffff; }
+  .top-right { display: flex; align-items: center; gap: 8px; }
+  .pill-btn {
+    height: 38px; padding: 0 14px; border-radius: 999px;
+    border: 1px solid var(--glass-border); background: var(--glass-strong);
+    backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+    box-shadow: 0 4px 12px rgba(17, 19, 21, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    font-size: 13px; font-weight: 600; cursor: pointer;
+  }
+  .pill-cta {
+    height: 38px; padding: 0 15px; border-radius: 999px; border: 1.5px solid var(--ink);
+    background: rgba(198, 244, 50, 0.92); color: var(--ink); font-size: 13px; font-weight: 700; cursor: pointer;
+    box-shadow: 0 6px 16px rgba(17, 19, 21, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+  }
+  .avatar {
+    width: 38px; height: 38px; border-radius: 999px; background: var(--active-bg); color: #ffffff;
+    font-size: 12.5px; font-weight: 700; display: grid; place-items: center;
+  }
+
+  .heading-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; margin-bottom: 16px; flex-wrap: wrap; }
+  h1 { margin: 0; font-family: var(--font-display); font-size: var(--h1-size); font-weight: 700; letter-spacing: -0.03em; line-height: 1.04;  }
+  .subtitle { margin: 4px 0 0; font-size: 13.5px; color: var(--muted); }
+  .sample-tag {
+    display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px;
+    background: rgba(238, 251, 176, 0.78); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    border: 1.5px solid var(--ink); color: var(--ink); font-size: 12px; font-weight: 700;
+  }
+
+  /* Grids */
+  .kpi-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-bottom: 14px; }
+  .mid-grid { display: grid; grid-template-columns: 1.45fr 1fr; gap: 14px; margin-bottom: 14px; }
+  .low-grid { display: grid; grid-template-columns: 1.25fr 1fr 1fr; gap: 14px; margin-bottom: 24px; }
+
+  .card {
+    background: var(--glass); backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur);
+    border: 1px solid var(--glass-border); border-radius: var(--radius); padding: 20px;
+    box-shadow: var(--shadow-glass); min-width: 0;
+  }
+  .tint-lime { background: var(--tint-lime-glass); border-color: rgba(255, 255, 255, 0.85); }
+  .tint-orange { background: var(--tint-orange-glass); border-color: rgba(255, 255, 255, 0.85); }
+  .tint-blue { background: var(--tint-blue-glass); border-color: rgba(255, 255, 255, 0.85); }
+
+  .kpi-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+  .kpi-label { font-size: 13.5px; font-weight: 600; color: var(--ink-2); }
+  .delta-pill {
+    padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 700;
+    background: rgba(255, 255, 255, 0.72); border: 1px solid rgba(255, 255, 255, 0.9); color: var(--ink);
+  }
+  .kpi-val { margin: 0; font-family: var(--font-display); font-size: var(--kpi-size); font-weight: 700; letter-spacing: -0.03em; line-height: 1; }
+  .kpi-sub { margin: 6px 0 14px; font-size: 12.5px; color: var(--ink-2); }
+
+  /* Barcode-style tick sparklines */
+  .ticks { display: grid; grid-template-columns: repeat(24, minmax(0, 1fr)); gap: 3px; height: 22px; align-items: end; }
+  .ticks span { display: block; height: 100%; border-radius: 2px; background: rgba(17, 19, 21, 0.14); }
+  .ticks.lime span.on { background: var(--ink); }
+  .ticks.orange span.on { background: var(--orange); }
+  .ticks.blue span.on { background: var(--blue); }
+
+  .card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+  .card-head h2 { margin: 0; font-family: var(--font-display); font-size: 17.5px; font-weight: 700; letter-spacing: -0.015em; }
+  .card-head p { margin: 2px 0 0; font-size: 12.5px; color: var(--muted); }
+  .legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 12px; color: var(--muted); }
+  .legend-dot { display: inline-flex; align-items: center; gap: 6px; }
+  .sw { width: 14px; height: 14px; border-radius: 999px; display: inline-block; flex-shrink: 0; }
+  .sw-p { background: var(--neon); border: 2px solid var(--ink); }
+  .sw-a { background: rgba(220, 235, 255, 0.85); border: 1.5px solid var(--blue); box-shadow: inset 0 0 0 2px #ffffff; }
+  .sw-e { background: rgba(255, 255, 255, 0.45); border: 1.5px dashed #5d6770; }
+
+  .peak-pill {
+    padding: 4px 10px; border-radius: 999px; background: rgba(155, 227, 106, 0.9); color: #10201d;
+    border: 1px solid rgba(20, 67, 61, 0.25); font-size: 12px; font-weight: 700; white-space: nowrap;
+  }
+
+  /* Circular Mono Neon Seat Grid (no tick marks) */
+  .desk {
+    width: 60%; margin: 0 auto 14px; padding: 5px 10px; border-radius: 999px;
+    background: rgba(255, 255, 255, 0.54); border: 1px solid rgba(255, 255, 255, 0.82);
+    text-align: center; font-size: 11.5px; font-weight: 600; color: var(--muted);
+  }
+  .seat-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 9px; justify-items: center; }
+  .seat {
+    width: 44px; height: 44px; border-radius: 999px;
+    display: grid; place-items: center;
+    font-size: 12px; font-weight: 600;
+    border: 1.5px dashed #47525c; background: rgba(255, 255, 255, 0.36); color: var(--muted);
+  }
+  .seat.assigned {
+    background: rgba(220, 235, 255, 0.82); border: 1.5px solid var(--blue);
+    box-shadow: inset 0 0 0 2.5px rgba(255, 255, 255, 0.9); color: var(--ink); font-weight: 700;
+  }
+  .seat.present {
+    background: rgba(198, 244, 50, 0.95); border: 2px solid var(--ink);
+    box-shadow: 0 3px 10px rgba(17, 19, 21, 0.08);
+    color: var(--ink); font-weight: 800;
+  }
+
+  .row-list { display: flex; flex-direction: column; }
+  .list-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 11px 0; border-bottom: 1px solid var(--line); font-size: 13.5px; }
+  .list-row:last-child { border-bottom: none; padding-bottom: 0; }
+  .list-row strong { display: block; }
+  .list-row small { display: block; font-size: 12px; color: var(--muted); }
+  .badge { padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; border: 1px solid rgba(17,19,21,0.16); white-space: nowrap; }
+  .b-blue { background: rgba(220, 235, 255, 0.86); color: var(--ink); }
+  .b-orange { background: rgba(255, 239, 196, 0.86); color: var(--ink); }
+  .b-lime { background: rgba(238, 251, 176, 0.88); color: var(--ink); }
+
+  /* Students table */
+  .section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 28px 0 14px; flex-wrap: wrap; }
+  .section-head h2 { margin: 0; font-family: var(--font-display); font-size: 25px; font-weight: 700; letter-spacing: -0.02em; }
+  .toolbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
+  .search {
+    min-width: 240px; flex: 1; max-width: 340px; height: 38px; padding: 0 14px;
+    border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.84);
+    background: rgba(255, 255, 255, 0.62); color: var(--ink); font-size: 13.5px;
+    box-shadow: inset 0 1px 2px rgba(17, 19, 21, 0.05);
+  }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip {
+    padding: 6px 12px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.84);
+    background: rgba(255, 255, 255, 0.56); font-size: 12.5px; font-weight: 600; cursor: pointer;
+  }
+  .chip.active { background: var(--active-bg); border-color: var(--active-bg); color: #fff; }
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; min-width: 680px; }
+  th { text-align: left; font-size: 12px; font-weight: 700; color: var(--muted); padding: 10px 12px; border-bottom: 1px solid var(--line); }
+  td { padding: 12px; border-bottom: 1px solid var(--line); font-size: 13.5px; }
+  tbody tr:last-child td { border-bottom: none; }
+  .stu-cell { display: flex; align-items: center; gap: 10px; }
+  .stu-av {
+    width: 34px; height: 34px; border-radius: 10px; background: rgba(220, 235, 255, 0.85); color: var(--ink);
+    border: 1px solid var(--blue); display: grid; place-items: center; font-size: 12px; font-weight: 800; flex-shrink: 0;
+  }
+  .status-pill { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; border: 1.5px solid; white-space: nowrap; }
+  .st-p { background: rgba(198, 244, 50, 0.94); border-color: var(--ink); color: var(--ink); }
+  .st-a { background: rgba(220, 235, 255, 0.88); border-color: var(--blue); color: var(--ink); }
+  .st-u { background: rgba(255, 239, 196, 0.88); border-color: var(--ink); color: var(--ink); }
+
+  @media (max-width: 1080px) {
+    .kpi-grid, .mid-grid, .low-grid { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 720px) {
+    .frame { grid-template-columns: 1fr; padding: 14px 12px 84px; }
+    .rail, .nav-pills { display: none; }
+    .seat-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    .seat { width: 42px; height: 42px; }
+    .table-wrap { overflow-x: visible; }
+    table, thead, tbody, tr, td { display: block; width: 100%; min-width: 0; }
+    thead { display: none; }
+    tbody tr {
+      border: 1px solid rgba(255, 255, 255, 0.86); border-radius: 16px; padding: 12px; margin-bottom: 10px;
+      background: rgba(255, 255, 255, 0.44); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      display: grid; grid-template-columns: 1fr auto; gap: 8px 10px; align-items: center;
+    }
+    tbody tr:last-child { margin-bottom: 0; }
+    tbody td { border: none; padding: 0; font-size: 13px; }
+    tbody td:nth-child(1) { grid-column: 1 / -1; }
+    tbody td:nth-child(2)::before { content: "Reg: "; color: var(--muted); font-weight: 600; }
+    tbody td:nth-child(3)::before { content: "Exams: "; color: var(--muted); font-weight: 600; }
+    tbody td:nth-child(5)::before { content: "Att: "; color: var(--muted); font-weight: 600; }
+    tbody td:nth-child(3), tbody td:nth-child(5) { text-align: right; }
+    tbody td:nth-child(6) { grid-column: 1 / -1; display: flex; justify-content: flex-end; }
+    .mobile-bar {
+      position: fixed; left: 10px; right: 10px; bottom: 10px; height: 58px;
+      background: rgba(255, 255, 255, 0.54); backdrop-filter: blur(24px) saturate(180%); -webkit-backdrop-filter: blur(24px) saturate(180%);
+      border: 1px solid var(--glass-border); border-radius: 999px;
+      box-shadow: var(--shadow-glass); display: grid; grid-template-columns: repeat(5, 1fr); padding: 4px; z-index: 20;
+    }
+    .mobile-bar span { display: grid; place-items: center; font-size: 11px; font-weight: 700; color: var(--muted); border-radius: 999px; }
+    .mobile-bar span.active { background: var(--active-bg); color: #fff; }
+  }
+  @media (min-width: 721px) { .mobile-bar { display: none; } }
+</style>
+</head>
+<body>
+<div class="backdrop" aria-hidden="true"></div>
+<div class="frame">
+  <aside class="rail" aria-label="Quick tools">
+    <div class="rail-mark">E</div>
+    <button class="rail-btn active" type="button" aria-label="Today">▦</button>
+    <button class="rail-btn" type="button" aria-label="Students">○</button>
+    <button class="rail-btn" type="button" aria-label="Exams">▤</button>
+    <button class="rail-btn" type="button" aria-label="Halls">◫</button>
+    <button class="rail-btn" type="button" aria-label="Insights">◔</button>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <span class="brand-word">ExamNova</span>
+      <nav class="nav-pills" aria-label="Primary navigation">
+        <button class="nav-pill active" type="button">Today</button>
+        <button class="nav-pill" type="button">People</button>
+        <button class="nav-pill" type="button">Exams</button>
+        <button class="nav-pill" type="button">Halls</button>
+        <button class="nav-pill" type="button">Insights</button>
+      </nav>
+      <div class="top-right">
+        <button class="pill-btn" type="button">Export</button>
+        <button class="pill-cta" type="button">+ New exam</button>
+        <span class="avatar" aria-label="Super admin">SA</span>
+      </div>
+    </header>
+
+    <section id="today">
+      <div class="heading-row">
+        <div>
+          <h1>Today</h1>
+          <p class="subtitle">Morning and afternoon sessions across 6 halls</p>
+        </div>
+        <span class="sample-tag">● F1 · Inter Tight + Jet Charcoal</span>
+      </div>
+
+      <div class="kpi-grid">
+        <article class="card tint-lime">
+          <div class="kpi-top"><span class="kpi-label">Present today</span><span class="delta-pill">↗ +4.2%</span></div>
+          <p class="kpi-val">86 / 104</p>
+          <p class="kpi-sub">82.7% checked in vs last exam</p>
+          <div class="ticks lime" aria-hidden="true">
+            <span class="on"></span><span class="on"></span><span class="on"></span><span class="on"></span><span class="on"></span><span class="on"></span>
+            <span class="on"></span><span class="on"></span><span class="on"></span><span class="on"></span><span class="on"></span><span class="on"></span>
+            <span class="on"></span><span class="on"></span><span class="on"></span><span class="on"></span><span class="on"></span><span class="on"></span>
+            <span class="on"></span><span class="on"></span><span></span><span></span><span></span><span></span>
+          </div>
+        </article>
+
+        <article class="card tint-orange">
+          <div class="kpi-top"><span class="kpi-label">Pass rate</span><span class="delta-pill">346 / 409</span></div>
+          <p class="kpi-val">84.6%</p>
+          <p class="kpi-sub">Submitted online attempts passed</p>
+          <div class="ticks orange" aria-hidden="true">
+            <span class="on"></span><span class="on"></span><span class="on"></span><span class="on"></span><span class="on"></span><span class="on"></span>
+            <span class="on"></span><span class="on"></span><span class="on"></span><span class="on"></span><span class="on"></span><span class="on"></span>
+            <span class="on"></span><span class="on"></span><span class="on"></span><span class="on"></span><span class="on"></span><span class="on"></span>
+            <span class="on"></span><span class="on"></span><span></span><span></span><span></span><span></span>
+          </div>
+        </article>
+
+        <article class="card tint-blue">
+          <div class="kpi-top"><span class="kpi-label">Seats assigned</span><span class="delta-pill">89.9%</span></div>
+          <p class="kpi-val">142 / 158</p>
+          <p class="kpi-sub">16 candidates awaiting allocation</p>
+          <div class="ticks blue" aria-hidden="true">
+            <span class="on"></span><span class="on"></span><span class="on"></span><span class="on"></span><span class="on"></span><span class="on"></span>
+            <span class="on"></span><span class="on"></span><span class="on"></span><span class="on"></span><span class="on"></span><span class="on"></span>
+            <span class="on"></span><span class="on"></span><span class="on"></span><span class="on"></span><span class="on"></span><span class="on"></span>
+            <span class="on"></span><span class="on"></span><span class="on"></span><span></span><span></span><span></span>
+          </div>
+        </article>
+      </div>
+
+      <div class="mid-grid">
+        <!-- Weekly attendance bar graph from Sample A -->
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h2>Weekly attendance</h2>
+              <p>Check-in rate over the last 7 exam days</p>
+            </div>
+            <span class="peak-pill">Peak Thu 93%</span>
+          </div>
+          <svg viewBox="0 0 600 198" width="100%" height="198" role="img" aria-label="Weekly attendance striped bar chart from Monday 78 percent to Sunday 83 percent with Thursday peak 93 percent">
+            <defs>
+              <pattern id="limeStripe" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(40)">
+                <rect width="10" height="10" fill="#9BE36A" />
+                <line x1="0" y1="0" x2="0" y2="10" stroke="#76C24A" stroke-width="3" />
+              </pattern>
+              <pattern id="tealStripe" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(40)">
+                <rect width="10" height="10" fill="#14433D" />
+                <line x1="0" y1="0" x2="0" y2="10" stroke="#24635A" stroke-width="3" />
+              </pattern>
+            </defs>
+            <g stroke="rgba(17,19,21,0.12)" stroke-width="1">
+              <line x1="44" y1="28" x2="585" y2="28" />
+              <line x1="44" y1="68" x2="585" y2="68" />
+              <line x1="44" y1="108" x2="585" y2="108" />
+              <line x1="44" y1="148" x2="585" y2="148" />
+              <line x1="44" y1="170" x2="585" y2="170" stroke="rgba(17,19,21,0.28)" />
+            </g>
+            <g font-size="11" fill="#3b454d">
+              <text x="6" y="32">100%</text>
+              <text x="12" y="72">75%</text>
+              <text x="12" y="112">50%</text>
+              <text x="12" y="152">25%</text>
+              <text x="20" y="174">0%</text>
+            </g>
+            <g>
+              <rect x="66" y="59" width="46" height="111" rx="10" fill="url(#limeStripe)" />
+              <rect x="142" y="49" width="46" height="121" rx="10" fill="url(#limeStripe)" />
+              <rect x="218" y="67" width="46" height="103" rx="10" fill="url(#limeStripe)" />
+              <rect x="294" y="36" width="46" height="134" rx="10" fill="url(#tealStripe)" />
+              <rect x="370" y="44" width="46" height="126" rx="10" fill="url(#limeStripe)" />
+              <rect x="446" y="56" width="46" height="114" rx="10" fill="url(#limeStripe)" />
+              <rect x="522" y="52" width="46" height="118" rx="10" fill="url(#limeStripe)" />
+            </g>
+            <g>
+              <rect x="292" y="8" width="50" height="22" rx="11" fill="#14433D" />
+              <text x="317" y="23" text-anchor="middle" font-size="11" font-weight="700" fill="#ffffff">93%</text>
+            </g>
+            <g font-size="12" font-weight="600" fill="#3b454d" text-anchor="middle">
+              <text x="89" y="190">Mon</text><text x="165" y="190">Tue</text><text x="241" y="190">Wed</text>
+              <text x="317" y="190" fill="#0f1315">Thu</text><text x="393" y="190">Fri</text><text x="469" y="190">Sat</text><text x="545" y="190">Sun</text>
+            </g>
+          </svg>
+        </article>
+
+        <!-- Attendance gauge from Sample C -->
+        <article class="card">
+          <div class="card-head"><div><h2>Attendance gauge</h2><p>Comparison band across exam day</p></div></div>
+          <svg viewBox="0 0 380 185" width="100%" height="185" role="img" aria-label="Hatched attendance trend band with 82.7 percent highlight pill">
+            <defs>
+              <pattern id="bandHatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(42)">
+                <line x1="0" y1="0" x2="0" y2="8" stroke="#0f1315" stroke-opacity="0.38" stroke-width="1.5" />
+              </pattern>
+            </defs>
+            <g stroke="rgba(17,19,21,0.14)" stroke-width="1" stroke-dasharray="3 3">
+              <line x1="40" y1="42" x2="364" y2="42" />
+              <line x1="40" y1="88" x2="364" y2="88" />
+              <line x1="40" y1="134" x2="364" y2="134" />
+            </g>
+            <g font-size="10.5" fill="#3b454d">
+              <text x="4" y="46">100%</text>
+              <text x="10" y="92">50%</text>
+              <text x="16" y="138">0%</text>
+            </g>
+            <path d="M40,114 Q112,82 172,90 T286,58 T362,48 L362,130 Q286,134 172,136 T40,138 Z" fill="url(#bandHatch)" stroke="#0f1315" stroke-width="1.2" />
+            <circle cx="286" cy="58" r="5" fill="#0f1315" />
+            <rect x="259" y="24" width="54" height="24" rx="12" fill="#C6F432" stroke="#0f1315" stroke-width="1.2" />
+            <text x="286" y="40" text-anchor="middle" font-size="11.5" font-weight="800" fill="#0f1315">82.7%</text>
+            <g font-size="10.5" fill="#3b454d" text-anchor="middle">
+              <text x="54" y="156">08:30</text><text x="158" y="156">10:30</text><text x="262" y="156">12:30</text><text x="352" y="156">14:30</text>
+            </g>
+            <text x="40" y="177" font-size="12" font-weight="600" fill="#3b454d">71 QR scans, 15 manual, 18 remaining</text>
+          </svg>
+        </article>
+      </div>
+
+      <div class="low-grid">
+        <article class="card">
+          <div class="card-head">
+            <div><h2>Hall A-101 seat grid</h2><p>22 present, 5 assigned, 3 empty</p></div>
+          </div>
+          <div class="desk">Invigilator desk</div>
+          <div class="seat-grid" role="group" aria-label="Hall A-101 circular seat grid">
+            <div class="seat present" aria-label="Seat 1 present">1</div><div class="seat present" aria-label="Seat 2 present">2</div><div class="seat present" aria-label="Seat 3 present">3</div><div class="seat assigned" aria-label="Seat 4 assigned">4</div><div class="seat present" aria-label="Seat 5 present">5</div><div class="seat present" aria-label="Seat 6 present">6</div>
+            <div class="seat present" aria-label="Seat 7 present">7</div><div class="seat present" aria-label="Seat 8 present">8</div><div class="seat assigned" aria-label="Seat 9 assigned">9</div><div class="seat present" aria-label="Seat 10 present">10</div><div class="seat present" aria-label="Seat 11 present">11</div><div class="seat present" aria-label="Seat 12 present">12</div>
+            <div class="seat present" aria-label="Seat 13 present">13</div><div class="seat present" aria-label="Seat 14 present">14</div><div class="seat present" aria-label="Seat 15 present">15</div><div class="seat assigned" aria-label="Seat 16 assigned">16</div><div class="seat" aria-label="Seat 17 empty">17</div><div class="seat present" aria-label="Seat 18 present">18</div>
+            <div class="seat present" aria-label="Seat 19 present">19</div><div class="seat present" aria-label="Seat 20 present">20</div><div class="seat present" aria-label="Seat 21 present">21</div><div class="seat present" aria-label="Seat 22 present">22</div><div class="seat assigned" aria-label="Seat 23 assigned">23</div><div class="seat present" aria-label="Seat 24 present">24</div>
+            <div class="seat present" aria-label="Seat 25 present">25</div><div class="seat assigned" aria-label="Seat 26 assigned">26</div><div class="seat present" aria-label="Seat 27 present">27</div><div class="seat present" aria-label="Seat 28 present">28</div><div class="seat" aria-label="Seat 29 empty">29</div><div class="seat" aria-label="Seat 30 empty">30</div>
+          </div>
+          <div class="legend" style="margin-top:14px;">
+            <span class="legend-dot"><span class="sw sw-p"></span>Present</span>
+            <span class="legend-dot"><span class="sw sw-a"></span>Assigned</span>
+            <span class="legend-dot"><span class="sw sw-e"></span>Empty</span>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-head"><div><h2>Next exams</h2><p>Upcoming schedule</p></div></div>
+          <div class="row-list">
+            <div class="list-row"><div><strong>Operating Systems Practical</strong><small>Today at 14:30, Hall A-101</small></div><span class="badge b-orange">Offline</span></div>
+            <div class="list-row"><div><strong>Computer Networks Online Test</strong><small>Today at 16:00, 104 students</small></div><span class="badge b-blue">Online</span></div>
+            <div class="list-row"><div><strong>Algorithms Final Theory</strong><small>30 Dec at 09:30, 6 halls</small></div><span class="badge b-orange">Offline</span></div>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-head"><div><h2>Needs your attention</h2><p>Action required</p></div></div>
+          <div class="row-list">
+            <div class="list-row"><div><strong>Unpublished results</strong><small>2 online exams awaiting review</small></div><span class="badge b-lime">Review</span></div>
+            <div class="list-row"><div><strong>Students without seats</strong><small>16 students in Algorithms Final</small></div><span class="badge b-orange">Assign</span></div>
+            <div class="list-row"><div><strong>QR hall cards missing</strong><small>9 candidates not yet issued</small></div><span class="badge b-blue">Issue</span></div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="students">
+      <div class="section-head">
+        <div><h2>Students</h2><p class="subtitle">Sample register with search, filters, and accessible status labels</p></div>
+        <span class="sample-tag">● F1 · Inter Tight + Jet Charcoal</span>
+      </div>
+      <div class="card">
+        <div class="toolbar">
+          <input class="search" type="search" placeholder="Search name, register no., or email" aria-label="Search students" />
+          <div class="chips">
+            <button class="chip active" type="button">All (120)</button>
+            <button class="chip" type="button">Present (86)</button>
+            <button class="chip" type="button">Unseated (16)</button>
+          </div>
+          <button class="pill-cta" type="button">+ Add student</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Student</th><th>Register no.</th><th>Exams</th><th>Hall status</th><th>Attendance</th><th></th></tr></thead>
+            <tbody>
+              <tr><td><div class="stu-cell"><span class="stu-av">AR</span><div><strong>Aanya Rao</strong><span style="display:block;font-size:12px;color:var(--muted)">aanya.rao@demo.edu</span></div></div></td><td>24DM001</td><td>6</td><td><span class="status-pill st-p">✓ Present</span></td><td>96%</td><td><button class="pill-btn" style="height:30px;font-size:12px" type="button">Details</button></td></tr>
+              <tr><td><div class="stu-cell"><span class="stu-av">RK</span><div><strong>Rohan Kulkarni</strong><span style="display:block;font-size:12px;color:var(--muted)">rohan.k@demo.edu</span></div></div></td><td>24DM014</td><td>6</td><td><span class="status-pill st-a">• Assigned</span></td><td>84%</td><td><button class="pill-btn" style="height:30px;font-size:12px" type="button">Details</button></td></tr>
+              <tr><td><div class="stu-cell"><span class="stu-av">KN</span><div><strong>Kavya Nair</strong><span style="display:block;font-size:12px;color:var(--muted)">kavya.nair@demo.edu</span></div></div></td><td>24DM029</td><td>5</td><td><span class="status-pill st-p">✓ Present</span></td><td>92%</td><td><button class="pill-btn" style="height:30px;font-size:12px" type="button">Details</button></td></tr>
+              <tr><td><div class="stu-cell"><span class="stu-av">VJ</span><div><strong>Vikram Joshi</strong><span style="display:block;font-size:12px;color:var(--muted)">vikram.j@demo.edu</span></div></div></td><td>24DM033</td><td>5</td><td><span class="status-pill st-u">! Unseated</span></td><td>68%</td><td><button class="pill-btn" style="height:30px;font-size:12px" type="button">Details</button></td></tr>
+              <tr><td><div class="stu-cell"><span class="stu-av">MI</span><div><strong>Meera Iyer</strong><span style="display:block;font-size:12px;color:var(--muted)">meera.iyer@demo.edu</span></div></div></td><td>24DM047</td><td>6</td><td><span class="status-pill st-p">✓ Present</span></td><td>90%</td><td><button class="pill-btn" style="height:30px;font-size:12px" type="button">Details</button></td></tr>
+              <tr><td><div class="stu-cell"><span class="stu-av">SP</span><div><strong>Siddharth Patel</strong><span style="display:block;font-size:12px;color:var(--muted)">siddharth.p@demo.edu</span></div></div></td><td>24DM055</td><td>4</td><td><span class="status-pill st-u">! Unseated</span></td><td>59%</td><td><button class="pill-btn" style="height:30px;font-size:12px" type="button">Details</button></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<nav class="mobile-bar" aria-label="Phone navigation">
+  <span class="active">Today</span><span>People</span><span>Exams</span><span>Halls</span><span>Insights</span>
+</nav>
+
+<script>
+window.addEventListener("message", (ev) => {
+  if (!ev.data || ev.data.type !== "examnova-preview-style") return;
+  const r = document.documentElement.style;
+  if (ev.data.ink) r.setProperty("--ink", ev.data.ink);
+  if (ev.data.ink2) r.setProperty("--ink-2", ev.data.ink2);
+  if (ev.data.muted) r.setProperty("--muted", ev.data.muted);
+  if (ev.data.activeBg) r.setProperty("--active-bg", ev.data.activeBg);
+  if (ev.data.fontBody) r.setProperty("--font", ev.data.fontBody);
+  if (ev.data.fontDisplay) r.setProperty("--font-display", ev.data.fontDisplay);
+  if (ev.data.kpiSize) r.setProperty("--kpi-size", ev.data.kpiSize);
+  if (ev.data.h1Size) r.setProperty("--h1-size", ev.data.h1Size);
+  if (ev.data.tag) {
+    document.querySelectorAll(".sample-tag").forEach((el) => { el.textContent = "● " + ev.data.tag; });
+  }
+});
+</script>
+
+</body>
+</html>

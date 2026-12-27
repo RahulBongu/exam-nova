@@ -94,6 +94,9 @@ export const healthCheck = () =>
 
 export const getDashboardSummary = () => get("/dashboard/summary");
 
+export const getDashboardInsights = (passingPercentage = 40) =>
+  get(`/dashboard/insights?passing_percentage=${encodeURIComponent(passingPercentage)}`);
+
 const get = (endpoint) => fetchData(endpoint);
 
 const post = (endpoint, body) =>
@@ -234,8 +237,13 @@ export const resetStudentPassword = (studentId) =>
 export const generateQrCodes = (examId) =>
   post(`/qr/generate/${Number(examId)}`);
 
-export const verifyQrToken = (token) =>
-  post("/qr/verify", { token });
+export const verifyQrToken = (token, examId = null) => {
+  const payload = { token };
+  if (examId !== null && examId !== undefined && examId !== "") {
+    payload.exam_id = Number(examId);
+  }
+  return post("/qr/verify", payload);
+};
 
 export const getQrCodes = (examId) =>
   get(`/qr/${Number(examId)}`);
@@ -314,6 +322,15 @@ export const getMyProfile = () =>
 export const getMyRegistrations = () =>
   get("/registrations/student/me");
 
+export const getMyAttendance = () =>
+  get("/attendance/student/me");
+
+export const getMyPublishedResults = () =>
+  get("/attempts/student/me/results");
+
+export const getMyExamHistory = () =>
+  get("/attempts/student/me/history");
+
 
 // --------------------------------------------------
 // ONLINE EXAMINATION
@@ -361,6 +378,17 @@ export const saveExamAnswer = (
 // Submit examination
 export const submitExamAttempt = (attemptId) =>
   post(`/attempts/${Number(attemptId)}/submit`);
+
+// Log a neutral camera/face check event during an active exam attempt
+export const recordProctoringEvent = (attemptId, eventType, detail = "") =>
+  post(`/attempts/${Number(attemptId)}/proctoring-event`, {
+    event_type: eventType,
+    detail: detail ? String(detail).slice(0, 255) : null,
+  });
+
+// Admin: view summarized camera/face check events for an exam
+export const getExamProctoringEvents = (examId) =>
+  get(`/attempts/proctoring/${Number(examId)}`);
 
 // Get published result for the logged-in student
 export const getStudentExamResult = (examId) =>

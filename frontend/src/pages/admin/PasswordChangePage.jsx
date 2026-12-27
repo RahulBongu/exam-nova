@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { changePassword } from "../../api";
+import { ExamNovaLogo } from "../../components/ExamNovaLogo";
 import { PasswordField } from "../../components/PasswordField";
 
 export function PasswordChangePage({ currentUser, onPasswordChanged, onLogout }) {
@@ -51,7 +52,7 @@ export function PasswordChangePage({ currentUser, onPasswordChanged, onLogout })
   return (
     <div className="login-page">
       <div className="login-card">
-        <div className="brand-logo">E</div>
+        <ExamNovaLogo size={40} label="ExamNova" />
         <h1>Set a new password</h1>
         <p className="login-description">
           Your temporary password must be replaced before you can open the

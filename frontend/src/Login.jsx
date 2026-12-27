@@ -1,5 +1,8 @@
 import { useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
 import { loginUser } from "./auth";
+import { ExamNovaLogo } from "./components/ExamNovaLogo";
+import { Icon } from "./components/icons";
 import { PasswordField } from "./components/PasswordField";
 import {
   healthCheck,
@@ -16,11 +19,37 @@ const STEPS = {
   FORGOT_RESET: "forgot-reset",
 };
 
-// 6 x 8 Living Hall motif echoing real exam seating on the night-hall ground.
+// 6 x 8 Living Hall motif echoing real exam seating on the daylight frosted surface.
 const MOTIF_LIVE = new Set([3, 9, 20, 26, 30, 39, 45]);
 const MOTIF_OCCUPIED = new Set([0, 2, 5, 6, 11, 13, 16, 18, 19, 22, 24, 28, 33, 35, 37, 41, 43, 46]);
 
-export default function Login({ onLoginSuccess }) {
+const PORTAL_COPY = {
+  admin: {
+    badge: "Examination office",
+    heading: "Administrator sign-in",
+    subtitle: "Manage halls, student registers, QR check-ins, and result publication.",
+    usernamePlaceholder: "Administrator username",
+    switchLabel: "Student sign-in",
+    switchTo: "/student/login",
+    switchPrefix: "Signing in as a student?",
+    footerLabel: "Administrator portal",
+  },
+  student: {
+    badge: "Student portal",
+    heading: "Student sign-in",
+    subtitle: "Open your registered exams, published results, attendance, and exam history.",
+    usernamePlaceholder: "Student username",
+    switchLabel: "Administrator sign-in",
+    switchTo: "/admin/login",
+    switchPrefix: "Examination staff?",
+    footerLabel: "Student portal",
+  },
+};
+
+export default function Login({ portal = null, onLoginSuccess }) {
+  const isChooser = portal !== "admin" && portal !== "student";
+  const portalMeta = isChooser ? null : PORTAL_COPY[portal];
+
   const [step, setStep] = useState(STEPS.LOGIN);
 
   const [username, setUsername] = useState("");
@@ -62,7 +91,7 @@ export default function Login({ onLoginSuccess }) {
     setNotice("");
     setLoading(true);
     try {
-      const user = await loginUser(username, password);
+      const user = await loginUser(username, password, portal);
       onLoginSuccess(user);
     } catch (err) {
       setError(err.message || "Unable to sign in.");
@@ -141,10 +170,10 @@ export default function Login({ onLoginSuccess }) {
   return (
     <div className="login-page">
       <aside className="login-hall-panel">
-        <div className="login-brand">
-          <span className="brand-mark" aria-hidden="true">E</span>
+        <Link to="/login" className="login-brand" aria-label="ExamNova sign-in options">
+          <ExamNovaLogo size={38} />
           <span className="login-brand-name">ExamNova</span>
-        </div>
+        </Link>
 
         <div className="login-hero-block">
           <h2 className="login-headline">Every seat accounted for.</h2>
@@ -161,19 +190,53 @@ export default function Login({ onLoginSuccess }) {
         </div>
 
         <div className="login-hall-foot">
-          <span>Examination office</span>
+          <span>{portalMeta ? portalMeta.footerLabel : "Examination office"}</span>
           <a href="/landing.html">Explore showcase</a>
         </div>
       </aside>
 
       <main className="login-form-panel">
         <div className="login-form-inner">
-          {step === STEPS.LOGIN && (
+          {isChooser ? (
             <>
-              <h1 ref={stepHeadingRef} tabIndex={-1}>Sign in</h1>
+              <h1>Sign in</h1>
               <p className="login-subtitle">
-                Open today&apos;s examination halls, registers, and online papers.
+                Choose the portal matching your college account.
               </p>
+
+              <div className="login-portal-list">
+                <Link to="/admin/login" className="login-portal-card login-portal-card--primary">
+                  <span className="login-portal-icon" aria-hidden="true">
+                    <Icon name="admin" size={20} />
+                  </span>
+                  <span className="login-portal-text">
+                    <strong>Administrator sign-in</strong>
+                    <small>Halls, QR attendance, exams, and results</small>
+                  </span>
+                  <Icon name="arrowRight" size={18} />
+                </Link>
+
+                <Link to="/student/login" className="login-portal-card">
+                  <span className="login-portal-icon" aria-hidden="true">
+                    <Icon name="students" size={20} />
+                  </span>
+                  <span className="login-portal-text">
+                    <strong>Student sign-in</strong>
+                    <small>My exams, marks, attendance, and history</small>
+                  </span>
+                  <Icon name="arrowRight" size={18} />
+                </Link>
+              </div>
+
+              <p className="login-switch">
+                Accounts are provisioned by your college examination office.
+              </p>
+            </>
+          ) : step === STEPS.LOGIN ? (
+            <>
+              <span className="login-portal-tag">{portalMeta.badge}</span>
+              <h1 ref={stepHeadingRef} tabIndex={-1}>{portalMeta.heading}</h1>
+              <p className="login-subtitle">{portalMeta.subtitle}</p>
 
               {notice && (
                 <p className="login-notice" role="status">
@@ -189,7 +252,7 @@ export default function Login({ onLoginSuccess }) {
                     type="text"
                     value={username}
                     onChange={(event) => setUsername(event.target.value)}
-                    placeholder="Your username"
+                    placeholder={portalMeta.usernamePlaceholder}
                     autoComplete="username"
                     required
                   />
@@ -213,7 +276,7 @@ export default function Login({ onLoginSuccess }) {
                 )}
 
                 <button type="submit" className="login-button" disabled={loading}>
-                  {loading ? "Signing in..." : "Sign in"}
+                  {loading ? "Signing in..." : `Sign in as ${portal === "student" ? "student" : "administrator"}`}
                 </button>
               </form>
 
@@ -226,10 +289,15 @@ export default function Login({ onLoginSuccess }) {
                   Reset password by email
                 </button>
               </p>
-            </>
-          )}
 
-          {step === STEPS.FORGOT_EMAIL && (
+              <p className="login-switch login-switch--divider">
+                {portalMeta.switchPrefix}{" "}
+                <Link to={portalMeta.switchTo} className="login-link-button">
+                  {portalMeta.switchLabel}
+                </Link>
+              </p>
+            </>
+          ) : step === STEPS.FORGOT_EMAIL ? (
             <>
               <h1 ref={stepHeadingRef} tabIndex={-1}>Reset password</h1>
               <p className="login-subtitle">
@@ -271,9 +339,7 @@ export default function Login({ onLoginSuccess }) {
                 </button>
               </p>
             </>
-          )}
-
-          {step === STEPS.FORGOT_OTP && (
+          ) : step === STEPS.FORGOT_OTP ? (
             <>
               <h1 ref={stepHeadingRef} tabIndex={-1}>Check your email</h1>
               <p className="login-subtitle">
@@ -319,9 +385,7 @@ export default function Login({ onLoginSuccess }) {
                 </button>
               </p>
             </>
-          )}
-
-          {step === STEPS.FORGOT_RESET && (
+          ) : (
             <>
               <h1 ref={stepHeadingRef} tabIndex={-1}>New password</h1>
               <p className="login-subtitle">

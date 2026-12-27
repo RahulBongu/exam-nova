@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   getAnalyticsOverview,
   getExamPerformance,
@@ -32,14 +32,15 @@ export function AnalyticsPage({ exams = [], students = [] }) {
   const defaultExam = exams.find((exam) => getExamMode(exam) === "ONLINE") || exams[0];
   const examId =
     examIdState || (defaultExam ? String(defaultExam.exam_id ?? defaultExam.id ?? "") : "");
+  const autoLoadedRef = useRef("");
 
-  async function handleApply() {
-    const threshold = Number(passingPercentage);
+  const loadAnalytics = useCallback(async (targetExamId, thresholdVal, targetStudentId) => {
+    const threshold = Number(thresholdVal);
     if (!Number.isFinite(threshold) || threshold < 0 || threshold > 100) {
       setError("Enter a passing percentage between 0 and 100.");
       return;
     }
-    if (!examId) {
+    if (!targetExamId) {
       setError("Choose an examination first.");
       return;
     }
@@ -49,9 +50,9 @@ export function AnalyticsPage({ exams = [], students = [] }) {
     try {
       const promises = [
         getAnalyticsOverview(threshold),
-        getExamPerformance(Number(examId), threshold),
+        getExamPerformance(Number(targetExamId), threshold),
       ];
-      if (studentId) promises.push(getStudentPerformance(Number(studentId)));
+      if (targetStudentId) promises.push(getStudentPerformance(Number(targetStudentId)));
 
       const [overviewRes, examRes, studentRes] = await Promise.all(promises);
       setOverview(overviewRes);
@@ -62,6 +63,20 @@ export function AnalyticsPage({ exams = [], students = [] }) {
     } finally {
       setLoading(false);
     }
+  }, []);
+
+  // Automatically load the latest exam once available so Analytics is never blank on arrival.
+  useEffect(() => {
+    if (!examId || autoLoadedRef.current === examId) return;
+    const timer = window.setTimeout(() => {
+      autoLoadedRef.current = examId;
+      loadAnalytics(examId, passingPercentage, studentId);
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [examId, passingPercentage, studentId, loadAnalytics]);
+
+  async function handleApply() {
+    await loadAnalytics(examId, passingPercentage, studentId);
   }
 
   // Build real 5-bucket mark distribution from examPerformance.students.

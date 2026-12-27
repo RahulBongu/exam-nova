@@ -13,20 +13,18 @@ Branch: `ui-v3` (branched from `ui-v2` `6b8a5ba` to retain React Router, TanStac
 - [x] Verified non-local guard rejects `remote.example.com` (exit code 1).
 - [x] Seeded local DB: 120 demo students, 6 demo rooms (158 seats), 12 demo exams (past/today/upcoming, online & offline), 1,240 registrations, 594 seating rows, 498 QR credentials, 508 attendance rows, 48 questions, 409 attempts (including live `IN_PROGRESS`), 3,205 answers.
 
-## Phase 2 — Design system & gate (AT GATE)
-- [x] Created Stitch project `projects/2456890879961668363` & deep-navy design system `assets/7989241901006514059` (`#021340` / `#091C51` / `#142366` / `#51CBFD` / `#F541FF` / `#FEE47B` / `#B56EFF`, Manrope + Barlow Condensed timer)
-- [x] Generated Today base screen (`54f040ba38d043388626d63de99e0a24`) + 3 variants saved in `docs/ui/v3/stitch/`:
-  - Variant 1 — Balanced Bento (`5f0ac43fb2924923a73d5b969b2a262a`)
-  - Variant 2 — Hall-Led Split (`56fb61929bdf4aa68f3a04ffdff754fd`)
-  - Variant 3 — Executive Telemetry Strip (`81014ff083754964b3d5299649321378`)
-- [ ] **GATE**: waiting for user choice (1, 2, or 3)
-- [ ] Generate remaining screens -> `docs/ui/v3/stitch/`
-- [ ] Rewrite `DESIGN.md` and `PRODUCT.md`
+## Phase 2 — Design system & gate (DONE)
+- [x] Created Stitch project `projects/2456890879961668363` & deep-navy design system `assets/7989241901006514059`
+- [x] Generated Today base screen + 3 variants saved in `docs/ui/v3/stitch/`
+- [x] **GATE PASSED**: user chose **Variant 3 — Executive Telemetry Strip**, replacing purple/violet/magenta with **coral `#FF6B6B` + emerald `#34D399`** alongside cyan `#51CBFD` and amber `#FEE47B`
+- [x] Updated Stitch design system to no-purple palette and generated final screens saved in `docs/ui/v3/stitch/`: `today-final`, `students`, `analytics`, `landing`, `exam`
+- [x] Installed `@fontsource-variable/manrope`, `recharts`, `motion`
+- [x] Rewrote `DESIGN.md` and `PRODUCT.md`
 
-## Phase 3 — Build (PENDING)
+## Phase 3 — Build (IN PROGRESS)
 - [ ] Add admin-only `GET /dashboard/insights` + tests
-- [ ] Self-host Manrope + install Recharts & Motion
-- [ ] Rebuild Today, Students, Analytics, Landing, Sign in, Exam, and remaining screens; fix all-caps badges & "Data Structures0.0% present" spacing
+- [ ] Switch CSS tokens to deep-navy default + matching light theme, self-host Manrope, add Motion helpers
+- [ ] Rebuild Today (Variant 3 + Recharts lazy-loaded), Students (avatars/pills/bulk/detail drawer), Analytics (auto-load latest exam + Recharts charts + top/at-risk), Exam (deep navy, calm, no charts/glow), Sign in & Landing (real screenshot + polish), Attendance/all screens copy fixes
 
 ## Phase 4 — Motion (PENDING)
 ## Phase 5 — Verify (PENDING)

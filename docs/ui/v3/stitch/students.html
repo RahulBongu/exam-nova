@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>ExamNova — Students</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600&amp;family=Manrope:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "error": "#ffb4ab",
+            "surface-variant": "#24325f",
+            "on-primary": "#003547",
+            "on-primary-fixed": "#001f2b",
+            "on-primary-fixed-variant": "#004d65",
+            "secondary-fixed-dim": "#ffb3b0",
+            "on-secondary-fixed": "#410006",
+            "secondary-container": "#901822",
+            "on-secondary": "#68000f",
+            "primary-container": "#51cbfd",
+            "surface-container-low": "#071845",
+            "on-secondary-container": "#ff9e9b",
+            "secondary": "#ffb3b0",
+            "tertiary": "#f3d971",
+            "on-tertiary-container": "#5b4c00",
+            "surface-container": "#0c1c49",
+            "error-container": "#93000a",
+            "on-primary-container": "#00536e",
+            "surface-tint": "#6ed2ff",
+            "on-tertiary": "#3a3000",
+            "on-secondary-fixed-variant": "#8c1520",
+            "secondary-fixed": "#ffdad8",
+            "surface-container-lowest": "#000b30",
+            "tertiary-container": "#d5bd59",
+            "on-tertiary-fixed-variant": "#544600",
+            "surface-container-high": "#182754",
+            "on-error": "#690005",
+            "primary": "#aae2ff",
+            "surface-bright": "#293764",
+            "primary-fixed-dim": "#6ed2ff",
+            "surface": "#000f3b",
+            "inverse-surface": "#dbe1ff",
+            "background": "#000f3b",
+            "surface-dim": "#000f3b",
+            "surface-container-highest": "#24325f",
+            "inverse-on-surface": "#1f2e5b",
+            "on-tertiary-fixed": "#221b00",
+            "on-surface": "#dbe1ff",
+            "tertiary-fixed-dim": "#dec660",
+            "on-background": "#dbe1ff",
+            "on-surface-variant": "#bdc8cf",
+            "primary-fixed": "#bfe8ff",
+            "inverse-primary": "#006686",
+            "outline-variant": "#3e484e",
+            "outline": "#879299",
+            "on-error-container": "#ffdad6",
+            "tertiary-fixed": "#fce279"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-xs": "0.25rem",
+            "space-lg": "1.5rem",
+            "space-xl": "2rem",
+            "gutter": "1rem",
+            "space-md": "1rem",
+            "space-sm": "0.5rem",
+            "margin": "1.5rem"
+          },
+          "fontFamily": {
+            "body-md": ["Manrope"],
+            "label-lg": ["Manrope"],
+            "title-md": ["Manrope"],
+            "label-sm": ["Manrope"],
+            "label-md": ["Manrope"],
+            "display-timer": ["Barlow Condensed"],
+            "headline-lg": ["Manrope"],
+            "body-sm": ["Manrope"],
+            "body-lg": ["Manrope"],
+            "headline-sm": ["Manrope"],
+            "headline-md": ["Manrope"]
+          },
+          "fontSize": {
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "fontWeight": "600" }],
+            "title-md": ["16px", { "lineHeight": "22px", "fontWeight": "600" }],
+            "label-sm": ["11px", { "lineHeight": "14px", "fontWeight": "500" }],
+            "label-md": ["12px", { "lineHeight": "16px", "fontWeight": "500" }],
+            "display-timer": ["36px", { "lineHeight": "40px", "letterSpacing": "0.02em", "fontWeight": "600" }],
+            "headline-lg": ["28px", { "lineHeight": "36px", "fontWeight": "700" }],
+            "body-sm": ["12px", { "lineHeight": "18px", "fontWeight": "400" }],
+            "body-lg": ["15px", { "lineHeight": "22px", "fontWeight": "400" }],
+            "headline-sm": ["18px", { "lineHeight": "24px", "fontWeight": "600" }],
+            "headline-md": ["22px", { "lineHeight": "28px", "fontWeight": "600" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    body {
+      font-family: 'Manrope', sans-serif;
+      font-variant-numeric: tabular-nums;
+    }
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+  </style>
+</head>
+<body class="bg-background text-on-background min-h-screen antialiased selection:bg-primary-container selection:text-on-primary-fixed">
+<!-- Collapsed Icon-Only SideNavBar -->
+<aside class="fixed top-0 left-0 h-screen w-20 flex flex-col justify-between items-center py-5 px-3 z-40 bg-surface-container-high border-r border-on-surface/10 shadow-md">
+<div class="flex flex-col items-center gap-6 w-full">
+<!-- Brand Emblem -->
+<a class="w-11 h-11 rounded-xl bg-primary-container/15 border border-primary-container/30 flex items-center justify-center text-primary-container font-headline-md text-headline-md" href="#" title="ExamNova">
+        EN
+      </a>
+<!-- Primary Navigation -->
+<nav aria-label="Primary Navigation" class="flex flex-col items-center gap-2 w-full">
+<a class="w-12 h-12 flex items-center justify-center rounded-full text-on-surface-variant hover:bg-surface-container-highest hover:text-on-surface transition-all duration-200 active:scale-95" href="#" title="Today">
+<span class="material-symbols-outlined">today</span>
+</a>
+<a class="w-12 h-12 flex items-center justify-center rounded-full text-on-surface-variant hover:bg-surface-container-highest hover:text-on-surface transition-all duration-200 active:scale-95" href="#" title="Exams">
+<span class="material-symbols-outlined">assignment</span>
+</a>
+<a class="w-12 h-12 flex items-center justify-center rounded-full text-on-surface-variant hover:bg-surface-container-highest hover:text-on-surface transition-all duration-200 active:scale-95" href="#" title="Halls">
+<span class="material-symbols-outlined">meeting_room</span>
+</a>
+<!-- Active: Candidates -->
+<a aria-current="page" class="w-12 h-12 flex items-center justify-center rounded-full bg-surface-container-highest text-primary border border-primary-container/30 shadow-sm transition-all duration-200 active:scale-95" href="#" title="Candidates">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">group</span>
+</a>
+<a class="w-12 h-12 flex items-center justify-center rounded-full text-on-surface-variant hover:bg-surface-container-highest hover:text-on-surface transition-all duration-200 active:scale-95" href="#" title="Results">
+<span class="material-symbols-outlined">bar_chart</span>
+</a>
+</nav>
+</div>
+<!-- Footer Navigation -->
+<div class="flex flex-col items-center gap-2 w-full">
+<a class="w-12 h-12 flex items-center justify-center rounded-full text-on-surface-variant hover:bg-surface-container-highest hover:text-on-surface transition-all duration-200 active:scale-95" href="#" title="Settings">
+<span class="material-symbols-outlined">settings</span>
+</a>
+<a class="w-12 h-12 flex items-center justify-center rounded-full text-on-surface-variant hover:bg-surface-container-highest hover:text-on-surface transition-all duration-200 active:scale-95" href="#" title="Help">
+<span class="material-symbols-outlined">help</span>
+</a>
+</div>
+</aside>
+<!-- Main Shell -->
+<div class="pl-20 min-h-screen flex flex-col">
+<!-- TopNavBar -->
+<header class="sticky top-0 z-30 flex items-center justify-between w-full px-6 py-3 bg-surface/95 backdrop-blur-md shadow-sm">
+<div class="flex items-center gap-6">
+<div class="flex items-baseline gap-3">
+<span class="font-headline-md text-headline-md text-on-surface tracking-tight font-bold">ExamNova</span>
+<span class="font-label-md text-label-md text-on-surface-variant">Examination Office</span>
+</div>
+<!-- Global Search on Left -->
+<div class="relative w-80 hidden md:block">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[18px]">search</span>
+<input class="w-full pl-9 pr-4 py-2 rounded-lg bg-surface-container-low border border-on-surface/10 text-body-md font-body-md text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:border-primary-container focus:ring-1 focus:ring-primary-container transition-colors" placeholder="Search register no., student, or hall..." type="text"/>
+</div>
+</div>
+<!-- Trailing Actions & Profile -->
+<div class="flex items-center gap-4">
+<button aria-label="Notifications" class="relative w-10 h-10 rounded-full flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" type="button">
+<span class="material-symbols-outlined">notifications</span>
+<span class="absolute top-2 right-2 w-2 h-2 rounded-full bg-secondary ring-2 ring-surface"></span>
+</button>
+<div class="flex items-center gap-3 pl-2">
+<div class="w-9 h-9 rounded-full bg-surface-container-highest border border-on-surface/10 flex items-center justify-center font-label-lg text-label-lg text-primary">
+            SA
+          </div>
+<div class="hidden sm:flex flex-col">
+<span class="font-label-lg text-label-lg text-on-surface leading-tight">Super admin</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Controller of Exams</span>
+</div>
+</div>
+</div>
+</header>
+<!-- Workspace Content + Right Detail Drawer -->
+<div class="flex-1 flex overflow-hidden">
+<!-- Main Table Area -->
+<main class="flex-1 p-6 overflow-y-auto">
+<!-- Page Header -->
+<div class="flex flex-wrap items-center justify-between gap-4 mb-5">
+<div>
+<h1 class="font-headline-lg text-headline-lg text-on-surface">Students</h1>
+<p class="font-body-md text-body-md text-on-surface-variant mt-0.5">Manage candidate registrations, hall seat assignments, and academic standing.</p>
+</div>
+<button class="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-primary-container text-on-primary-fixed font-label-lg text-label-lg hover:bg-primary transition-all active:scale-98 shadow-sm" type="button">
+<span class="material-symbols-outlined text-[18px]">person_add</span>
+<span>Add student</span>
+</button>
+</div>
+<!-- Filter & Bulk Action Bar -->
+<div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+<div class="flex flex-wrap items-center gap-2.5">
+<!-- Table Search -->
+<div class="relative w-64">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[18px]">search</span>
+<input class="w-full pl-9 pr-3 py-1.5 rounded-lg bg-surface-container border border-on-surface/10 text-body-md font-body-md text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:border-primary-container" id="tableSearch" placeholder="Filter by name or reg. no..." type="text"/>
+</div>
+<!-- Filter Chips -->
+<div aria-label="Student filters" class="flex flex-wrap items-center gap-1.5" role="group">
+<button class="filter-chip px-3 py-1.5 rounded-full font-label-md text-label-md bg-primary-container/15 text-primary-container border border-primary-container/30 transition-colors" data-filter="all" type="button">
+                All 120
+              </button>
+<button class="filter-chip px-3 py-1.5 rounded-full font-label-md text-label-md bg-surface-container text-on-surface-variant border border-on-surface/10 hover:bg-surface-container-high hover:text-on-surface transition-colors" data-filter="registered" type="button">
+                Registered
+              </button>
+<button class="filter-chip px-3 py-1.5 rounded-full font-label-md text-label-md bg-surface-container text-on-surface-variant border border-on-surface/10 hover:bg-surface-container-high hover:text-on-surface transition-colors" data-filter="unassigned" type="button">
+                Unassigned seat
+              </button>
+<button class="filter-chip px-3 py-1.5 rounded-full font-label-md text-label-md bg-surface-container text-on-surface-variant border border-on-surface/10 hover:bg-surface-container-high hover:text-on-surface transition-colors" data-filter="at-risk" type="button">
+                At risk &lt; 40%
+              </button>
+</div>
+</div>
+<!-- Bulk Action Bar (Visible for selected rows) -->
+<div class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-surface-container-high border border-primary-container/25" id="bulkActionBar">
+<span class="font-label-md text-label-md text-primary-container pr-2 border-r border-on-surface/10" id="selectedCount">2 selected</span>
+<button class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md font-label-md text-label-md text-on-surface hover:bg-surface-container-highest transition-colors" type="button">
+<span class="material-symbols-outlined text-[16px]">download</span>
+<span>Export CSV</span>
+</button>
+<button class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md font-label-md text-label-md text-on-surface hover:bg-surface-container-highest transition-colors" type="button">
+<span class="material-symbols-outlined text-[16px]">event_seat</span>
+<span>Assign seats</span>
+</button>
+<button class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md font-label-md text-label-md text-on-surface hover:bg-surface-container-highest transition-colors" type="button">
+<span class="material-symbols-outlined text-[16px]">qr_code_2</span>
+<span>Issue QR</span>
+</button>
+</div>
+</div>
+<!-- Dense Rounded Table -->
+<div class="bg-surface-container rounded-xl border border-on-surface/10 shadow-md overflow-hidden">
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="border-b border-on-surface/10 bg-surface-container-low/60">
+<th class="py-3 pl-4 pr-2 w-10">
+<input aria-label="Select all students" class="w-4 h-4 rounded bg-surface-container-low border-on-surface/20 text-primary-container focus:ring-primary-container focus:ring-offset-0" id="selectAll" type="checkbox"/>
+</th>
+<th class="py-3 px-3 font-label-md text-label-md text-on-surface-variant">Register no.</th>
+<th class="py-3 px-3 font-label-md text-label-md text-on-surface-variant">Student</th>
+<th class="py-3 px-3 font-label-md text-label-md text-on-surface-variant">Status</th>
+<th class="py-3 px-3 font-label-md text-label-md text-on-surface-variant text-right">Exams</th>
+<th class="py-3 pl-3 pr-4 font-label-md text-label-md text-on-surface-variant text-right">Avg. score</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-on-surface/10" id="studentTableBody">
+<!-- Row 1: Aanya Rao (Checked & Active in Drawer) -->
+<tr class="student-row bg-surface-container-high/50 hover:bg-surface-container-high transition-colors cursor-pointer" data-reg="24DM001">
+<td class="py-3 pl-4 pr-2" onclick="event.stopPropagation()">
+<input aria-label="Select Aanya Rao" checked="" class="row-checkbox w-4 h-4 rounded bg-surface-container-low border-on-surface/20 text-primary-container focus:ring-primary-container focus:ring-offset-0" type="checkbox"/>
+</td>
+<td class="py-3 px-3 font-label-lg text-label-lg text-primary-container">24DM001</td>
+<td class="py-3 px-3">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded-full bg-primary-container/15 border border-primary-container/30 flex items-center justify-center font-label-md text-label-md text-primary-container shrink-0">AR</div>
+<div class="min-w-0">
+<div class="font-label-lg text-label-lg text-on-surface truncate">Aanya Rao</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant truncate">aanya.rao@examnova.edu.in</div>
+</div>
+</div>
+</td>
+<td class="py-3 px-3">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full font-label-sm text-label-sm bg-primary-container/15 text-primary-container border border-primary-container/25">
+<span class="w-1.5 h-1.5 rounded-full bg-primary-container"></span>
+                      Active
+                    </span>
+</td>
+<td class="py-3 px-3 font-body-md text-body-md text-on-surface text-right">6</td>
+<td class="py-3 pl-3 pr-4 text-right">
+<span class="inline-block px-2.5 py-0.5 rounded-full font-label-md text-label-md bg-surface-container-highest text-on-surface">84%</span>
+</td>
+</tr>
+<!-- Row 2: Rohan Kulkarni (Checked) -->
+<tr class="student-row hover:bg-surface-container-high/60 transition-colors cursor-pointer" data-reg="24DM014">
+<td class="py-3 pl-4 pr-2" onclick="event.stopPropagation()">
+<input aria-label="Select Rohan Kulkarni" checked="" class="row-checkbox w-4 h-4 rounded bg-surface-container-low border-on-surface/20 text-primary-container focus:ring-primary-container focus:ring-offset-0" type="checkbox"/>
+</td>
+<td class="py-3 px-3 font-label-lg text-label-lg text-on-surface">24DM014</td>
+<td class="py-3 px-3">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded-full bg-surface-container-highest border border-on-surface/10 flex items-center justify-center font-label-md text-label-md text-primary shrink-0">RK</div>
+<div class="min-w-0">
+<div class="font-label-lg text-label-lg text-on-surface truncate">Rohan Kulkarni</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant truncate">rohan.k@examnova.edu.in</div>
+</div>
+</div>
+</td>
+<td class="py-3 px-3">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full font-label-sm text-label-sm bg-tertiary/15 text-tertiary border border-tertiary/25">
+<span class="w-1.5 h-1.5 rounded-full bg-tertiary"></span>
+                      Pending seat
+                    </span>
+</td>
+<td class="py-3 px-3 font-body-md text-body-md text-on-surface text-right">5</td>
+<td class="py-3 pl-3 pr-4 text-right">
+<span class="inline-block px-2.5 py-0.5 rounded-full font-label-md text-label-md bg-surface-container-highest text-on-surface">76%</span>
+</td>
+</tr>
+<!-- Row 3: Kavya Nair -->
+<tr class="student-row hover:bg-surface-container-high/60 transition-colors cursor-pointer" data-reg="24DM029">
+<td class="py-3 pl-4 pr-2" onclick="event.stopPropagation()">
+<input aria-label="Select Kavya Nair" class="row-checkbox w-4 h-4 rounded bg-surface-container-low border-on-surface/20 text-primary-container focus:ring-primary-container focus:ring-offset-0" type="checkbox"/>
+</td>
+<td class="py-3 px-3 font-label-lg text-label-lg text-on-surface">24DM029</td>
+<td class="py-3 px-3">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded-full bg-surface-container-highest border border-on-surface/10 flex items-center justify-center font-label-md text-label-md text-primary shrink-0">KN</div>
+<div class="min-w-0">
+<div class="font-label-lg text-label-lg text-on-surface truncate">Kavya Nair</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant truncate">kavya.nair@examnova.edu.in</div>
+</div>
+</div>
+</td>
+<td class="py-3 px-3">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full font-label-sm text-label-sm bg-primary-container/15 text-primary-container border border-primary-container/25">
+<span class="w-1.5 h-1.5 rounded-full bg-primary-container"></span>
+                      Active
+                    </span>
+</td>
+<td class="py-3 px-3 font-body-md text-body-md text-on-surface text-right">6</td>
+<td class="py-3 pl-3 pr-4 text-right">
+<span class="inline-block px-2.5 py-0.5 rounded-full font-label-md text-label-md bg-surface-container-highest text-on-surface">91%</span>
+</td>
+</tr>
+<!-- Row 4: Vikram Joshi -->
+<tr class="student-row hover:bg-surface-container-high/60 transition-colors cursor-pointer" data-reg="24DM033">
+<td class="py-3 pl-4 pr-2" onclick="event.stopPropagation()">
+<input aria-label="Select Vikram Joshi" class="row-checkbox w-4 h-4 rounded bg-surface-container-low border-on-surface/20 text-primary-container focus:ring-primary-container focus:ring-offset-0" type="checkbox"/>
+</td>
+<td class="py-3 px-3 font-label-lg text-label-lg text-on-surface">24DM033</td>
+<td class="py-3 px-3">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded-full bg-secondary/15 border border-secondary/30 flex items-center justify-center font-label-md text-label-md text-secondary shrink-0">VJ</div>
+<div class="min-w-0">
+<div class="font-label-lg text-label-lg text-on-surface truncate">Vikram Joshi</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant truncate">vikram.j@examnova.edu.in</div>
+</div>
+</div>
+</td>
+<td class="py-3 px-3">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full font-label-sm text-label-sm bg-secondary/15 text-secondary border border-secondary/25">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+                      At risk
+                    </span>
+</td>
+<td class="py-3 px-3 font-body-md text-body-md text-on-surface text-right">4</td>
+<td class="py-3 pl-3 pr-4 text-right">
+<span class="inline-block px-2.5 py-0.5 rounded-full font-label-md text-label-md bg-secondary/15 text-secondary">37%</span>
+</td>
+</tr>
+<!-- Row 5: Meera Iyer -->
+<tr class="student-row hover:bg-surface-container-high/60 transition-colors cursor-pointer" data-reg="24DM041">
+<td class="py-3 pl-4 pr-2" onclick="event.stopPropagation()">
+<input aria-label="Select Meera Iyer" class="row-checkbox w-4 h-4 rounded bg-surface-container-low border-on-surface/20 text-primary-container focus:ring-primary-container focus:ring-offset-0" type="checkbox"/>
+</td>
+<td class="py-3 px-3 font-label-lg text-label-lg text-on-surface">24DM041</td>
+<td class="py-3 px-3">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded-full bg-surface-container-highest border border-on-surface/10 flex items-center justify-center font-label-md text-label-md text-primary shrink-0">MI</div>
+<div class="min-w-0">
+<div class="font-label-lg text-label-lg text-on-surface truncate">Meera Iyer</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant truncate">meera.iyer@examnova.edu.in</div>
+</div>
+</div>
+</td>
+<td class="py-3 px-3">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full font-label-sm text-label-sm bg-primary-container/15 text-primary-container border border-primary-container/25">
+<span class="w-1.5 h-1.5 rounded-full bg-primary-container"></span>
+                      Active
+                    </span>
+</td>
+<td class="py-3 px-3 font-body-md text-body-md text-on-surface text-right">6</td>
+<td class="py-3 pl-3 pr-4 text-right">
+<span class="inline-block px-2.5 py-0.5 rounded-full font-label-md text-label-md bg-surface-container-highest text-on-surface">79%</span>
+</td>
+</tr>
+<!-- Row 6: Siddharth Patel -->
+<tr class="student-row hover:bg-surface-container-high/60 transition-colors cursor-pointer" data-reg="24DM052">
+<td class="py-3 pl-4 pr-2" onclick="event.stopPropagation()">
+<input aria-label="Select Siddharth Patel" class="row-checkbox w-4 h-4 rounded bg-surface-container-low border-on-surface/20 text-primary-container focus:ring-primary-container focus:ring-offset-0" type="checkbox"/>
+</td>
+<td class="py-3 px-3 font-label-lg text-label-lg text-on-surface">24DM052</td>
+<td class="py-3 px-3">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded-full bg-surface-container-highest border border-on-surface/10 flex items-center justify-center font-label-md text-label-md text-primary shrink-0">SP</div>
+<div class="min-w-0">
+<div class="font-label-lg text-label-lg text-on-surface truncate">Siddharth Patel</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant truncate">siddharth.p@examnova.edu.in</div>
+</div>
+</div>
+</td>
+<td class="py-3 px-3">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full font-label-sm text-label-sm bg-tertiary/15 text-tertiary border border-tertiary/25">
+<span class="w-1.5 h-1.5 rounded-full bg-tertiary"></span>
+                      Pending seat
+                    </span>
+</td>
+<td class="py-3 px-3 font-body-md text-body-md text-on-surface text-right">5</td>
+<td class="py-3 pl-3 pr-4 text-right">
+<span class="inline-block px-2.5 py-0.5 rounded-full font-label-md text-label-md bg-surface-container-highest text-on-surface">68%</span>
+</td>
+</tr>
+<!-- Row 7: Divya Menon -->
+<tr class="student-row hover:bg-surface-container-high/60 transition-colors cursor-pointer" data-reg="24DM068">
+<td class="py-3 pl-4 pr-2" onclick="event.stopPropagation()">
+<input aria-label="Select Divya Menon" class="row-checkbox w-4 h-4 rounded bg-surface-container-low border-on-surface/20 text-primary-container focus:ring-primary-container focus:ring-offset-0" type="checkbox"/>
+</td>
+<td class="py-3 px-3 font-label-lg text-label-lg text-on-surface">24DM068</td>
+<td class="py-3 px-3">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded-full bg-surface-container-highest border border-on-surface/10 flex items-center justify-center font-label-md text-label-md text-primary shrink-0">DM</div>
+<div class="min-w-0">
+<div class="font-label-lg text-label-lg text-on-surface truncate">Divya Menon</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant truncate">divya.menon@examnova.edu.in</div>
+</div>
+</div>
+</td>
+<td class="py-3 px-3">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full font-label-sm text-label-sm bg-primary-container/15 text-primary-container border border-primary-container/25">
+<span class="w-1.5 h-1.5 rounded-full bg-primary-container"></span>
+                      Active
+                    </span>
+</td>
+<td class="py-3 px-3 font-body-md text-body-md text-on-surface text-right">6</td>
+<td class="py-3 pl-3 pr-4 text-right">
+<span class="inline-block px-2.5 py-0.5 rounded-full font-label-md text-label-md bg-surface-container-highest text-on-surface">88%</span>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</main>
+<!-- Open Right-Hand Detail Drawer -->
+<aside class="w-96 shrink-0 bg-surface-container border-l border-on-surface/10 p-6 flex flex-col gap-6 overflow-y-auto" id="detailDrawer">
+<!-- Drawer Header -->
+<div class="flex items-start justify-between gap-3">
+<div class="flex items-center gap-3.5">
+<div class="w-12 h-12 rounded-full bg-primary-container/15 border border-primary-container/30 flex items-center justify-center font-title-md text-title-md text-primary-container">
+              AR
+            </div>
+<div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Aanya Rao</h2>
+<p class="font-label-md text-label-md text-primary-container">24DM001</p>
+</div>
+</div>
+<button aria-label="Close detail drawer" class="w-8 h-8 rounded-lg flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" id="closeDrawer" type="button">
+<span class="material-symbols-outlined text-[20px]">close</span>
+</button>
+</div>
+<!-- Contact Info -->
+<div class="bg-surface-container-low rounded-xl border border-on-surface/10 p-4 flex flex-col gap-3">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant">mail</span>
+<span class="font-body-md text-body-md text-on-surface">aanya.rao@examnova.edu.in</span>
+</div>
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant">call</span>
+<span class="font-body-md text-body-md text-on-surface">+91 98450 23109</span>
+</div>
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant">school</span>
+<span class="font-body-md text-body-md text-on-surface">B.Tech CSE · Semester 4</span>
+</div>
+</div>
+<!-- Summary Score Tiles -->
+<div class="grid grid-cols-2 gap-3">
+<div class="bg-surface-container-low rounded-xl border border-on-surface/10 p-4">
+<p class="font-label-md text-label-md text-on-surface-variant">Average</p>
+<p class="font-headline-lg text-headline-lg text-primary-container mt-1">84%</p>
+</div>
+<div class="bg-surface-container-low rounded-xl border border-on-surface/10 p-4">
+<p class="font-label-md text-label-md text-on-surface-variant">Attendance</p>
+<p class="font-headline-lg text-headline-lg text-on-surface mt-1">94%</p>
+</div>
+</div>
+<!-- Concise Ruled Exam History List -->
+<div class="flex flex-col gap-2">
+<h3 class="font-label-lg text-label-lg text-on-surface-variant">Exam history</h3>
+<div class="divide-y divide-on-surface/10 border-t border-b border-on-surface/10">
+<div class="py-3 flex items-center justify-between">
+<div>
+<p class="font-body-md text-body-md text-on-surface">Data Structures</p>
+<p class="font-label-sm text-label-sm text-on-surface-variant">CS401 · Hall B-12</p>
+</div>
+<span class="font-label-lg text-label-lg text-primary-container">88%</span>
+</div>
+<div class="py-3 flex items-center justify-between">
+<div>
+<p class="font-body-md text-body-md text-on-surface">Operating Systems</p>
+<p class="font-label-sm text-label-sm text-on-surface-variant">CS402 · Hall A-04</p>
+</div>
+<span class="font-label-lg text-label-lg text-on-surface">81%</span>
+</div>
+<div class="py-3 flex items-center justify-between">
+<div>
+<p class="font-body-md text-body-md text-on-surface">Database Systems</p>
+<p class="font-label-sm text-label-sm text-on-surface-variant">CS403 · Hall B-12</p>
+</div>
+<span class="font-label-lg text-label-lg text-on-surface">84%</span>
+</div>
+</div>
+</div>
+</aside>
+</div>
+</div>
+<script>
+    // Filter chips interaction
+    const filterChips = document.querySelectorAll('.filter-chip');
+    filterChips.forEach(chip => {
+      chip.addEventListener('click', () => {
+        filterChips.forEach(c => {
+          c.classList.remove('bg-primary-container/15', 'text-primary-container', 'border-primary-container/30');
+          c.classList.add('bg-surface-container', 'text-on-surface-variant', 'border-on-surface/10');
+        });
+        chip.classList.remove('bg-surface-container', 'text-on-surface-variant', 'border-on-surface/10');
+        chip.classList.add('bg-primary-container/15', 'text-primary-container', 'border-primary-container/30');
+      });
+    });
+
+    // Checkbox & bulk action bar count
+    const checkboxes = document.querySelectorAll('.row-checkbox');
+    const selectAll = document.getElementById('selectAll');
+    const selectedCount = document.getElementById('selectedCount');
+    const bulkActionBar = document.getElementById('bulkActionBar');
+
+    function updateBulkBar() {
+      const checked = document.querySelectorAll('.row-checkbox:checked').length;
+      selectedCount.textContent = `${checked} selected`;
+      bulkActionBar.style.opacity = checked > 0 ? '1' : '0.4';
+    }
+
+    checkboxes.forEach(cb => cb.addEventListener('change', updateBulkBar));
+    selectAll.addEventListener('change', (e) => {
+      checkboxes.forEach(cb => cb.checked = e.target.checked);
+      updateBulkBar();
+    });
+
+    // Drawer close/open
+    const drawer = document.getElementById('detailDrawer');
+    document.getElementById('closeDrawer').addEventListener('click', () => {
+      drawer.classList.add('hidden');
+    });
+    document.querySelectorAll('.student-row').forEach(row => {
+      row.addEventListener('click', () => {
+        drawer.classList.remove('hidden');
+      });
+    });
+  </script>
+</body></html>

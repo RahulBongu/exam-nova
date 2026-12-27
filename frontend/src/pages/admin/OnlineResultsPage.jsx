@@ -1,7 +1,7 @@
 import { useState } from "react";
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
-import { getExamResults, updateResultPublication } from "../../api";
+import { getExamProctoringEvents, getExamResults, updateResultPublication } from "../../api";
 import { getExamName, getExamId, getExamMode } from "../../lib/utils";
 import {
   ConfirmDialog,
@@ -23,6 +23,7 @@ export function OnlineResultsPage({ exams, registrations = [] }) {
 
   const [selectedExamIdState, setSelectedExamId] = useState("");
   const [resultsData, setResultsData] = useState(null);
+  const [proctoringByStudent, setProctoringByStudent] = useState({});
   const [loadingResults, setLoadingResults] = useState(false);
   const [resultsError, setResultsError] = useState("");
   const [publicationMessage, setPublicationMessage] = useState("");
@@ -46,9 +47,19 @@ export function OnlineResultsPage({ exams, registrations = [] }) {
       setPublicationMessage("");
       setPublicationError("");
       setExportError("");
-      setResultsData(await getExamResults(Number(selectedExamId)));
+      const [res, proc] = await Promise.all([
+        getExamResults(Number(selectedExamId)),
+        getExamProctoringEvents(Number(selectedExamId)).catch(() => ({ summaries: [] })),
+      ]);
+      setResultsData(res);
+      const map = {};
+      (proc?.summaries || []).forEach((s) => {
+        map[Number(s.student_id)] = s;
+      });
+      setProctoringByStudent(map);
     } catch (error) {
       setResultsData(null);
+      setProctoringByStudent({});
       setResultsError(error.message || "Unable to load examination results.");
     } finally {
       setLoadingResults(false);
@@ -202,7 +213,7 @@ export function OnlineResultsPage({ exams, registrations = [] }) {
         formatResultDate(result.submitted_at),
       ]),
       styles: { fontSize: 7, cellPadding: 2 },
-      headStyles: { fillColor: [14, 90, 73] },
+      headStyles: { fillColor: [15, 19, 21] },
       margin: { left: 10, right: 10 },
     });
     doc.save(`ExamNova_Results_Exam_${selectedExamId}.pdf`);
@@ -361,6 +372,31 @@ export function OnlineResultsPage({ exams, registrations = [] }) {
                         {row.status ?? "—"}
                       </StatusBadge>
                     ),
+                  },
+                  {
+                    key: "camera_checks",
+                    label: "Camera flags",
+                    render: (row) => {
+                      const summary = proctoringByStudent[Number(row.student_id)];
+                      if (!summary || (summary.total_warnings === 0 && summary.camera_issue_count === 0)) {
+                        return "None";
+                      }
+                      const total = Number(summary.total_warnings || 0);
+                      const issues = Number(summary.camera_issue_count || 0);
+                      const detail = [
+                        summary.looking_away_count ? `${summary.looking_away_count} away` : null,
+                        summary.no_face_count ? `${summary.no_face_count} no face` : null,
+                        summary.multiple_faces_count ? `${summary.multiple_faces_count} multi` : null,
+                        issues ? `${issues} camera` : null,
+                      ]
+                        .filter(Boolean)
+                        .join(", ");
+                      return (
+                        <StatusBadge tone={total > 0 ? "warning" : "neutral"}>
+                          {total > 0 ? `${total} flag${total === 1 ? "" : "s"}` : `${issues} camera`}{detail ? ` (${detail})` : ""}
+                        </StatusBadge>
+                      );
+                    },
                   },
                   {
                     key: "started_at",

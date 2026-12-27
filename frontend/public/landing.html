@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>ExamNova — The Living Hall</title>
+    <title>ExamNova — Calm examination office</title>
     <meta
       name="description"
       content="ExamNova runs offline halls and timed online examinations from one calm register."
@@ -11,64 +11,74 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <style>
       @font-face {
-        font-family: "Barlow Condensed";
+        font-family: "Space Grotesk";
         font-style: normal;
-        font-weight: 600;
+        font-weight: 300 700;
         font-display: swap;
-        src: url("/fonts/barlow-condensed-600-latin.woff2") format("woff2");
+        src: url("/fonts/space-grotesk-latin.woff2") format("woff2");
       }
       @font-face {
-        font-family: "Barlow Condensed";
-        font-style: normal;
-        font-weight: 700;
-        font-display: swap;
-        src: url("/fonts/barlow-condensed-700-latin.woff2") format("woff2");
-      }
-      @font-face {
-        font-family: "Archivo";
+        font-family: "DM Sans";
         font-style: normal;
         font-weight: 100 900;
         font-display: swap;
-        src: url("/fonts/archivo-latin.woff2") format("woff2");
+        src: url("/fonts/dm-sans-latin.woff2") format("woff2");
       }
 
       :root {
-        --night: #14241f;
-        --night-deep: #0e1a16;
-        --paper: #f5f6f2;
-        --ink: #16221e;
-        --acid: #a3ff12;
-        --acid-hover: #b6ff42;
-        --rule-dark: rgba(245, 246, 242, 0.14);
-        --rule-light: #dce1da;
-        --muted-dark: #b6c5bd;
-        --muted-light: #4f6059;
+        --page: #d7e3e4;
+        --ink: #0f1315;
+        --muted: #3b454d;
+        --neon: #c6f432;
+        --neon-hover: #b8e624;
+        --glass: rgba(255, 255, 255, 0.48);
+        --glass-border: rgba(255, 255, 255, 0.86);
+        --shadow: 0 18px 44px rgba(15, 32, 34, 0.12), inset 0 1.5px 0 rgba(255, 255, 255, 0.94);
       }
 
       *, *::before, *::after { box-sizing: border-box; }
 
       body {
         margin: 0;
-        font-family: "Archivo", "Segoe UI", sans-serif;
-        background: var(--night);
-        color: var(--paper);
+        min-height: 100dvh;
+        font-family: "DM Sans", system-ui, sans-serif;
+        color: var(--ink);
         font-variant-numeric: tabular-nums;
         line-height: 1.5;
         overflow-x: clip;
+        background:
+          radial-gradient(620px 460px at 8% 10%, rgba(198, 244, 50, 0.85), transparent 64%),
+          radial-gradient(620px 480px at 92% 12%, rgba(47, 107, 255, 0.54), transparent 62%),
+          radial-gradient(540px 440px at 46% 42%, rgba(242, 118, 46, 0.38), transparent 64%),
+          radial-gradient(620px 500px at 20% 80%, rgba(20, 67, 61, 0.30), transparent 64%),
+          radial-gradient(620px 480px at 86% 84%, rgba(155, 227, 106, 0.72), transparent 64%),
+          linear-gradient(135deg, #c9dad9 0%, #d4e0e9 48%, #d2dfd1 100%);
       }
 
       .display {
-        font-family: "Barlow Condensed", sans-serif;
+        font-family: "Space Grotesk", "DM Sans", sans-serif;
         font-weight: 700;
-        letter-spacing: -0.01em;
+        letter-spacing: -0.04em;
+      }
+
+      .wrap {
+        max-width: 1280px;
+        margin: 0 auto;
+        padding: 20px clamp(16px, 4vw, 48px) 64px;
       }
 
       .site-header {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        padding: 18px clamp(20px, 5vw, 64px);
-        border-bottom: 1px solid var(--rule-dark);
+        padding: 10px 16px;
+        margin-bottom: 28px;
+        border-radius: 999px;
+        background: var(--glass);
+        backdrop-filter: blur(22px) saturate(180%);
+        -webkit-backdrop-filter: blur(22px) saturate(180%);
+        border: 1px solid var(--glass-border);
+        box-shadow: var(--shadow);
       }
 
       .brand {
@@ -76,78 +86,71 @@
         align-items: center;
         gap: 10px;
         text-decoration: none;
-        color: var(--paper);
-        font-size: 26px;
+        color: var(--ink);
+        font-size: 20px;
       }
 
-      .brand-mark {
-        width: 30px;
-        height: 30px;
-        border-radius: 4px;
-        background: var(--acid);
-        color: var(--night);
-        display: grid;
-        place-items: center;
-        font-size: 20px;
-        font-weight: 700;
+      .brand-mark-svg {
+        display: block;
+        width: 34px;
+        height: 34px;
+        flex-shrink: 0;
       }
 
       .cta-btn {
         display: inline-flex;
         align-items: center;
         min-height: 40px;
-        padding: 0 18px;
-        border-radius: 6px;
-        background: var(--acid);
-        color: var(--night);
+        padding: 0 20px;
+        border-radius: 999px;
+        background: var(--neon);
+        color: var(--ink);
+        font-family: "Space Grotesk", sans-serif;
         font-size: 14px;
         font-weight: 700;
         text-decoration: none;
-        border: 1px solid var(--acid);
-        transition: background-color 140ms ease, transform 90ms ease;
+        border: 1.5px solid var(--ink);
+        box-shadow: 0 8px 20px rgba(15, 32, 34, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+        transition: background-color 150ms ease, transform 100ms ease;
       }
 
-      .cta-btn:hover { background: var(--acid-hover); }
-      .cta-btn:active { transform: scale(0.98); }
+      .cta-btn:hover { background: var(--neon-hover); }
+      .cta-btn:active { transform: scale(0.97); }
 
       .hero {
-        position: relative;
-        min-height: min(86dvh, 760px);
         display: grid;
         grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
         align-items: center;
-        gap: 40px;
-        padding: 48px clamp(20px, 5vw, 64px);
-        border-bottom: 1px solid var(--rule-dark);
-        overflow: hidden;
-      }
-
-      .hero-copy {
-        position: relative;
-        z-index: 2;
-        max-width: 560px;
+        gap: 28px;
+        padding: 36px;
+        border-radius: 28px;
+        background: var(--glass);
+        backdrop-filter: blur(24px) saturate(180%);
+        -webkit-backdrop-filter: blur(24px) saturate(180%);
+        border: 1px solid var(--glass-border);
+        box-shadow: var(--shadow);
+        margin-bottom: 24px;
       }
 
       .hero h1 {
-        margin: 0 0 18px;
-        font-size: clamp(48px, 6.5vw, 88px);
-        line-height: 0.94;
+        margin: 0 0 16px;
+        font-size: clamp(42px, 5.8vw, 72px);
+        line-height: 0.96;
       }
 
       .hero p {
-        margin: 0 0 28px;
+        margin: 0 0 26px;
         font-size: 16px;
-        color: var(--muted-dark);
+        color: var(--muted);
         max-width: 44ch;
       }
 
       .hero-visual {
         position: relative;
-        z-index: 1;
-        min-height: 360px;
-        border: 1px solid var(--rule-dark);
-        border-radius: 8px;
-        background: var(--night-deep);
+        min-height: 320px;
+        border-radius: 22px;
+        background: rgba(255, 255, 255, 0.42);
+        border: 1px solid var(--glass-border);
         overflow: hidden;
         display: grid;
         place-items: center;
@@ -158,19 +161,25 @@
         grid-template-columns: repeat(8, minmax(0, 1fr));
         gap: 10px;
         width: 82%;
-        max-width: 440px;
+        max-width: 400px;
       }
 
       .static-seat {
-        aspect-ratio: 1.4 / 1;
-        border-radius: 4px;
-        border: 1px solid rgba(245, 246, 242, 0.16);
-        background: rgba(245, 246, 242, 0.04);
+        aspect-ratio: 1;
+        border-radius: 999px;
+        border: 1.5px dashed #47525c;
+        background: rgba(255, 255, 255, 0.4);
+      }
+
+      .static-seat.assigned {
+        background: rgba(220, 235, 255, 0.88);
+        border: 1.5px solid #2f6bff;
+        box-shadow: inset 0 0 0 2px #fff;
       }
 
       .static-seat.on {
-        background: var(--acid);
-        border-color: var(--acid);
+        background: var(--neon);
+        border: 2px solid var(--ink);
       }
 
       .hero-visual canvas {
@@ -184,129 +193,128 @@
         opacity: 0;
       }
 
-      .paper-band {
-        background: var(--paper);
-        color: var(--ink);
-        padding: 64px clamp(20px, 5vw, 64px);
-        border-bottom: 1px solid var(--rule-light);
-      }
-
-      .band-inner {
-        max-width: 1180px;
-        margin: 0 auto;
-      }
-
       .band-grid {
         display: grid;
         grid-template-columns: repeat(3, minmax(0, 1fr));
-        border: 1px solid var(--rule-light);
-        border-radius: 8px;
-        background: #ffffff;
-        overflow: hidden;
+        gap: 16px;
+        margin-bottom: 24px;
       }
 
       .band-col {
-        padding: 28px;
-        border-right: 1px solid var(--rule-light);
+        padding: 26px;
+        border-radius: 22px;
+        backdrop-filter: blur(22px) saturate(180%);
+        -webkit-backdrop-filter: blur(22px) saturate(180%);
+        border: 1px solid var(--glass-border);
+        box-shadow: var(--shadow);
       }
 
-      .band-col:last-child { border-right: none; }
+      .band-col--lime { background: rgba(217, 249, 75, 0.42); }
+      .band-col--orange { background: rgba(255, 206, 130, 0.46); }
+      .band-col--blue { background: rgba(168, 208, 255, 0.46); }
 
       .band-col h2 {
         margin: 0 0 8px;
-        font-size: 30px;
-        line-height: 1.05;
+        font-size: 24px;
+        line-height: 1.1;
       }
 
       .band-col p {
         margin: 0;
         font-size: 14px;
-        color: var(--muted-light);
+        color: #1f262b;
       }
 
       .closing {
-        padding: 64px clamp(20px, 5vw, 64px);
+        padding: 32px 36px;
+        border-radius: 26px;
+        background: var(--glass);
+        backdrop-filter: blur(22px) saturate(180%);
+        -webkit-backdrop-filter: blur(22px) saturate(180%);
+        border: 1px solid var(--glass-border);
+        box-shadow: var(--shadow);
         display: flex;
         align-items: center;
         justify-content: space-between;
         flex-wrap: wrap;
         gap: 20px;
-        max-width: 1308px;
-        margin: 0 auto;
       }
 
       .closing h2 {
         margin: 0;
-        font-size: clamp(34px, 4.5vw, 54px);
-        line-height: 0.98;
+        font-size: clamp(28px, 3.8vw, 44px);
+        line-height: 1;
       }
 
       @media (max-width: 860px) {
-        .hero { grid-template-columns: 1fr; min-height: auto; padding-top: 32px; }
-        .hero-visual { min-height: 260px; }
+        .hero { grid-template-columns: 1fr; padding: 24px; }
+        .hero-visual { min-height: 240px; }
         .band-grid { grid-template-columns: 1fr; }
-        .band-col { border-right: none; border-bottom: 1px solid var(--rule-light); }
-        .band-col:last-child { border-bottom: none; }
+        .closing { padding: 24px; }
       }
     </style>
   </head>
   <body>
-    <header class="site-header">
-      <a href="/" class="brand display">
-        <span class="brand-mark" aria-hidden="true">E</span>
-        <span>ExamNova</span>
-      </a>
-      <a href="/" class="cta-btn">Open register</a>
-    </header>
+    <div class="wrap">
+      <header class="site-header">
+        <a href="/" class="brand display">
+          <svg class="brand-mark-svg" width="34" height="34" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+            <rect x="1.5" y="1.5" width="37" height="37" rx="10.5" fill="#C6F432" stroke="#0F1315" stroke-width="2.5"/>
+            <rect x="9.5" y="10" width="16.5" height="3.8" rx="1.9" fill="#0F1315"/>
+            <rect x="9.5" y="17.8" width="11" height="3.8" rx="1.9" fill="#0F1315"/>
+            <rect x="9.5" y="25.6" width="7.2" height="3.8" rx="1.9" fill="#0F1315"/>
+            <path d="M20.4 25.2L24.5 29.4L31.4 18" stroke="#0F1315" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span>ExamNova</span>
+        </a>
+        <a href="/" class="cta-btn">Open register</a>
+      </header>
 
-    <main>
-      <section class="hero" id="hero">
-        <div class="hero-copy">
-          <h1 class="display">Every seat accounted for.</h1>
-          <p>
-            Run offline examination halls, live QR check-ins, and server-timed online papers from one calm office register.
-          </p>
-          <a href="/" class="cta-btn">Sign in to ExamNova</a>
-        </div>
-
-        <div class="hero-visual" id="hall-stage" aria-label="Interactive exam hall seat visualization">
-          <div class="static-hall" aria-hidden="true">
-            <span class="static-seat"></span><span class="static-seat on"></span><span class="static-seat"></span><span class="static-seat on"></span>
-            <span class="static-seat"></span><span class="static-seat"></span><span class="static-seat on"></span><span class="static-seat"></span>
-            <span class="static-seat on"></span><span class="static-seat"></span><span class="static-seat on"></span><span class="static-seat"></span>
-            <span class="static-seat"></span><span class="static-seat on"></span><span class="static-seat"></span><span class="static-seat"></span>
-            <span class="static-seat"></span><span class="static-seat"></span><span class="static-seat"></span><span class="static-seat on"></span>
-            <span class="static-seat on"></span><span class="static-seat"></span><span class="static-seat"></span><span class="static-seat on"></span>
-            <span class="static-seat"></span><span class="static-seat on"></span><span class="static-seat"></span><span class="static-seat"></span>
-            <span class="static-seat on"></span><span class="static-seat"></span><span class="static-seat on"></span><span class="static-seat"></span>
+      <main>
+        <section class="hero" id="hero">
+          <div>
+            <h1 class="display">Every seat accounted for.</h1>
+            <p>
+              Run offline examination halls, live QR check-ins, and server-timed online papers from one calm office register.
+            </p>
+            <a href="/" class="cta-btn">Sign in to ExamNova</a>
           </div>
-        </div>
-      </section>
 
-      <section class="paper-band">
-        <div class="band-inner">
-          <div class="band-grid">
-            <div class="band-col">
-              <h2 class="display">Live hall seating</h2>
-              <p>Allocate rooms per offline examination, issue QR hall cards, and watch seats turn acid green as students check in.</p>
-            </div>
-            <div class="band-col">
-              <h2 class="display">Server-timed online papers</h2>
-              <p>Questions stay locked until an active attempt starts inside the Asia/Kolkata window. Answers save immediately with resilient retry.</p>
-            </div>
-            <div class="band-col">
-              <h2 class="display">Controlled results</h2>
-              <p>Review mark distributions and subject averages before publishing scores to student accounts.</p>
+          <div class="hero-visual" id="hall-stage" aria-label="Interactive exam hall seat visualization">
+            <div class="static-hall" aria-hidden="true">
+              <span class="static-seat assigned"></span><span class="static-seat on"></span><span class="static-seat"></span><span class="static-seat on"></span>
+              <span class="static-seat on"></span><span class="static-seat assigned"></span><span class="static-seat on"></span><span class="static-seat"></span>
+              <span class="static-seat on"></span><span class="static-seat"></span><span class="static-seat on"></span><span class="static-seat assigned"></span>
+              <span class="static-seat on"></span><span class="static-seat on"></span><span class="static-seat"></span><span class="static-seat on"></span>
+              <span class="static-seat assigned"></span><span class="static-seat on"></span><span class="static-seat on"></span><span class="static-seat on"></span>
+              <span class="static-seat on"></span><span class="static-seat"></span><span class="static-seat assigned"></span><span class="static-seat on"></span>
+              <span class="static-seat"></span><span class="static-seat on"></span><span class="static-seat on"></span><span class="static-seat"></span>
+              <span class="static-seat on"></span><span class="static-seat assigned"></span><span class="static-seat on"></span><span class="static-seat"></span>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      <section class="closing">
-        <h2 class="display">Ready for examination day.</h2>
-        <a href="/" class="cta-btn">Open ExamNova</a>
-      </section>
-    </main>
+        <section class="band-grid">
+          <div class="band-col band-col--lime">
+            <h2 class="display">Live hall seating</h2>
+            <p>Allocate rooms per offline examination, issue QR hall cards, and watch circular seats light up in mono neon as students check in.</p>
+          </div>
+          <div class="band-col band-col--orange">
+            <h2 class="display">Server-timed online papers</h2>
+            <p>Questions stay locked until an active attempt starts inside the Asia/Kolkata window. Answers save immediately with resilient retry.</p>
+          </div>
+          <div class="band-col band-col--blue">
+            <h2 class="display">Controlled results</h2>
+            <p>Review mark distributions and subject averages before publishing scores to student accounts.</p>
+          </div>
+        </section>
+
+        <section class="closing">
+          <h2 class="display">Ready for examination day.</h2>
+          <a href="/" class="cta-btn">Open ExamNova</a>
+        </section>
+      </main>
+    </div>
 
     <script>
       (function () {
@@ -320,7 +328,7 @@
           if (!stage || typeof THREE === "undefined") return;
 
           var width = stage.clientWidth || 480;
-          var height = stage.clientHeight || 360;
+          var height = stage.clientHeight || 320;
           var scene = new THREE.Scene();
           var camera = new THREE.PerspectiveCamera(40, width / height, 0.1, 100);
           camera.position.set(0, 6.2, 8.2);
@@ -340,16 +348,16 @@
           var group = new THREE.Group();
           scene.add(group);
 
-          var seatGeo = new THREE.BoxGeometry(0.68, 0.12, 0.48);
-          var offMat = new THREE.MeshBasicMaterial({ color: 0x263f36, wireframe: false });
-          var onMat = new THREE.MeshBasicMaterial({ color: 0xa3ff12 });
+          var seatGeo = new THREE.CylinderGeometry(0.32, 0.32, 0.12, 24);
+          var offMat = new THREE.MeshBasicMaterial({ color: 0x2f6bff, transparent: true, opacity: 0.4 });
+          var onMat = new THREE.MeshBasicMaterial({ color: 0xc6f432 });
           var tiles = [];
 
           for (var r = 0; r < 5; r++) {
             for (var c = 0; c < 7; c++) {
-              var active = (r * 7 + c) % 4 === 1 || (r === 2 && c === 3);
+              var active = (r * 7 + c) % 3 !== 0;
               var mesh = new THREE.Mesh(seatGeo, active ? onMat : offMat);
-              mesh.position.set((c - 3) * 0.92, 0, (r - 2) * 0.78);
+              mesh.position.set((c - 3) * 0.92, 0, (r - 2) * 0.82);
               group.add(mesh);
               tiles.push({ mesh: mesh, phase: (r + c) * 0.45, active: active });
             }
@@ -367,7 +375,7 @@
             group.rotation.y = Math.sin(t * 0.25) * 0.18;
             tiles.forEach(function (item) {
               item.mesh.position.y = item.active
-                ? 0.08 + Math.sin(t * 1.4 + item.phase) * 0.05
+                ? 0.06 + Math.sin(t * 1.4 + item.phase) * 0.04
                 : 0;
             });
             renderer.render(scene, camera);
@@ -391,7 +399,7 @@
           document.addEventListener("visibilitychange", resume);
           window.addEventListener("resize", function () {
             var w = stage.clientWidth || 480;
-            var h = stage.clientHeight || 360;
+            var h = stage.clientHeight || 320;
             camera.aspect = w / h;
             camera.updateProjectionMatrix();
             renderer.setSize(w, h);

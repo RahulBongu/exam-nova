@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>ExamNova — Font &amp; Ink Colour Switcher (Glassmorphism)</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background: #161a1b; color: #f5f5f2; }
+  .bar {
+    position: sticky; top: 0; z-index: 10;
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+    padding: 10px 16px; background: #101314; border-bottom: 1px solid rgba(255,255,255,0.12);
+  }
+  .group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .label { font-size: 12px; font-weight: 700; opacity: 0.78; margin-right: 4px; }
+  .sep { width: 1px; height: 18px; background: rgba(255,255,255,0.18); margin: 0 4px; }
+  button, select {
+    border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.06); color: #f5f5f2;
+    padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; cursor: pointer;
+  }
+  select option { background: #161a1b; color: #f5f5f2; }
+  button.active { background: #c6f432; border-color: #c6f432; color: #0f1315; }
+  .swatch { width: 10px; height: 10px; border-radius: 999px; display: inline-block; margin-right: 5px; vertical-align: -1px; border: 1px solid rgba(255,255,255,0.45); }
+  .stage {
+    height: calc(100dvh - 60px); display: flex; justify-content: center; align-items: flex-start;
+    overflow: auto; padding: 14px;
+  }
+  iframe {
+    width: 100%; height: 100%; min-height: 820px; border: 1px solid rgba(255,255,255,0.14);
+    border-radius: 12px; background: #d7e3e4;
+  }
+  .stage.phone iframe { width: 390px; max-width: 100%; height: 844px; min-height: 844px; border-radius: 26px; }
+</style>
+</head>
+<body>
+  <div class="bar">
+    <div class="group">
+      <span class="label">Presets</span>
+      <button type="button" class="sample-btn active" data-src="type-sheet.html" data-font="inter" data-color="charcoal">Compare</button>
+      <button type="button" class="sample-btn" data-src="glass-f1.html" data-font="inter" data-color="charcoal">F1 · C1</button>
+      <button type="button" class="sample-btn" data-src="glass-f2.html" data-font="jakarta" data-color="teal">F2 · C2</button>
+      <button type="button" class="sample-btn" data-src="glass-f3.html" data-font="manrope" data-color="navy">F3 · C3</button>
+      <button type="button" class="sample-btn" data-src="glass-f4.html" data-font="space" data-color="olive">F4 · C4</button>
+      <button type="button" class="sample-btn" data-src="glass-f5.html" data-font="barlow" data-color="slate">F5 · C5</button>
+      <span class="sep" aria-hidden="true"></span>
+      <span class="label">Mix font</span>
+      <select id="fontSel" aria-label="Override font family">
+        <option value="inter">Inter Tight</option>
+        <option value="jakarta">Plus Jakarta Sans</option>
+        <option value="manrope">Manrope</option>
+        <option value="space">Space Grotesk + DM Sans</option>
+        <option value="barlow">Barlow Condensed + Archivo</option>
+      </select>
+      <span class="label">Ink</span>
+      <select id="colorSel" aria-label="Override ink colour">
+        <option value="charcoal">C1 Jet Charcoal (#0F1315)</option>
+        <option value="teal">C2 Deep Hall Teal (#0E473E)</option>
+        <option value="navy">C3 Midnight Navy (#12356B)</option>
+        <option value="olive">C4 Forest Olive (#243E20)</option>
+        <option value="slate">C5 Slate Steel (#2B3E50)</option>
+        <option value="espresso">C6 Warm Espresso (#42281D)</option>
+      </select>
+    </div>
+    <div class="group">
+      <button type="button" class="vp-btn active" data-mode="desktop">Desktop</button>
+      <button type="button" class="vp-btn" data-mode="phone">Phone</button>
+    </div>
+  </div>
+  <div class="stage" id="stage">
+    <iframe id="preview" src="type-sheet.html" title="Glassmorphism font and colour sample preview"></iframe>
+  </div>
+  <script>
+    const FONTS = {
+      inter:   { label: "Inter Tight", body: '"Inter Tight Local", system-ui, sans-serif', display: '"Inter Tight Local", system-ui, sans-serif', kpi: "38px", h1: "32px" },
+      jakarta: { label: "Plus Jakarta Sans", body: '"Plus Jakarta Sans Local", system-ui, sans-serif', display: '"Plus Jakarta Sans Local", system-ui, sans-serif', kpi: "36px", h1: "32px" },
+      manrope: { label: "Manrope", body: '"Manrope Local", system-ui, sans-serif', display: '"Manrope Local", system-ui, sans-serif', kpi: "36px", h1: "32px" },
+      space:   { label: "Space Grotesk + DM Sans", body: '"DM Sans Local", system-ui, sans-serif', display: '"Space Grotesk Local", system-ui, sans-serif', kpi: "38px", h1: "34px" },
+      barlow:  { label: "Barlow Condensed + Archivo", body: '"Archivo Local", system-ui, sans-serif', display: '"Barlow Condensed Local", system-ui, sans-serif', kpi: "48px", h1: "38px" },
+    };
+    const COLORS = {
+      charcoal: { label: "Jet Charcoal", ink: "#0f1315", ink2: "#21292e", muted: "#3b454d", activeBg: "rgba(15, 19, 21, 0.92)" },
+      teal:     { label: "Deep Hall Teal", ink: "#0e473e", ink2: "#1c5b51", muted: "#2a5e55", activeBg: "rgba(14, 71, 62, 0.94)" },
+      navy:     { label: "Midnight Navy", ink: "#12356b", ink2: "#1f457e", muted: "#2e5288", activeBg: "rgba(18, 53, 107, 0.94)" },
+      olive:    { label: "Forest Olive", ink: "#243e20", ink2: "#314e2c", muted: "#415c3c", activeBg: "rgba(36, 62, 32, 0.94)" },
+      slate:    { label: "Slate Steel", ink: "#2b3e50", ink2: "#384d61", muted: "#465b6f", activeBg: "rgba(43, 62, 80, 0.94)" },
+      espresso: { label: "Warm Espresso", ink: "#42281d", ink2: "#54372a", muted: "#644538", activeBg: "rgba(66, 40, 29, 0.94)" },
+    };
+    const iframe = document.getElementById("preview");
+    const stage = document.getElementById("stage");
+    const fontSel = document.getElementById("fontSel");
+    const colorSel = document.getElementById("colorSel");
+
+    function pushMix() {
+      const f = FONTS[fontSel.value];
+      const c = COLORS[colorSel.value];
+      iframe.contentWindow?.postMessage({
+        type: "examnova-preview-style",
+        ink: c.ink, ink2: c.ink2, muted: c.muted, activeBg: c.activeBg,
+        fontBody: f.body, fontDisplay: f.display, kpiSize: f.kpi, h1Size: f.h1,
+        tag: `${f.label} · ${c.label}`,
+      }, "*");
+    }
+
+    document.querySelectorAll(".sample-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".sample-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        fontSel.value = btn.dataset.font;
+        colorSel.value = btn.dataset.color;
+        iframe.src = btn.dataset.src;
+      });
+    });
+    fontSel.addEventListener("change", pushMix);
+    colorSel.addEventListener("change", pushMix);
+    iframe.addEventListener("load", () => setTimeout(pushMix, 60));
+
+    document.querySelectorAll(".vp-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".vp-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        stage.classList.toggle("phone", btn.dataset.mode === "phone");
+      });
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,390 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>ExamNova — Sample C: Mono neon</title>
+<style>
+  :root {
+    --page: #e7e7e4;
+    --card: #f8f8f6;
+    --ink: #141414;
+    --ink-2: #363634;
+    --muted: #5e5e5a;
+    --line: #d4d4ce;
+    --neon: #c6f432;
+    --radius: 28px;
+    --font: "Manrope", "Segoe UI", system-ui, -apple-system, sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--page); color: var(--ink); font-family: var(--font); font-variant-numeric: tabular-nums; overflow-x: clip; }
+  a, button { font: inherit; color: inherit; }
+
+  .frame { max-width: 1440px; margin: 0 auto; padding: 20px 24px 60px; display: grid; grid-template-columns: 58px minmax(0, 1fr); gap: 20px; align-items: start; }
+
+  /* Minimal circular icon rail */
+  .rail { position: sticky; top: 20px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+  .rail-mark {
+    width: 44px; height: 44px; border-radius: 999px; background: var(--ink); color: var(--neon);
+    display: grid; place-items: center; font-weight: 800; font-size: 18px; margin-bottom: 10px;
+  }
+  .rail-btn {
+    width: 44px; height: 44px; border-radius: 999px; border: 1px solid var(--line);
+    background: var(--card); color: var(--ink-2); display: grid; place-items: center; cursor: pointer; font-size: 16px;
+  }
+  .rail-btn.active { background: var(--ink); border-color: var(--ink); color: var(--neon); }
+
+  .main { min-width: 0; }
+  .topbar { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 20px; flex-wrap: wrap; }
+  .mobile-brand { display: none; align-items: center; gap: 9px; font-weight: 700; font-size: 17px; letter-spacing: -0.02em; }
+  .mobile-brand-mark {
+    width: 34px; height: 34px; border-radius: 999px; background: var(--ink); color: var(--neon);
+    display: grid; place-items: center; font-weight: 800; font-size: 15px;
+  }
+  .nav-pills { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .nav-pill {
+    padding: 10px 18px; border-radius: 999px; border: 1px solid var(--line);
+    background: var(--card); color: var(--ink-2); font-size: 13.5px; font-weight: 600; cursor: pointer;
+  }
+  .nav-pill.active { background: var(--ink); border-color: var(--ink); color: #f8f8f6; }
+  .top-right { display: flex; align-items: center; gap: 8px; }
+  .circle-btn {
+    width: 40px; height: 40px; border-radius: 999px; border: 1px solid var(--line);
+    background: var(--card); display: grid; place-items: center; cursor: pointer;
+  }
+  .circle-avatar {
+    width: 40px; height: 40px; border-radius: 999px; background: var(--neon); color: var(--ink);
+    border: 1.5px solid var(--ink); font-size: 12.5px; font-weight: 800; display: grid; place-items: center;
+  }
+
+  .heading-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; margin-bottom: 18px; flex-wrap: wrap; }
+  h1 { margin: 0; font-size: 38px; font-weight: 400; letter-spacing: -0.04em; line-height: 1.04; }
+  .subtitle { margin: 4px 0 0; font-size: 13.5px; color: var(--muted); }
+  .sample-tag {
+    padding: 6px 13px; border-radius: 999px; background: var(--neon); border: 1.5px solid var(--ink);
+    color: var(--ink); font-size: 12px; font-weight: 700;
+  }
+
+  /* Grids */
+  .kpi-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-bottom: 14px; }
+  .mid-grid { display: grid; grid-template-columns: 1.45fr 1fr; gap: 14px; margin-bottom: 14px; }
+  .low-grid { display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: 14px; margin-bottom: 30px; }
+
+  .card {
+    position: relative; background: var(--card); border: 1px solid var(--line);
+    border-radius: var(--radius); padding: 20px 22px; min-width: 0;
+  }
+  .card-action {
+    position: absolute; top: 20px; right: 20px; width: 34px; height: 34px;
+    border-radius: 999px; border: 1px solid var(--line); background: var(--page);
+    color: var(--ink); display: grid; place-items: center; font-size: 14px; cursor: pointer;
+  }
+  .card-action.dark { background: var(--ink); border-color: var(--ink); color: #f8f8f6; }
+
+  .kpi-label { font-size: 14px; font-weight: 500; color: var(--muted); margin: 0 0 18px; }
+  .kpi-val { font-size: 56px; font-weight: 300; letter-spacing: -0.05em; line-height: 0.96; margin: 0; color: var(--ink); }
+  .kpi-unit { font-size: 24px; font-weight: 400; color: var(--muted); }
+  .kpi-foot { margin-top: 16px; display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
+  .neon-pill {
+    padding: 3px 10px; border-radius: 999px; background: var(--neon); color: var(--ink);
+    border: 1px solid var(--ink); font-size: 12px; font-weight: 700;
+  }
+
+  .card-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 14px; padding-right: 40px; flex-wrap: wrap; }
+  .card-head h2 { margin: 0; font-size: 18px; font-weight: 500; letter-spacing: -0.02em; }
+  .card-head p { margin: 2px 0 0; font-size: 12.5px; color: var(--muted); }
+
+  /* Round neon seat grid */
+  .desk {
+    width: 58%; margin: 0 auto 16px; padding: 5px 12px; border-radius: 999px;
+    border: 1px solid var(--line); background: var(--page); text-align: center;
+    font-size: 11.5px; font-weight: 600; color: var(--muted);
+  }
+  .seat-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 9px; justify-items: center; }
+  .seat {
+    width: 44px; height: 44px; border-radius: 999px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11.5px; font-weight: 700; border: 1px dashed #93938d; background: transparent; color: var(--muted);
+  }
+  .seat.assigned { background: var(--page); border: 1.5px solid var(--ink); color: var(--ink); }
+  .seat.present { background: var(--neon); border: 1.5px solid var(--ink); color: var(--ink); }
+  .legend { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 16px; font-size: 12px; color: var(--muted); }
+  .legend-dot { display: inline-flex; align-items: center; gap: 6px; }
+  .sw { width: 14px; height: 14px; border-radius: 999px; display: inline-grid; place-items: center; font-size: 9px; font-weight: 800; }
+  .sw-p { background: var(--neon); border: 1.5px solid var(--ink); color: var(--ink); }
+  .sw-a { background: var(--page); border: 1.5px solid var(--ink); color: var(--ink); }
+  .sw-e { border: 1px dashed #93938d; }
+
+  .row-list { display: flex; flex-direction: column; }
+  .list-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); font-size: 13.5px; }
+  .list-row:last-child { border-bottom: none; padding-bottom: 0; }
+  .list-row strong { display: block; font-weight: 600; }
+  .list-row small { display: block; font-size: 12px; color: var(--muted); }
+  .mono-pill { padding: 5px 11px; border-radius: 999px; border: 1px solid var(--ink); background: var(--page); font-size: 12px; font-weight: 600; white-space: nowrap; }
+  .mono-pill.hi { background: var(--neon); }
+
+  /* Students */
+  .section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 28px 0 14px; flex-wrap: wrap; }
+  .section-head h2 { margin: 0; font-size: 28px; font-weight: 400; letter-spacing: -0.03em; }
+  .toolbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; }
+  .search {
+    min-width: 240px; flex: 1; max-width: 340px; height: 40px; padding: 0 16px;
+    border-radius: 999px; border: 1px solid var(--line); background: var(--page); font-size: 13.5px;
+  }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { padding: 7px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--page); font-size: 12.5px; font-weight: 600; cursor: pointer; }
+  .chip.active { background: var(--ink); border-color: var(--ink); color: #f8f8f6; }
+  .primary-btn {
+    height: 40px; padding: 0 16px; border-radius: 999px; border: 1.5px solid var(--ink);
+    background: var(--neon); color: var(--ink); font-size: 13px; font-weight: 700; cursor: pointer;
+  }
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; min-width: 680px; }
+  th { text-align: left; font-size: 12px; font-weight: 600; color: var(--muted); padding: 10px 12px; border-bottom: 1px solid var(--line); }
+  td { padding: 12px; border-bottom: 1px solid var(--line); font-size: 13.5px; }
+  tbody tr:last-child td { border-bottom: none; }
+  .stu-cell { display: flex; align-items: center; gap: 10px; }
+  .stu-av {
+    width: 34px; height: 34px; border-radius: 999px; background: var(--page); border: 1px solid var(--ink);
+    color: var(--ink); display: grid; place-items: center; font-size: 11.5px; font-weight: 700; flex-shrink: 0;
+  }
+  .status-pill { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; border: 1.5px solid var(--ink); }
+  .st-p { background: var(--neon); color: var(--ink); }
+  .st-a { background: var(--page); color: var(--ink); }
+  .st-u { background: transparent; border-style: dashed; color: var(--ink-2); }
+
+  @media (max-width: 1080px) {
+    .kpi-grid, .mid-grid, .low-grid { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 720px) {
+    .frame { grid-template-columns: 1fr; padding: 14px 12px 84px; }
+    .rail, .nav-pills { display: none; }
+    .mobile-brand { display: inline-flex; }
+    h1 { font-size: 30px; }
+    .kpi-val { font-size: 44px; }
+    .seat-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    .seat { width: 42px; height: 42px; }
+    .table-wrap { overflow-x: visible; }
+    table, thead, tbody, tr, td { display: block; width: 100%; min-width: 0; }
+    thead { display: none; }
+    tbody tr {
+      border: 1px solid var(--line); border-radius: 18px; padding: 12px; margin-bottom: 10px;
+      background: var(--page); display: grid; grid-template-columns: 1fr auto; gap: 8px 10px; align-items: center;
+    }
+    tbody tr:last-child { margin-bottom: 0; }
+    tbody td { border: none; padding: 0; font-size: 13px; }
+    tbody td:nth-child(1) { grid-column: 1 / -1; }
+    tbody td:nth-child(2)::before { content: "Reg: "; color: var(--muted); font-weight: 600; }
+    tbody td:nth-child(3)::before { content: "Exams: "; color: var(--muted); font-weight: 600; }
+    tbody td:nth-child(5)::before { content: "Att: "; color: var(--muted); font-weight: 600; }
+    tbody td:nth-child(6) { grid-column: 1 / -1; display: flex; justify-content: flex-end; }
+    tbody td:nth-child(3), tbody td:nth-child(5) { text-align: right; }
+    .mobile-bar {
+      position: fixed; left: 10px; right: 10px; bottom: 10px; height: 58px;
+      background: var(--card); border: 1px solid var(--line); border-radius: 999px;
+      display: grid; grid-template-columns: repeat(5, 1fr); padding: 4px; z-index: 20;
+    }
+    .mobile-bar span { display: grid; place-items: center; font-size: 11px; font-weight: 700; color: var(--muted); border-radius: 999px; }
+    .mobile-bar span.active { background: var(--ink); color: var(--neon); }
+  }
+  @media (min-width: 721px) { .mobile-bar { display: none; } }
+</style>
+</head>
+<body>
+<div class="frame">
+  <aside class="rail" aria-label="Quick actions">
+    <div class="rail-mark">E</div>
+    <button class="rail-btn active" type="button" aria-label="Today">▦</button>
+    <button class="rail-btn" type="button" aria-label="People">○</button>
+    <button class="rail-btn" type="button" aria-label="Exams">▤</button>
+    <button class="rail-btn" type="button" aria-label="Halls">◫</button>
+    <button class="rail-btn" type="button" aria-label="Insights">◔</button>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="mobile-brand"><span class="mobile-brand-mark">E</span><span>ExamNova</span></div>
+      <nav class="nav-pills" aria-label="Primary navigation">
+        <button class="nav-pill active" type="button">Today</button>
+        <button class="nav-pill" type="button">People</button>
+        <button class="nav-pill" type="button">Exams</button>
+        <button class="nav-pill" type="button">Halls</button>
+        <button class="nav-pill" type="button">Insights</button>
+      </nav>
+      <div class="top-right">
+        <button class="circle-btn" type="button" aria-label="Search">⌕</button>
+        <button class="circle-btn" type="button" aria-label="Alerts">◔</button>
+        <span class="circle-avatar" aria-label="Super admin">SA</span>
+      </div>
+    </header>
+
+    <section id="today">
+      <div class="heading-row">
+        <div>
+          <h1>Today</h1>
+          <p class="subtitle">Morning and afternoon sessions across 6 halls</p>
+        </div>
+        <span class="sample-tag">● Sample data</span>
+      </div>
+
+      <div class="kpi-grid">
+        <article class="card">
+          <button class="card-action dark" type="button" aria-label="Open attendance">↗</button>
+          <p class="kpi-label">Present today</p>
+          <p class="kpi-val">86<span class="kpi-unit"> /104</span></p>
+          <div class="kpi-foot"><span class="neon-pill">+4.2%</span><span>82.7% checked in vs last exam</span></div>
+        </article>
+
+        <article class="card">
+          <button class="card-action" type="button" aria-label="Open results">↗</button>
+          <p class="kpi-label">Pass rate</p>
+          <p class="kpi-val">84.6<span class="kpi-unit">%</span></p>
+          <div class="kpi-foot"><span class="mono-pill">346 / 409</span><span>Submitted online attempts passed</span></div>
+        </article>
+
+        <article class="card">
+          <button class="card-action" type="button" aria-label="Open hall map">↗</button>
+          <p class="kpi-label">Seats assigned</p>
+          <p class="kpi-val">142<span class="kpi-unit"> /158</span></p>
+          <div class="kpi-foot"><span class="mono-pill">89.9%</span><span>16 candidates awaiting allocation</span></div>
+        </article>
+      </div>
+
+      <div class="mid-grid">
+        <article class="card">
+          <button class="card-action" type="button" aria-label="Expand chart">↗</button>
+          <div class="card-head">
+            <div><h2>Weekly attendance</h2><p>Pill bars with hatched peak day</p></div>
+          </div>
+          <svg viewBox="0 0 600 198" width="100%" height="198" role="img" aria-label="Weekly attendance pill bars with hatched Thursday peak at 93 percent">
+            <defs>
+              <pattern id="monoHatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(42)">
+                <rect width="8" height="8" fill="#E7E7E4" />
+                <line x1="0" y1="0" x2="0" y2="8" stroke="#141414" stroke-width="2" />
+              </pattern>
+            </defs>
+            <g>
+              <rect x="44" y="76" width="52" height="94" rx="22" fill="#E7E7E4" />
+              <rect x="122" y="60" width="52" height="110" rx="22" fill="#E7E7E4" />
+              <rect x="200" y="86" width="52" height="84" rx="22" fill="#E7E7E4" />
+              <rect x="278" y="40" width="52" height="130" rx="22" fill="url(#monoHatch)" stroke="#141414" stroke-width="1.5" />
+              <rect x="356" y="54" width="52" height="116" rx="22" fill="#E7E7E4" />
+              <rect x="434" y="70" width="52" height="100" rx="22" fill="#E7E7E4" />
+              <rect x="512" y="64" width="52" height="106" rx="22" fill="#E7E7E4" />
+            </g>
+            <rect x="274" y="10" width="60" height="24" rx="12" fill="#C6F432" stroke="#141414" stroke-width="1.2" />
+            <text x="304" y="26" text-anchor="middle" font-size="11.5" font-weight="800" fill="#141414">93%</text>
+            <g font-size="12" font-weight="600" fill="#5e5e5a" text-anchor="middle">
+              <text x="70" y="190">Mon</text><text x="148" y="190">Tue</text><text x="226" y="190">Wed</text>
+              <text x="304" y="190" fill="#141414">Thu</text><text x="382" y="190">Fri</text><text x="460" y="190">Sat</text><text x="538" y="190">Sun</text>
+            </g>
+          </svg>
+        </article>
+
+        <article class="card">
+          <div class="card-head"><div><h2>Attendance gauge</h2><p>Comparison band across exam day</p></div></div>
+          <svg viewBox="0 0 380 185" width="100%" height="185" role="img" aria-label="Hatched attendance trend band with 82.7 percent highlight pill">
+            <defs>
+              <pattern id="bandHatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(42)">
+                <line x1="0" y1="0" x2="0" y2="8" stroke="#141414" stroke-opacity="0.35" stroke-width="1.5" />
+              </pattern>
+            </defs>
+            <g stroke="#d4d4ce" stroke-width="1" stroke-dasharray="3 3">
+              <line x1="40" y1="42" x2="364" y2="42" />
+              <line x1="40" y1="88" x2="364" y2="88" />
+              <line x1="40" y1="134" x2="364" y2="134" />
+            </g>
+            <g font-size="10.5" fill="#5e5e5a">
+              <text x="4" y="46">100%</text>
+              <text x="10" y="92">50%</text>
+              <text x="16" y="138">0%</text>
+            </g>
+            <path d="M40,114 Q112,82 172,90 T286,58 T362,48 L362,130 Q286,134 172,136 T40,138 Z" fill="url(#bandHatch)" stroke="#141414" stroke-width="1.2" />
+            <circle cx="286" cy="58" r="5" fill="#141414" />
+            <rect x="259" y="24" width="54" height="24" rx="12" fill="#C6F432" stroke="#141414" stroke-width="1.2" />
+            <text x="286" y="40" text-anchor="middle" font-size="11.5" font-weight="800" fill="#141414">82.7%</text>
+            <g font-size="10.5" fill="#5e5e5a" text-anchor="middle">
+              <text x="54" y="156">08:30</text><text x="158" y="156">10:30</text><text x="262" y="156">12:30</text><text x="352" y="156">14:30</text>
+            </g>
+            <text x="40" y="177" font-size="12" font-weight="600" fill="#5e5e5a">71 QR scans, 15 manual, 18 remaining</text>
+          </svg>
+        </article>
+      </div>
+
+      <div class="low-grid">
+        <article class="card">
+          <div class="card-head"><div><h2>Hall A-101 seat grid</h2><p>22 present, 5 assigned, 3 empty</p></div></div>
+          <div class="desk">Invigilator desk</div>
+          <div class="seat-grid" role="group" aria-label="Hall A-101 round seat grid">
+            <div class="seat present">1✓</div><div class="seat present">2✓</div><div class="seat present">3✓</div><div class="seat assigned">4•</div><div class="seat present">5✓</div><div class="seat present">6✓</div>
+            <div class="seat present">7✓</div><div class="seat present">8✓</div><div class="seat assigned">9•</div><div class="seat present">10✓</div><div class="seat present">11✓</div><div class="seat present">12✓</div>
+            <div class="seat present">13✓</div><div class="seat present">14✓</div><div class="seat present">15✓</div><div class="seat assigned">16•</div><div class="seat">17</div><div class="seat present">18✓</div>
+            <div class="seat present">19✓</div><div class="seat present">20✓</div><div class="seat present">21✓</div><div class="seat present">22✓</div><div class="seat assigned">23•</div><div class="seat present">24✓</div>
+            <div class="seat present">25✓</div><div class="seat assigned">26•</div><div class="seat present">27✓</div><div class="seat present">28✓</div><div class="seat">29</div><div class="seat">30</div>
+          </div>
+          <div class="legend">
+            <span class="legend-dot"><span class="sw sw-p">✓</span>Present</span>
+            <span class="legend-dot"><span class="sw sw-a">•</span>Assigned</span>
+            <span class="legend-dot"><span class="sw sw-e"></span>Empty</span>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-head"><div><h2>Next exams</h2><p>Upcoming papers</p></div></div>
+          <div class="row-list">
+            <div class="list-row"><div><strong>Operating Systems Practical</strong><small>Today at 14:30, Hall A-101</small></div><span class="mono-pill">Offline</span></div>
+            <div class="list-row"><div><strong>Computer Networks Online Test</strong><small>Today at 16:00, 104 students</small></div><span class="mono-pill hi">Online</span></div>
+            <div class="list-row"><div><strong>Algorithms Final Theory</strong><small>30 Dec at 09:30, 6 halls</small></div><span class="mono-pill">Offline</span></div>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-head"><div><h2>Needs your attention</h2><p>Action required</p></div></div>
+          <div class="row-list">
+            <div class="list-row"><div><strong>Unpublished results</strong><small>2 online exams awaiting review</small></div><span class="mono-pill hi">Review</span></div>
+            <div class="list-row"><div><strong>Students without seats</strong><small>16 students in Algorithms Final</small></div><span class="mono-pill">Assign</span></div>
+            <div class="list-row"><div><strong>QR hall cards missing</strong><small>9 candidates not yet issued</small></div><span class="mono-pill">Issue</span></div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="students">
+      <div class="section-head">
+        <div><h2>Students</h2><p class="subtitle">Sample register with search, filters, and accessible status labels</p></div>
+        <span class="sample-tag">● Sample data</span>
+      </div>
+      <div class="card">
+        <div class="toolbar">
+          <input class="search" type="search" placeholder="Search name, register no., or email" aria-label="Search students" />
+          <div class="chips">
+            <button class="chip active" type="button">All (120)</button>
+            <button class="chip" type="button">Present (86)</button>
+            <button class="chip" type="button">Unseated (16)</button>
+          </div>
+          <button class="primary-btn" type="button">+ Add student</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Student</th><th>Register no.</th><th>Exams</th><th>Hall status</th><th>Attendance</th><th></th></tr></thead>
+            <tbody>
+              <tr><td><div class="stu-cell"><span class="stu-av">AR</span><div><strong>Aanya Rao</strong><span style="display:block;font-size:12px;color:var(--muted)">aanya.rao@demo.edu</span></div></div></td><td>24DM001</td><td>6</td><td><span class="status-pill st-p">✓ Present</span></td><td>96%</td><td><button class="mono-pill" style="cursor:pointer" type="button">Details</button></td></tr>
+              <tr><td><div class="stu-cell"><span class="stu-av">RK</span><div><strong>Rohan Kulkarni</strong><span style="display:block;font-size:12px;color:var(--muted)">rohan.k@demo.edu</span></div></div></td><td>24DM014</td><td>6</td><td><span class="status-pill st-a">• Assigned</span></td><td>84%</td><td><button class="mono-pill" style="cursor:pointer" type="button">Details</button></td></tr>
+              <tr><td><div class="stu-cell"><span class="stu-av">KN</span><div><strong>Kavya Nair</strong><span style="display:block;font-size:12px;color:var(--muted)">kavya.nair@demo.edu</span></div></div></td><td>24DM029</td><td>5</td><td><span class="status-pill st-p">✓ Present</span></td><td>92%</td><td><button class="mono-pill" style="cursor:pointer" type="button">Details</button></td></tr>
+              <tr><td><div class="stu-cell"><span class="stu-av">VJ</span><div><strong>Vikram Joshi</strong><span style="display:block;font-size:12px;color:var(--muted)">vikram.j@demo.edu</span></div></div></td><td>24DM033</td><td>5</td><td><span class="status-pill st-u">! Unseated</span></td><td>68%</td><td><button class="mono-pill" style="cursor:pointer" type="button">Details</button></td></tr>
+              <tr><td><div class="stu-cell"><span class="stu-av">MI</span><div><strong>Meera Iyer</strong><span style="display:block;font-size:12px;color:var(--muted)">meera.iyer@demo.edu</span></div></div></td><td>24DM047</td><td>6</td><td><span class="status-pill st-p">✓ Present</span></td><td>90%</td><td><button class="mono-pill" style="cursor:pointer" type="button">Details</button></td></tr>
+              <tr><td><div class="stu-cell"><span class="stu-av">SP</span><div><strong>Siddharth Patel</strong><span style="display:block;font-size:12px;color:var(--muted)">siddharth.p@demo.edu</span></div></div></td><td>24DM055</td><td>4</td><td><span class="status-pill st-u">! Unseated</span></td><td>59%</td><td><button class="mono-pill" style="cursor:pointer" type="button">Details</button></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<nav class="mobile-bar" aria-label="Phone navigation">
+  <span class="active">Today</span><span>People</span><span>Exams</span><span>Halls</span><span>Insights</span>
+</nav>
+</body>
+</html>
