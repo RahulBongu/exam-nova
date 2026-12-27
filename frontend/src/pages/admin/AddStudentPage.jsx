@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { createStudent } from "../../api";
+import { CredentialSheet, InlineAlert } from "../../components/common";
+import { Icon } from "../../components/icons";
 
 export function AddStudentPage({ onStudentCreated }) {
   const [registerNumber, setRegisterNumber] = useState("");
@@ -24,22 +26,17 @@ export function AddStudentPage({ onStudentCreated }) {
     }
 
     setSaving(true);
-
     try {
       const result = await createStudent({
         register_number: cleanRegisterNumber,
         full_name: cleanFullName,
         email: cleanEmail || null,
       });
-
       setCreatedStudent(result);
       setRegisterNumber("");
       setFullName("");
       setEmail("");
-
-      if (onStudentCreated) {
-        await onStudentCreated();
-      }
+      await onStudentCreated?.();
     } catch (requestError) {
       console.error("Create student error:", requestError);
       setError(requestError.message || "Unable to create the student account.");
@@ -53,120 +50,118 @@ export function AddStudentPage({ onStudentCreated }) {
 
   return (
     <section>
-      <div className="page-heading">
+      <div className="sheet-toolbar">
         <div>
-          <h2>Add Student</h2>
+          <h3>Add student</h3>
           <p>
-            Create a student profile and a linked ExamNova student login.
-            Student accounts can only be created by an administrator.
+            Create a student profile and linked login. Student accounts can only
+            be created by an administrator.
           </p>
         </div>
       </div>
 
-      <div className="card">
-        <h3>Student Details</h3>
-
-        <form onSubmit={handleSubmit}>
-          <div className="form-group">
-            <label htmlFor="new-student-register-number">
-              Register Number *
-            </label>
-            <input
-              id="new-student-register-number"
-              type="text"
-              value={registerNumber}
-              onChange={(event) => setRegisterNumber(event.target.value)}
-              placeholder="Enter student register number"
-              required
-              maxLength={30}
-              autoComplete="off"
-            />
-          </div>
-
-          <div className="form-group">
-            <label htmlFor="new-student-full-name">Full Name *</label>
-            <input
-              id="new-student-full-name"
-              type="text"
-              value={fullName}
-              onChange={(event) => setFullName(event.target.value)}
-              placeholder="Enter student's full name"
-              required
-              maxLength={100}
-              autoComplete="name"
-            />
-          </div>
-
-          <div className="form-group">
-            <label htmlFor="new-student-email">Email (Optional)</label>
-            <input
-              id="new-student-email"
-              type="email"
-              value={email}
-              onChange={(event) => setEmail(event.target.value)}
-              placeholder="Enter student's email address"
-              maxLength={150}
-              autoComplete="email"
-            />
-          </div>
-
-          {error && (
-            <p className="error-message" role="alert">
-              {error}
-            </p>
-          )}
-
-          <button
-            type="submit"
-            className="primary-button"
-            disabled={saving}
-          >
-            {saving ? "Creating Student..." : "Create Student Account"}
-          </button>
-        </form>
+      <div className="ledger-sheet">
+        <div className="sheet-header">
+          <h3>Student details</h3>
+          <span className="sheet-meta">NEW RECORD</span>
+        </div>
+        <div className="sheet-body">
+          <form onSubmit={handleSubmit}>
+            <div className="field-row">
+              <div className="form-group">
+                <label htmlFor="new-student-register-number">Register number</label>
+                <input
+                  id="new-student-register-number"
+                  type="text"
+                  value={registerNumber}
+                  onChange={(event) => setRegisterNumber(event.target.value)}
+                  placeholder="e.g. 2024CS014"
+                  required
+                  maxLength={30}
+                  autoComplete="off"
+                />
+              </div>
+              <div className="form-group">
+                <label htmlFor="new-student-full-name">Full name</label>
+                <input
+                  id="new-student-full-name"
+                  type="text"
+                  value={fullName}
+                  onChange={(event) => setFullName(event.target.value)}
+                  placeholder="Student's full name"
+                  required
+                  maxLength={100}
+                  autoComplete="name"
+                />
+              </div>
+            </div>
+            <div className="form-group">
+              <label htmlFor="new-student-email">Email (optional)</label>
+              <input
+                id="new-student-email"
+                type="email"
+                value={email}
+                onChange={(event) => setEmail(event.target.value)}
+                placeholder="student@college.edu"
+                maxLength={150}
+                autoComplete="email"
+              />
+            </div>
+            {error && <InlineAlert tone="error">{error}</InlineAlert>}
+            <button type="submit" className="primary-button" disabled={saving}>
+              <Icon name="plus" size={15} />
+              {saving ? "Creating account..." : "Create student account"}
+            </button>
+          </form>
+        </div>
       </div>
 
       {createdStudent && (
-        <div className="card" style={{ marginTop: "20px" }}>
-          <h3>Student Created Successfully</h3>
-          <p role="status">
-            {createdStudent.message || "The student profile and login account were created."}
-          </p>
-
-          {student && (
-            <div style={{ marginTop: "12px" }}>
-              <p><strong>Student ID:</strong> {student.student_id}</p>
-              <p><strong>Register Number:</strong> {student.register_number}</p>
-              <p><strong>Full Name:</strong> {student.full_name}</p>
-              <p><strong>Email:</strong> {student.email || "Not provided"}</p>
-            </div>
-          )}
-
-          {credentials && (
-            <div
-              style={{
-                marginTop: "16px",
-                padding: "14px",
-                border: "1px solid var(--rule-strong)",
-                borderRadius: "8px",
-              }}
-            >
-              <h4>Student Login Credentials</h4>
-              <p>
-                <strong>Username:</strong> {credentials.username}
+        <div className="ledger-sheet" role="status">
+          <div className="sheet-header">
+            <h3>Student created</h3>
+            <StatusCreatedBadge />
+          </div>
+          <div className="sheet-body">
+            <InlineAlert tone="success">
+              {createdStudent.message ||
+                "The student profile and login account were created."}
+            </InlineAlert>
+            {student && (
+              <p className="cell-subline">
+                <strong>ID {student.student_id}</strong> ·{" "}
+                {student.register_number} · {student.full_name} ·{" "}
+                {student.email || "No email provided"}
               </p>
-              <p>
-                <strong>Temporary Password:</strong>{" "}
-                {credentials.temporary_password}
-              </p>
-              <p style={{ color: "var(--warning-text)", marginTop: "10px" }}>
-                Share these credentials securely with the student. This
-                temporary password is shown here only after account creation.
-              </p>
-            </div>
-          )}
+            )}
+            {credentials && (
+              <>
+                <p>
+                  <strong>Username:</strong> {credentials.username}
+                </p>
+                <CredentialSheet
+                  label="Temporary password"
+                  value={credentials.temporary_password}
+                />
+                <InlineAlert tone="warning">
+                  Share these credentials securely with the student. This
+                  temporary password is shown here only after account creation
+                  and must be changed on first login.
+                </InlineAlert>
+              </>
+            )}
+          </div>
         </div>
       )}
     </section>
+  );
+}
+
+function StatusCreatedBadge() {
+  return (
+    <span className="status-badge status-badge--success">
+      <Icon name="check" size={12} weight="bold" />
+      Created
+    </span>
   );
 }

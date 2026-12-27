@@ -361,6 +361,13 @@
   text-align: left;
 }
 
+.login-hint {
+  margin: -6px 0 16px;
+  color: var(--muted);
+  font-size: 12px;
+  text-align: left;
+}
+
 .login-identity {
   margin: -10px 0 20px;
   padding: 9px 12px;

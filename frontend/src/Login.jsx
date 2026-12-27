@@ -1,6 +1,6 @@
-import { useState } from "react";
-import { Eye, EyeSlash } from "@phosphor-icons/react";
+import { useEffect, useRef, useState } from "react";
 import { loginUser } from "./auth";
+import { PasswordField } from "./components/PasswordField";
 import {
   requestPasswordOtp,
   verifyPasswordOtp,
@@ -24,32 +24,6 @@ const REGISTER_SECTIONS = [
   "Results",
 ];
 
-function PasswordField({ id, value, onChange, placeholder, autoComplete }) {
-  const [visible, setVisible] = useState(false);
-
-  return (
-    <div className="login-password-wrap">
-      <input
-        id={id}
-        type={visible ? "text" : "password"}
-        value={value}
-        onChange={onChange}
-        placeholder={placeholder}
-        autoComplete={autoComplete}
-        required
-      />
-      <button
-        type="button"
-        className="login-reveal"
-        onClick={() => setVisible((current) => !current)}
-        aria-label={visible ? "Hide password" : "Show password"}
-      >
-        {visible ? <EyeSlash size={18} /> : <Eye size={18} />}
-      </button>
-    </div>
-  );
-}
-
 export default function Login({ onLoginSuccess }) {
   const [step, setStep] = useState(STEPS.LOGIN);
 
@@ -64,6 +38,11 @@ export default function Login({ onLoginSuccess }) {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [loading, setLoading] = useState(false);
+  const stepHeadingRef = useRef(null);
+
+  useEffect(() => {
+    stepHeadingRef.current?.focus();
+  }, [step]);
 
   function goToStep(nextStep) {
     setStep(nextStep);
@@ -212,7 +191,7 @@ export default function Login({ onLoginSuccess }) {
         <main className="login-form-panel">
           {step === STEPS.LOGIN && (
             <>
-              <h1>Sign in</h1>
+              <h1 ref={stepHeadingRef} tabIndex={-1}>Sign in</h1>
               <p className="login-subtitle">
                 Enter your credentials to open the examination register.
               </p>
@@ -278,7 +257,7 @@ export default function Login({ onLoginSuccess }) {
 
           {step === STEPS.FORGOT_EMAIL && (
             <>
-              <h1>Reset password</h1>
+              <h1 ref={stepHeadingRef} tabIndex={-1}>Reset password</h1>
               <p className="login-subtitle">
                 Enter the email linked to your account. We will send a 6-digit
                 verification code.
@@ -327,7 +306,7 @@ export default function Login({ onLoginSuccess }) {
 
           {step === STEPS.FORGOT_OTP && (
             <>
-              <h1>Check your email</h1>
+              <h1 ref={stepHeadingRef} tabIndex={-1}>Check your email</h1>
               <p className="login-subtitle">
                 We sent a 6-digit code to <strong>{email.trim()}</strong>. It is
                 valid for 5 minutes.
@@ -387,7 +366,7 @@ export default function Login({ onLoginSuccess }) {
 
           {step === STEPS.FORGOT_RESET && (
             <>
-              <h1>Choose a new password</h1>
+              <h1 ref={stepHeadingRef} tabIndex={-1}>Choose a new password</h1>
               <p className="login-subtitle">
                 Your code is verified. Set a new password for{" "}
                 <strong>{email.trim()}</strong>.

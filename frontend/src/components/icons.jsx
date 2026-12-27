@@ -22,6 +22,8 @@ import {
   CaretRight,
   Check,
   CalendarBlank,
+  Clipboard,
+  Plus,
   ArrowRight,
   ArrowLeft,
   Clock,
@@ -32,6 +34,7 @@ import {
 
 const ICONS = {
   dashboard: SquaresFour,
+  grid: SquaresFour,
   students: UsersThree,
   studentAdd: UserPlus,
   exams: FileText,
@@ -54,6 +57,8 @@ const ICONS = {
   chevron: CaretRight,
   check: Check,
   calendar: CalendarBlank,
+  clipboard: Clipboard,
+  plus: Plus,
   arrowRight: ArrowRight,
   arrowLeft: ArrowLeft,
   clock: Clock,

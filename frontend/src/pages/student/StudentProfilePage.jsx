@@ -1,74 +1,103 @@
 import { useState, useEffect } from "react";
 import { getMyProfile } from "../../api";
+import { InlineAlert, SkeletonRows } from "../../components/common";
 
 export function StudentProfilePage() {
   const [profile, setProfile] = useState(null);
   const [loadingProfile, setLoadingProfile] = useState(true);
   const [profileError, setProfileError] = useState("");
 
+  function handleRetry() {
+    setLoadingProfile(true);
+    setProfileError("");
+    getMyProfile()
+      .then((data) => setProfile(data))
+      .catch((error) =>
+        setProfileError(error.message || "Unable to load your profile.")
+      )
+      .finally(() => setLoadingProfile(false));
+  }
+
   useEffect(() => {
     let cancelled = false;
-
-    async function loadProfile() {
-      try {
-        setLoadingProfile(true);
-        setProfileError("");
-        const response = await getMyProfile();
-        if (!cancelled) {
-          setProfile(response);
-        }
-      } catch (error) {
-        if (!cancelled) {
+    getMyProfile()
+      .then((data) => {
+        if (!cancelled) setProfile(data);
+      })
+      .catch((error) => {
+        if (!cancelled)
           setProfileError(error.message || "Unable to load your profile.");
-        }
-      } finally {
-        if (!cancelled) {
-          setLoadingProfile(false);
-        }
-      }
-    }
-
-    loadProfile();
+      })
+      .finally(() => {
+        if (!cancelled) setLoadingProfile(false);
+      });
     return () => {
       cancelled = true;
     };
   }, []);
 
   if (loadingProfile) {
-    return <div className="table-container"><p>Loading your profile...</p></div>;
+    return (
+      <div className="ledger-sheet">
+        <SkeletonRows rows={4} label="Loading profile" />
+      </div>
+    );
   }
 
   if (profileError) {
     return (
-      <div className="table-container">
-        <h2>My Profile</h2>
-        <p role="alert" style={{ color: "var(--danger-text)" }}>{profileError}</p>
+      <div className="ledger-sheet">
+        <div className="sheet-body">
+          <InlineAlert
+            tone="error"
+            action={
+              <button
+                type="button"
+                className="secondary-button small-button"
+                onClick={handleRetry}
+              >
+                Retry
+              </button>
+            }
+          >
+            {profileError}
+          </InlineAlert>
+        </div>
       </div>
     );
   }
 
   const student = profile?.student || {};
   const details = [
-    ["Full Name", student.full_name],
+    ["Full name", student.full_name],
     ["Username", profile?.username],
     ["Student ID", student.student_id],
-    ["Register Number", student.register_number],
-    ["Email Address", student.email],
-    ["Account Role", profile?.role],
+    ["Register number", student.register_number],
+    ["Email address", student.email],
+    ["Account role", profile?.role],
   ];
 
   return (
     <section>
-      <div className="table-container">
-        <h2>My Profile</h2>
-        <p>View your personal and student account information.</p>
-        <div className="data-table-container" style={{ marginTop: "18px", overflowX: "auto" }}>
+      <div className="ledger-sheet">
+        <div className="sheet-header">
+          <h3>My profile</h3>
+          <span className="sheet-meta">STUDENT RECORD</span>
+        </div>
+        <div className="table-wrap">
           <table className="data-table">
+            <caption className="sr-only">Student profile details</caption>
             <tbody>
               {details.map(([label, value]) => (
                 <tr key={label}>
-                  <th style={{ textAlign: "left", width: "220px" }}>{label}</th>
-                  <td>{value === null || value === undefined || value === "" ? "Not provided" : value}</td>
+                  <th scope="row" className="profile-label">
+                    {label}
+                  </th>
+                  <td>
+                    {value === null || value === undefined || value === ""
+                      ? "Not provided"
+                      : value}
+                  </td>
                 </tr>
               ))}
             </tbody>
