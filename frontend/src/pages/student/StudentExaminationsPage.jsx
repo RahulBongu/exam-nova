@@ -148,10 +148,8 @@ export function StudentExaminationsPage({ onStartExam }) {
                   <strong>
                     {item.exam_name || `Examination ${item.exam_id ?? ""}`}
                   </strong>
-                  <span
-                    className="cell-subline"
-                  >
-                    #{item.exam_id} · Registered{" "}
+                  <span className="cell-subline">
+                    Registered{" "}
                     {item.registered_at
                       ? new Date(item.registered_at).toLocaleDateString("en-IN")
                       : "—"}

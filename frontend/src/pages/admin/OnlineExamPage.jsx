@@ -27,7 +27,7 @@ export function OnlineExamPage({ exams, students, registrations }) {
       <div className="ledger-sheet">
         <div className="sheet-header">
           <h3>Online examinations</h3>
-          <span className="sheet-meta">{onlineExams.length} SCHEDULED</span>
+          <span className="sheet-meta">{onlineExams.length} scheduled</span>
         </div>
         <div className="sheet-body">
           {onlineExams.length === 0 ? (
@@ -61,7 +61,7 @@ export function OnlineExamPage({ exams, students, registrations }) {
                       {getExamName(selectedExam)}
                     </h2>
                     <small>
-                      ID {getExamId(selectedExam)} · {selectedExam.subject || "—"}
+                      ID {getExamId(selectedExam)} — {selectedExam.subject || "—"}
                     </small>
                   </div>
                   <div className="stat-card">

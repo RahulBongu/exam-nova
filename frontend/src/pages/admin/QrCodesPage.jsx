@@ -42,7 +42,7 @@ export function QrCodesPage({
       <div className="ledger-sheet">
         <div className="sheet-header">
           <h3>Student QR hall cards</h3>
-          <span className="sheet-meta">ISSUE &amp; EXPORT</span>
+          <span className="sheet-meta">Issue and export</span>
         </div>
         <div className="sheet-body">
           <div className="form-group">
@@ -97,7 +97,7 @@ export function QrCodesPage({
         <div className="ledger-sheet">
           <div className="sheet-header">
             <h3>Generated QR codes</h3>
-            <span className="sheet-meta">{qrCodes.length} CARDS</span>
+            <span className="sheet-meta">{qrCodes.length} cards</span>
           </div>
           <div className="sheet-body">
             <div className="button-row">
@@ -139,7 +139,7 @@ export function QrCodesPage({
                       {getStudentName(student) ?? `Student ${qr.student_id}`}
                     </h4>
                     <p className="cell-subline">
-                      Student #{qr.student_id} · Exam #{selectedExamId}
+                      Student #{qr.student_id}, Exam #{selectedExamId}
                     </p>
                     {qr.image_base64 ? (
                       <img

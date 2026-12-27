@@ -7,12 +7,7 @@ import {
   submitExamAttempt,
 } from "../../api";
 import { getList, formatTime, formatDate } from "../../lib/utils";
-import {
-  ConfirmDialog,
-  InlineAlert,
-  StatCard,
-  StatusBadge,
-} from "../../components/common";
+import { EmptyState, InlineAlert, SeatGrid, StatusBadge } from "../../components/ui";
 import { Icon } from "../../components/icons";
 
 function formatRemaining(totalSeconds) {
@@ -26,19 +21,39 @@ function formatRemaining(totalSeconds) {
     : `${pad(minutes)}:${pad(seconds)}`;
 }
 
+function readSessionJson(key, fallback) {
+  try {
+    const raw = sessionStorage.getItem(key);
+    return raw ? JSON.parse(raw) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function writeSessionJson(key, value) {
+  try {
+    sessionStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    // ignore storage quota errors
+  }
+}
+
 export function StudentOnlineExamPage({ exam, onBack }) {
+  const examId = Number(exam?.exam_id);
+  const markedKey = `examnova_marked_${examId}`;
+
   const [attemptId, setAttemptId] = useState(null);
   const [questions, setQuestions] = useState([]);
   const [selectedAnswers, setSelectedAnswers] = useState({});
   const [confirmedAnswers, setConfirmedAnswers] = useState({});
-  const [marked, setMarked] = useState({});
+  const [marked, setMarked] = useState(() => readSessionJson(markedKey, {}));
   const [currentIndex, setCurrentIndex] = useState(0);
-  const [paletteOpen, setPaletteOpen] = useState(false);
+  const [reviewMode, setReviewMode] = useState(false);
+  const [mapOpen, setMapOpen] = useState(false);
   const [loadingExam, setLoadingExam] = useState(false);
-  const [savingCountByQuestion, setSavingCountByQuestion] = useState({});
+  const [savingCountByQ, setSavingCountByQ] = useState({});
   const [failedSaves, setFailedSaves] = useState({});
   const [submitting, setSubmitting] = useState(false);
-  const [confirmOpen, setConfirmOpen] = useState(false);
   const [examStarted, setExamStarted] = useState(false);
   const [examResult, setExamResult] = useState(null);
   const [message, setMessage] = useState("");
@@ -46,37 +61,92 @@ export function StudentOnlineExamPage({ exam, onBack }) {
   const [remainingSeconds, setRemainingSeconds] = useState(null);
   const [serverEndsAtMs, setServerEndsAtMs] = useState(null);
   const [clockOffsetMs, setClockOffsetMs] = useState(0);
+  const [offline, setOffline] = useState(
+    typeof navigator !== "undefined" ? !navigator.onLine : false
+  );
+  const [timeWarning, setTimeWarning] = useState("");
 
-  const desiredAnswersRef = useRef({});
-  const lastConfirmedRef = useRef({});
-  const inFlightQuestionsRef = useRef(new Set());
+  const desiredRef = useRef({});
+  const confirmedRef = useRef({});
+  const inFlightRef = useRef(new Set());
+  const retryTimersRef = useRef({});
+  const retryAttemptsRef = useRef({});
   const autoSubmittedRef = useRef(false);
   const submitInFlightRef = useRef(false);
+  const warnedMarksRef = useRef(new Set());
 
-  const examId = Number(exam?.exam_id);
+  const unsentKey = attemptId ? `examnova_unsent_${attemptId}` : null;
+
+  // Track offline state during exam mode.
+  useEffect(() => {
+    const onOffline = () => setOffline(true);
+    const onOnline = () => setOffline(false);
+    window.addEventListener("offline", onOffline);
+    window.addEventListener("online", onOnline);
+    return () => {
+      window.removeEventListener("offline", onOffline);
+      window.removeEventListener("online", onOnline);
+    };
+  }, []);
+
+  // Persist marked-for-review flags across refresh.
+  useEffect(() => {
+    writeSessionJson(markedKey, marked);
+  }, [markedKey, marked]);
+
   const currentQuestion = questions[currentIndex];
-  const currentQuestionId =
-    currentQuestion?.question_id ?? currentQuestion?.id ?? null;
+  const currentQid = currentQuestion
+    ? String(currentQuestion.question_id ?? currentQuestion.id)
+    : null;
 
   const answeredCount = useMemo(
-    () => questions.filter((q) => selectedAnswers[q.question_id ?? q.id]).length,
+    () => questions.filter((q) => Boolean(selectedAnswers[String(q.question_id ?? q.id)])).length,
     [questions, selectedAnswers]
   );
-  const markedCount = Object.values(marked).filter(Boolean).length;
+  const unansweredList = useMemo(
+    () =>
+      questions
+        .map((q, index) => ({ q, index, qid: String(q.question_id ?? q.id) }))
+        .filter((item) => !selectedAnswers[item.qid]),
+    [questions, selectedAnswers]
+  );
+  const markedList = useMemo(
+    () =>
+      questions
+        .map((q, index) => ({ q, index, qid: String(q.question_id ?? q.id) }))
+        .filter((item) => Boolean(marked[item.qid])),
+    [questions, marked]
+  );
+
   const activeSaveCount = useMemo(
-    () => Object.values(savingCountByQuestion).reduce((sum, n) => sum + n, 0),
-    [savingCountByQuestion]
+    () => Object.values(savingCountByQ).reduce((sum, n) => sum + n, 0),
+    [savingCountByQ]
   );
-  const failedQuestionIds = useMemo(
-    () => Object.keys(failedSaves),
-    [failedSaves]
-  );
-  const hasUnsavedChanges =
-    activeSaveCount > 0 || failedQuestionIds.length > 0;
+  const failedQuestionIds = useMemo(() => Object.keys(failedSaves), [failedSaves]);
+  const hasUnsaved = activeSaveCount > 0 || failedQuestionIds.length > 0;
+
+  const persistUnsent = useCallback(() => {
+    if (!unsentKey) return;
+    const pending = {};
+    Object.entries(desiredRef.current).forEach(([k, v]) => {
+      if (v && confirmedRef.current[k] !== v) {
+        pending[k] = v;
+      }
+    });
+    if (Object.keys(pending).length > 0) {
+      writeSessionJson(unsentKey, pending);
+    } else {
+      try {
+        sessionStorage.removeItem(unsentKey);
+      } catch {
+        // ignore
+      }
+    }
+  }, [unsentKey]);
 
   const syncServerClock = useCallback((serverNowIso, endsAtIso) => {
-    const serverNowMs = Date.parse(serverNowIso);
-    const endsMs = Date.parse(endsAtIso);
+    const serverNowMs = Date.parse(serverNowIso || "");
+    const endsMs = Date.parse(endsAtIso || "");
     if (Number.isFinite(serverNowMs) && Number.isFinite(endsMs)) {
       const offset = serverNowMs - Date.now();
       setClockOffsetMs(offset);
@@ -89,26 +159,31 @@ export function StudentOnlineExamPage({ exam, onBack }) {
     async ({ auto = false } = {}) => {
       if (!attemptId || submitInFlightRef.current) return;
       submitInFlightRef.current = true;
-      setConfirmOpen(false);
       setSubmitting(true);
       setError("");
-
       try {
         const result = await submitExamAttempt(attemptId);
+        try {
+          if (unsentKey) sessionStorage.removeItem(unsentKey);
+          sessionStorage.removeItem(markedKey);
+        } catch {
+          // ignore
+        }
         setExamResult(result);
         setExamStarted(false);
+        setReviewMode(false);
         setMessage(
           auto
-            ? "Time ended. Your examination has been submitted."
-            : result.message || "Examination submitted successfully."
+            ? "Time ended. Your examination was submitted."
+            : result.message || "Examination submitted."
         );
       } catch (submitError) {
-        console.error("Student examination submission error:", submitError);
         if (auto && submitError?.status === 409) {
           setExamStarted(false);
+          setReviewMode(false);
           setError(
             submitError.message ||
-              "The examination window has ended. Any saved answers will be submitted automatically."
+              "Time ended. Any saved answers will be submitted automatically."
           );
         } else {
           setError(submitError.message || "Unable to submit the examination.");
@@ -118,20 +193,30 @@ export function StudentOnlineExamPage({ exam, onBack }) {
         submitInFlightRef.current = false;
       }
     },
-    [attemptId]
+    [attemptId, markedKey, unsentKey]
   );
 
-  // Server-authoritative countdown using server_now and ends_at; never adds a day.
+  // Server-authoritative countdown + warnings at 10, 5, and 1 minute.
   useEffect(() => {
     if (!examStarted || serverEndsAtMs === null) return undefined;
 
     function tick() {
-      const serverNowEstimate = Date.now() + clockOffsetMs;
       const remaining = Math.max(
         0,
-        Math.floor((serverEndsAtMs - serverNowEstimate) / 1000)
+        Math.floor((serverEndsAtMs - (Date.now() + clockOffsetMs)) / 1000)
       );
       setRemainingSeconds(remaining);
+
+      if (remaining <= 60 && remaining > 0 && !warnedMarksRef.current.has(1)) {
+        warnedMarksRef.current.add(1);
+        setTimeWarning("1 minute remaining. Finish and submit now.");
+      } else if (remaining <= 300 && remaining > 60 && !warnedMarksRef.current.has(5)) {
+        warnedMarksRef.current.add(5);
+        setTimeWarning("5 minutes remaining.");
+      } else if (remaining <= 600 && remaining > 300 && !warnedMarksRef.current.has(10)) {
+        warnedMarksRef.current.add(10);
+        setTimeWarning("10 minutes remaining.");
+      }
 
       if (remaining === 0 && !autoSubmittedRef.current) {
         autoSubmittedRef.current = true;
@@ -147,6 +232,162 @@ export function StudentOnlineExamPage({ exam, onBack }) {
     };
   }, [examStarted, serverEndsAtMs, clockOffsetMs, performSubmit]);
 
+  const flushQuestionSave = useCallback(
+    async function flush(questionKey) {
+      if (!attemptId || inFlightRef.current.has(questionKey)) return;
+
+      if (retryTimersRef.current[questionKey]) {
+        window.clearTimeout(retryTimersRef.current[questionKey]);
+        delete retryTimersRef.current[questionKey];
+      }
+
+      inFlightRef.current.add(questionKey);
+      setSavingCountByQ((prev) => ({
+        ...prev,
+        [questionKey]: (prev[questionKey] || 0) + 1,
+      }));
+
+      try {
+        while (true) {
+          const targetOption = desiredRef.current[questionKey];
+          if (!targetOption) break;
+          if (confirmedRef.current[questionKey] === targetOption) {
+            setFailedSaves((prev) => {
+              if (!prev[questionKey]) return prev;
+              const next = { ...prev };
+              delete next[questionKey];
+              return next;
+            });
+            retryAttemptsRef.current[questionKey] = 0;
+            break;
+          }
+
+          try {
+            const response = await saveExamAnswer(
+              attemptId,
+              Number(questionKey),
+              targetOption
+            );
+            confirmedRef.current[questionKey] = targetOption;
+            retryAttemptsRef.current[questionKey] = 0;
+            setConfirmedAnswers((prev) => ({ ...prev, [questionKey]: targetOption }));
+            setFailedSaves((prev) => {
+              if (!prev[questionKey]) return prev;
+              const next = { ...prev };
+              delete next[questionKey];
+              return next;
+            });
+            persistUnsent();
+            if (response?.server_now && response?.ends_at) {
+              syncServerClock(response.server_now, response.ends_at);
+            }
+            if (desiredRef.current[questionKey] === targetOption) break;
+          } catch (err) {
+            const tries = (retryAttemptsRef.current[questionKey] || 0) + 1;
+            retryAttemptsRef.current[questionKey] = tries;
+            setFailedSaves((prev) => ({
+              ...prev,
+              [questionKey]: {
+                option: targetOption,
+                error: err.message || `Could not save question ${questionKey}.`,
+              },
+            }));
+            persistUnsent();
+            // Exponential backoff retry (1s, 2s, 4s, up to 10s).
+            if (tries <= 4 && !submitInFlightRef.current) {
+              const delay = Math.min(10000, 1000 * 2 ** (tries - 1));
+              retryTimersRef.current[questionKey] = window.setTimeout(() => {
+                flush(questionKey);
+              }, delay);
+            }
+            break;
+          }
+        }
+      } finally {
+        inFlightRef.current.delete(questionKey);
+        setSavingCountByQ((prev) => {
+          const count = (prev[questionKey] || 1) - 1;
+          if (count <= 0) {
+            const next = { ...prev };
+            delete next[questionKey];
+            return next;
+          }
+          return { ...prev, [questionKey]: count };
+        });
+      }
+    },
+    [attemptId, persistUnsent, syncServerClock]
+  );
+
+  // Clean up retry timers on unmount.
+  useEffect(() => {
+    const timers = retryTimersRef.current;
+    return () => {
+      Object.values(timers).forEach((id) => window.clearTimeout(id));
+    };
+  }, []);
+
+  // Retry failed saves automatically when connection returns.
+  useEffect(() => {
+    if (!offline && attemptId && examStarted) {
+      Object.keys(failedSaves).forEach((qid) => flushQuestionSave(qid));
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [offline]);
+
+  const handleSelectAnswer = useCallback(
+    (questionId, option) => {
+      if (!attemptId || !examStarted || submitting) return;
+      const key = String(questionId);
+      desiredRef.current[key] = option;
+      setSelectedAnswers((prev) => ({ ...prev, [key]: option }));
+      setFailedSaves((prev) => {
+        if (!prev[key]) return prev;
+        const next = { ...prev };
+        delete next[key];
+        return next;
+      });
+      persistUnsent();
+      flushQuestionSave(key);
+    },
+    [attemptId, examStarted, submitting, persistUnsent, flushQuestionSave]
+  );
+
+  const toggleMark = useCallback((qid) => {
+    if (!qid) return;
+    setMarked((prev) => ({ ...prev, [qid]: !prev[qid] }));
+  }, []);
+
+  // Keyboard shortcuts during active exam: A-D select, Left/Right navigate, M mark.
+  useEffect(() => {
+    if (!examStarted || reviewMode) return undefined;
+    function onKeyDown(event) {
+      const tag = event.target?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+      if (event.ctrlKey || event.metaKey || event.altKey) return;
+
+      const upper = event.key.toUpperCase();
+      if (["A", "B", "C", "D"].includes(upper) && currentQuestion) {
+        const optionKey = `option_${upper.toLowerCase()}`;
+        if (currentQuestion[optionKey] !== undefined && currentQuestion[optionKey] !== null) {
+          event.preventDefault();
+          handleSelectAnswer(currentQid, upper);
+        }
+      } else if (event.key === "ArrowRight") {
+        event.preventDefault();
+        setCurrentIndex((i) => Math.min(questions.length - 1, i + 1));
+      } else if (event.key === "ArrowLeft") {
+        event.preventDefault();
+        setCurrentIndex((i) => Math.max(0, i - 1));
+      } else if (upper === "M" && currentQid) {
+        event.preventDefault();
+        toggleMark(currentQid);
+      }
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [examStarted, reviewMode, currentQuestion, currentQid, questions.length, handleSelectAnswer, toggleMark]);
+
   async function handleStartExam() {
     if (!Number.isInteger(examId) || examId <= 0) {
       setError("A valid examination ID was not provided.");
@@ -156,41 +397,42 @@ export function StudentOnlineExamPage({ exam, onBack }) {
     setLoadingExam(true);
     setError("");
     setFailedSaves({});
-    setSavingCountByQuestion({});
+    setSavingCountByQ({});
     setMessage("");
+    setTimeWarning("");
     autoSubmittedRef.current = false;
-    inFlightQuestionsRef.current.clear();
+    warnedMarksRef.current.clear();
+    inFlightRef.current.clear();
 
     try {
-      // The backend identifies the logged-in student from their session token.
       const attemptResponse = await startExamAttempt(examId);
       const newAttemptId = attemptResponse?.attempt_id;
-
-      if (!newAttemptId) {
-        throw new Error("The server did not return an examination attempt ID.");
-      }
+      if (!newAttemptId) throw new Error("The server did not return an attempt ID.");
 
       const attemptDetails = await getStudentExamAttempt(newAttemptId);
-      const savedAnswers =
-        attemptDetails?.saved_answers &&
-        typeof attemptDetails.saved_answers === "object"
+      const serverAnswers =
+        attemptDetails?.saved_answers && typeof attemptDetails.saved_answers === "object"
           ? attemptDetails.saved_answers
           : {};
 
       const questionsResponse = await getStudentExamQuestions(examId);
       const questionList = getList(questionsResponse, ["questions", "data"]);
-
       if (questionList.length === 0) {
         throw new Error("No questions are available for this examination.");
       }
 
-      desiredAnswersRef.current = { ...savedAnswers };
-      lastConfirmedRef.current = { ...savedAnswers };
+      // Restore any unsent answers saved in sessionStorage across a refresh.
+      const unsentSaved = readSessionJson(`examnova_unsent_${newAttemptId}`, {});
+      const mergedAnswers = { ...serverAnswers, ...unsentSaved };
+
+      desiredRef.current = { ...mergedAnswers };
+      confirmedRef.current = { ...serverAnswers };
       setAttemptId(newAttemptId);
       setQuestions(questionList);
-      setSelectedAnswers({ ...savedAnswers });
-      setConfirmedAnswers({ ...savedAnswers });
+      setSelectedAnswers({ ...mergedAnswers });
+      setConfirmedAnswers({ ...serverAnswers });
       setCurrentIndex(0);
+      setReviewMode(false);
 
       syncServerClock(
         attemptDetails?.server_now ?? attemptResponse?.server_now,
@@ -198,513 +440,522 @@ export function StudentOnlineExamPage({ exam, onBack }) {
       );
 
       setExamStarted(true);
-      if (Object.keys(savedAnswers).length > 0) {
-        setMessage(
-          "Your unfinished examination has been resumed. Previously saved answers were restored."
-        );
-        setTimeout(() => setMessage(""), 8000);
-      } else {
-        setMessage("");
+      if (Object.keys(unsentSaved).length > 0) {
+        setMessage("Restored unsent answers from your last session. Retrying save now.");
+        Object.keys(unsentSaved).forEach((qid) => {
+          window.setTimeout(() => flushQuestionSave(qid), 50);
+        });
       }
     } catch (startError) {
-      console.error("Student examination start error:", startError);
       setError(startError.message || "Unable to start the examination.");
     } finally {
       setLoadingExam(false);
     }
   }
 
-  async function flushQuestionSave(questionKey) {
-    if (!attemptId || inFlightQuestionsRef.current.has(questionKey)) return;
-
-    inFlightQuestionsRef.current.add(questionKey);
-    setSavingCountByQuestion((prev) => ({
-      ...prev,
-      [questionKey]: (prev[questionKey] || 0) + 1,
-    }));
-
-    try {
-      while (true) {
-        const targetOption = desiredAnswersRef.current[questionKey];
-        if (!targetOption) break;
-        if (lastConfirmedRef.current[questionKey] === targetOption) {
-          setFailedSaves((prev) => {
-            if (!prev[questionKey]) return prev;
-            const next = { ...prev };
-            delete next[questionKey];
-            return next;
-          });
-          break;
-        }
-
-        try {
-          const response = await saveExamAnswer(
-            attemptId,
-            Number(questionKey),
-            targetOption
-          );
-          lastConfirmedRef.current[questionKey] = targetOption;
-          setConfirmedAnswers((prev) => ({
-            ...prev,
-            [questionKey]: targetOption,
-          }));
-          setFailedSaves((prev) => {
-            if (!prev[questionKey]) return prev;
-            const next = { ...prev };
-            delete next[questionKey];
-            return next;
-          });
-          if (response?.server_now && response?.ends_at) {
-            syncServerClock(response.server_now, response.ends_at);
-          }
-          // If the user picked another option while this request was in flight, loop.
-          if (desiredAnswersRef.current[questionKey] === targetOption) {
-            break;
-          }
-        } catch (err) {
-          console.error("Student answer save error:", err);
-          setFailedSaves((prev) => ({
-            ...prev,
-            [questionKey]: {
-              option: targetOption,
-              error:
-                err.message ||
-                `Unable to save your answer to question ${questionKey}. Try again.`,
-            },
-          }));
-          break;
-        }
-      }
-    } finally {
-      inFlightQuestionsRef.current.delete(questionKey);
-      setSavingCountByQuestion((prev) => {
-        const count = (prev[questionKey] || 1) - 1;
-        if (count <= 0) {
-          const next = { ...prev };
-          delete next[questionKey];
-          return next;
-        }
-        return { ...prev, [questionKey]: count };
-      });
-    }
-  }
-
-  function handleSelectAnswer(questionId, option) {
-    if (!attemptId || !examStarted || submitting) return;
-    const key = String(questionId);
-
-    // Show the chosen answer immediately (optimistic UI).
-    desiredAnswersRef.current[key] = option;
-    setSelectedAnswers((previous) => ({ ...previous, [key]: option }));
-    setFailedSaves((prev) => {
-      if (!prev[key]) return prev;
-      const next = { ...prev };
-      delete next[key];
-      return next;
-    });
-
-    flushQuestionSave(key);
-  }
-
-  function handleRetryFailedSaves() {
-    Object.entries(failedSaves).forEach(([questionKey, entry]) => {
+  function handleRetryFailed() {
+    Object.entries(failedSaves).forEach(([qid, entry]) => {
       if (entry?.option) {
-        desiredAnswersRef.current[questionKey] = entry.option;
-        flushQuestionSave(questionKey);
+        desiredRef.current[qid] = entry.option;
+        flushQuestionSave(qid);
       }
     });
   }
 
-  function handleConfirmSubmit() {
-    if (!attemptId || !examStarted || hasUnsavedChanges) return;
-    performSubmit({ auto: false });
-  }
+  const saveState = activeSaveCount > 0 ? "saving" : failedQuestionIds.length > 0 ? "error" : "saved";
+  const firstFailed = failedQuestionIds.length ? failedSaves[failedQuestionIds[0]] : null;
+  const clockClass =
+    remainingSeconds !== null && remainingSeconds <= 60
+      ? "exam-clock exam-clock--critical"
+      : remainingSeconds !== null && remainingSeconds <= 600
+        ? "exam-clock exam-clock--warn"
+        : "exam-clock";
 
-  const saveState = activeSaveCount > 0
-    ? "saving"
-    : failedQuestionIds.length > 0
-      ? "error"
-      : "saved";
-  const firstFailedSave = failedQuestionIds.length
-    ? failedSaves[failedQuestionIds[0]]
-    : null;
-  const currentQuestionKey =
-    currentQuestionId !== null ? String(currentQuestionId) : null;
-  const currentQuestionSaving = Boolean(
-    currentQuestionKey && savingCountByQuestion[currentQuestionKey]
+  const mapSeats = useMemo(
+    () =>
+      questions.map((q, index) => {
+        const qid = String(q.question_id ?? q.id);
+        const answered = Boolean(selectedAnswers[qid]);
+        const isMarked = Boolean(marked[qid]);
+        return {
+          key: qid,
+          index,
+          label: String(index + 1),
+          state: answered ? "answered" : "empty",
+          marked: isMarked,
+          current: !reviewMode && index === currentIndex,
+          ariaLabel: `Question ${index + 1}, ${isMarked ? "marked for review, " : ""}${answered ? "answered" : "unanswered"}`,
+        };
+      }),
+    [questions, selectedAnswers, marked, reviewMode, currentIndex]
   );
-  const currentQuestionFailed = currentQuestionKey
-    ? failedSaves[currentQuestionKey]
-    : null;
-  const currentQuestionConfirmed =
-    currentQuestionKey &&
-    confirmedAnswers[currentQuestionKey] === selectedAnswers[currentQuestionKey] &&
-    Boolean(confirmedAnswers[currentQuestionKey]);
 
-  return (
-    <section>
-      <div className="exam-topbar">
-        <div>
-          <h2 className="exam-topbar-title">
+  // Readiness screen before exam starts
+  if (!examStarted && !examResult) {
+    return (
+      <div className="exam-shell">
+        <header className="exam-header">
+          <span className="exam-header-title">
             {exam?.exam_name || `Examination ${exam?.exam_id}`}
-          </h2>
-          <p className="exam-topbar-meta">
-            #{exam?.exam_id ?? "—"} · {formatDate(exam?.exam_date)} ·{" "}
-            {formatTime(exam?.start_time)} – {formatTime(exam?.end_time)}
-            {attemptId ? ` · Attempt ${attemptId}` : ""}
-          </p>
-        </div>
-
-        {examStarted && (
-          <div className="exam-topbar-right">
-            {remainingSeconds !== null && (
-              <div
-                className={`exam-timer${
-                  remainingSeconds <= 300 ? " exam-timer--urgent" : ""
-                }`}
-                role="timer"
-                aria-label={`Time remaining ${formatRemaining(remainingSeconds)}`}
-              >
-                <Icon name="clock" size={16} />
-                {formatRemaining(remainingSeconds)}
+          </span>
+          <button type="button" className="secondary-button small-button" onClick={onBack}>
+            <Icon name="arrowLeft" size={15} />
+            Back to my exams
+          </button>
+        </header>
+        <div className="review-container">
+          <div className="ledger-sheet">
+            <div className="sheet-header">
+              <h2>Examination readiness</h2>
+              <StatusBadge tone="neutral">Timed online paper</StatusBadge>
+            </div>
+            <div className="sheet-body">
+              {error && <InlineAlert tone="error">{error}</InlineAlert>}
+              <div className="hall-detail-list" style={{ marginBottom: 20 }}>
+                <div className="hall-detail-row">
+                  <span>Date</span>
+                  <strong>{formatDate(exam?.exam_date)}</strong>
+                </div>
+                <div className="hall-detail-row">
+                  <span>Window</span>
+                  <strong>
+                    {formatTime(exam?.start_time)} – {formatTime(exam?.end_time)}
+                  </strong>
+                </div>
+                <div className="hall-detail-row">
+                  <span>Controls</span>
+                  <strong>Keys A–D select, arrows move, M marks for review</strong>
+                </div>
               </div>
-            )}
-            <span
-              className={`save-indicator save-indicator--${saveState}`}
-              role="status"
-              aria-live="polite"
-            >
-              <Icon
-                name={saveState === "error" ? "seal" : saveState === "saving" ? "clock" : "check"}
-                size={14}
-                weight="bold"
-              />
-              {saveState === "saving"
-                ? "Saving..."
-                : saveState === "error"
-                  ? "Save failed"
-                  : "Saved"}
-            </span>
-            <button
-              type="button"
-              className="primary-button"
-              onClick={() => setConfirmOpen(true)}
-              disabled={submitting || hasUnsavedChanges}
-            >
-              {submitting ? "Submitting..." : "Submit exam"}
-            </button>
-          </div>
-        )}
-      </div>
-
-      {!examStarted && !examResult && (
-        <div className="ledger-sheet">
-          <div className="sheet-header">
-            <h3>Examination readiness</h3>
-            <span className="sheet-meta">ONLINE · TIMED</span>
-          </div>
-          <div className="sheet-body">
-            {error && <InlineAlert tone="error">{error}</InlineAlert>}
-            {message && <InlineAlert tone="success">{message}</InlineAlert>}
-            <p>
-              Start your registered online examination when you are ready.
-              Answers are saved as you select them, and the server submits any
-              unfinished attempt when the examination window ends.
-            </p>
-            <div className="button-row">
+              <p className="field-hint" style={{ marginBottom: 18 }}>
+                Navigation and logout are hidden while the attempt is active. Answers save automatically and unsent choices retry if your connection drops.
+              </p>
               <button
                 type="button"
                 className="primary-button"
                 onClick={handleStartExam}
                 disabled={loadingExam}
               >
-                <Icon name="arrowRight" size={16} />
                 {loadingExam ? "Starting examination..." : "Start examination"}
-              </button>
-              <button
-                type="button"
-                className="secondary-button"
-                onClick={onBack}
-              >
-                <Icon name="arrowLeft" size={15} />
-                Back to My Examinations
               </button>
             </div>
           </div>
         </div>
-      )}
+      </div>
+    );
+  }
 
-      {examStarted && (
-        <>
-          {firstFailedSave && (
+  // Calm confirmation + animated score reveal
+  if (examResult) {
+    return (
+      <div className="exam-shell">
+        <header className="exam-header">
+          <span className="exam-header-title">
+            {exam?.exam_name || `Examination ${exam?.exam_id}`}
+          </span>
+          <StatusBadge tone="success">Submitted</StatusBadge>
+        </header>
+        <div className="review-container">
+          <div className="ledger-sheet">
+            <div className="sheet-body" style={{ textAlign: "center", padding: "48px 24px" }}>
+              <p className="today-label">{message || "Your examination has been recorded."}</p>
+              <p className="score-reveal">
+                {examResult.score ?? "—"} / {examResult.total_marks ?? "—"}
+              </p>
+              {examResult.percentage != null && (
+                <p style={{ fontSize: 16, color: "var(--muted)", marginTop: 8 }}>
+                  {examResult.percentage}% score
+                </p>
+              )}
+              <div style={{ marginTop: 28 }}>
+                <button type="button" className="primary-button" onClick={onBack}>
+                  Back to my exams
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // Review before submit view
+  if (reviewMode) {
+    return (
+      <div className="exam-shell">
+        <header className="exam-header">
+          <div className="exam-header-left">
+            <span className="exam-header-title">
+              {exam?.exam_name || `Examination ${exam?.exam_id}`}
+            </span>
+          </div>
+          <div className="exam-header-right">
+            {remainingSeconds !== null && (
+              <span className={clockClass} role="timer" aria-label={`Time remaining ${formatRemaining(remainingSeconds)}`}>
+                {formatRemaining(remainingSeconds)}
+              </span>
+            )}
+            <button
+              type="button"
+              className="secondary-button small-button"
+              onClick={() => setReviewMode(false)}
+            >
+              Return to question
+            </button>
+          </div>
+        </header>
+
+        {offline && (
+          <div className="exam-offline-banner" role="alert">
+            You are offline. Answers are stored locally and will sync before submission.
+          </div>
+        )}
+
+        <main className="review-container">
+          <div>
+            <h2 className="font-display" style={{ fontSize: 38, marginBottom: 4 }}>
+              Review before submit
+            </h2>
+            <p className="sheet-meta">
+              Check your responses before final submission. Select any tile to return to that question.
+            </p>
+          </div>
+
+          {firstFailed && (
             <InlineAlert
               tone="error"
               action={
-                <button
-                  type="button"
-                  className="secondary-button small-button"
-                  onClick={handleRetryFailedSaves}
-                >
+                <button type="button" className="secondary-button small-button" onClick={handleRetryFailed}>
                   Retry save
                 </button>
               }
             >
-              {firstFailedSave.error}
-              {failedQuestionIds.length > 1
-                ? ` (${failedQuestionIds.length} unsaved answers)`
-                : ""}
+              {firstFailed.error}
+            </InlineAlert>
+          )}
+          {error && <InlineAlert tone="error">{error}</InlineAlert>}
+
+          <div className="stats-grid">
+            <div className="stat-card">
+              <p>Answered</p>
+              <h2>{answeredCount}</h2>
+              <small>out of {questions.length}</small>
+            </div>
+            <div className="stat-card">
+              <p>Unanswered</p>
+              <h2>{unansweredList.length}</h2>
+            </div>
+            <div className="stat-card">
+              <p>Marked for review</p>
+              <h2>{markedList.length}</h2>
+            </div>
+          </div>
+
+          <div className="hall-canvas">
+            <SeatGrid
+              seats={mapSeats}
+              columns={Math.min(10, Math.max(5, Math.ceil(questions.length / 2)))}
+              onSelectSeat={(seat) => {
+                setCurrentIndex(seat.index);
+                setReviewMode(false);
+              }}
+              ariaLabel="Question summary map"
+            />
+            <div className="hall-legend">
+              <span className="legend-item">
+                <span className="legend-swatch legend-swatch--present" aria-hidden="true" />
+                Answered
+              </span>
+              <span className="legend-item">
+                <span className="legend-swatch" aria-hidden="true" />
+                Unanswered
+              </span>
+              <span className="legend-item">
+                <span className="legend-swatch legend-swatch--marked" aria-hidden="true" />
+                Marked for review
+              </span>
+            </div>
+          </div>
+
+          {unansweredList.length > 0 || markedList.length > 0 ? (
+            <div className="review-list">
+              {unansweredList.map((item) => (
+                <div className="review-item" key={`u-${item.qid}`}>
+                  <span>Question {item.index + 1} — Unanswered</span>
+                  <button
+                    type="button"
+                    className="btn-link"
+                    onClick={() => {
+                      setCurrentIndex(item.index);
+                      setReviewMode(false);
+                    }}
+                  >
+                    Jump
+                  </button>
+                </div>
+              ))}
+              {markedList.map((item) => (
+                <div className="review-item" key={`m-${item.qid}`}>
+                  <span>Question {item.index + 1} — Marked for review</span>
+                  <button
+                    type="button"
+                    className="btn-link"
+                    onClick={() => {
+                      setCurrentIndex(item.index);
+                      setReviewMode(false);
+                    }}
+                  >
+                    Jump
+                  </button>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="ledger-sheet">
+              <EmptyState
+                icon="check"
+                title="All questions answered"
+                message="You have answered every question and have none marked for review."
+              />
+            </div>
+          )}
+
+          <div className="review-footer">
+            <span className="sheet-meta">
+              {hasUnsaved
+                ? "Waiting for pending answer saves to finish before submitting."
+                : unansweredList.length > 0
+                  ? `${unansweredList.length} ${unansweredList.length === 1 ? "question is" : "questions are"} unanswered.`
+                  : "Ready to submit."}
+            </span>
+            <div className="button-row">
+              <button type="button" className="secondary-button" onClick={() => setReviewMode(false)}>
+                Return to exam
+              </button>
+              <button
+                type="button"
+                className="primary-button"
+                disabled={submitting || hasUnsaved}
+                onClick={() => performSubmit({ auto: false })}
+              >
+                {submitting ? "Submitting..." : "Submit examination"}
+              </button>
+            </div>
+          </div>
+        </main>
+      </div>
+    );
+  }
+
+  // Active full-screen question view
+  return (
+    <div className="exam-shell">
+      <header className="exam-header">
+        <div className="exam-header-left">
+          <span className="exam-header-title">
+            {exam?.exam_name || `Examination ${exam?.exam_id}`}
+          </span>
+          <span className="exam-header-progress">
+            Question {currentIndex + 1} of {questions.length}
+          </span>
+          <span className={`save-chip save-chip--${saveState}`} role="status" aria-live="polite">
+            {saveState === "saving"
+              ? "Saving..."
+              : saveState === "error"
+                ? "Save failed"
+                : "Saved"}
+          </span>
+        </div>
+
+        <div className="exam-header-right">
+          {remainingSeconds !== null && (
+            <span
+              className={clockClass}
+              role="timer"
+              aria-label={`Time remaining ${formatRemaining(remainingSeconds)}`}
+            >
+              {formatRemaining(remainingSeconds)}
+            </span>
+          )}
+          <button
+            type="button"
+            className="primary-button small-button"
+            onClick={() => setReviewMode(true)}
+            disabled={submitting}
+          >
+            Review and submit
+          </button>
+        </div>
+      </header>
+
+      {offline && (
+        <div className="exam-offline-banner" role="alert">
+          You are offline. Chosen answers are kept safely in this browser and will sync automatically.
+        </div>
+      )}
+
+      {timeWarning && (
+        <div
+          className="exam-offline-banner"
+          role="status"
+          aria-live="polite"
+          style={{
+            background: remainingSeconds <= 60 ? "var(--danger-bg)" : "var(--warning-bg)",
+            color: remainingSeconds <= 60 ? "var(--danger-text)" : "var(--warning-text)",
+          }}
+        >
+          {timeWarning}
+        </div>
+      )}
+
+      <main className="exam-main">
+        <div>
+          {firstFailed && (
+            <InlineAlert
+              tone="error"
+              action={
+                <button type="button" className="secondary-button small-button" onClick={handleRetryFailed}>
+                  Retry save
+                </button>
+              }
+            >
+              {firstFailed.error}
+              {failedQuestionIds.length > 1 ? ` (${failedQuestionIds.length} unsaved)` : ""}
             </InlineAlert>
           )}
           {error && <InlineAlert tone="error">{error}</InlineAlert>}
           {message && <InlineAlert tone="success">{message}</InlineAlert>}
 
-          <div className="exam-workspace">
-            <div className="ledger-sheet">
-              <div className="sheet-body">
-                <div className="question-meta">
-                  <span>
-                    Question {currentIndex + 1} of {questions.length}
-                    {currentQuestion?.marks !== undefined
-                      ? ` · ${currentQuestion.marks} marks`
-                      : ""}
-                  </span>
-                  <span>
-                    {answeredCount} answered · {markedCount} marked
-                    {currentQuestionSaving
-                      ? " · Saving..."
-                      : currentQuestionFailed
-                        ? " · Not saved"
-                        : currentQuestionConfirmed
-                          ? " · Saved"
-                          : ""}
-                  </span>
-                </div>
-
-                <fieldset className="question-options">
-                  <legend>{currentQuestion?.question_text}</legend>
-                  {[
-                    ["A", currentQuestion?.option_a],
-                    ["B", currentQuestion?.option_b],
-                    ["C", currentQuestion?.option_c],
-                    ["D", currentQuestion?.option_d],
-                  ]
-                    .filter(([, value]) => value !== null && value !== undefined)
-                    .map(([option, value]) => {
-                      const isSelected =
-                        selectedAnswers[currentQuestionKey] === option;
-                      return (
-                        <label
-                          key={option}
-                          className={`option-card${isSelected ? " selected" : ""}`}
-                        >
-                          <input
-                            type="radio"
-                            name={`student-question-${currentQuestionId}`}
-                            value={option}
-                            checked={isSelected}
-                            disabled={submitting}
-                            onChange={() =>
-                              handleSelectAnswer(currentQuestionId, option)
-                            }
-                          />
-                          <span className="option-key">{option}</span>
-                          <span>{value}</span>
-                        </label>
-                      );
-                    })}
-                </fieldset>
-
-                <div className="exam-controls">
-                  <button
-                    type="button"
-                    className="secondary-button"
-                    onClick={() => setCurrentIndex((i) => Math.max(0, i - 1))}
-                    disabled={currentIndex === 0}
-                  >
-                    <Icon name="arrowLeft" size={15} />
-                    Previous
-                  </button>
-
-                  <div className="toolbar-group">
-                    <button
-                      type="button"
-                      className={marked[currentQuestionId] ? "primary-button" : "secondary-button"}
-                      onClick={() =>
-                        setMarked((previous) => ({
-                          ...previous,
-                          [currentQuestionId]: !previous[currentQuestionId],
-                        }))
-                      }
-                      aria-pressed={Boolean(marked[currentQuestionId])}
-                    >
-                      <Icon name="book" size={15} />
-                      {marked[currentQuestionId] ? "Marked for review" : "Mark for review"}
-                    </button>
-                    <button
-                      type="button"
-                      className="palette-toggle secondary-button"
-                      onClick={() => setPaletteOpen((open) => !open)}
-                      aria-expanded={paletteOpen}
-                    >
-                      <Icon name="grid" size={15} />
-                      Questions ({answeredCount}/{questions.length})
-                    </button>
-                  </div>
-
-                  <button
-                    type="button"
-                    className="primary-button"
-                    onClick={() =>
-                      setCurrentIndex((i) =>
-                        Math.min(questions.length - 1, i + 1)
-                      )
-                    }
-                    disabled={currentIndex >= questions.length - 1}
-                  >
-                    Next
-                    <Icon name="arrowRight" size={15} />
-                  </button>
-                </div>
-              </div>
+          <div className="exam-question-sheet">
+            <div className="exam-question-head">
+              <p className="exam-question-kicker">
+                Question {currentIndex + 1}
+                {currentQuestion?.marks !== undefined ? ` — ${currentQuestion.marks} mark${Number(currentQuestion.marks) === 1 ? "" : "s"}` : ""}
+                {currentQid &&
+                !savingCountByQ[currentQid] &&
+                !failedSaves[currentQid] &&
+                confirmedAnswers[currentQid] === selectedAnswers[currentQid] &&
+                confirmedAnswers[currentQid]
+                  ? " — Saved"
+                  : ""}
+              </p>
+              <h2 className="exam-question-text">{currentQuestion?.question_text}</h2>
             </div>
 
-            <aside
-              className={`ledger-sheet exam-palette-sheet${paletteOpen ? " open" : ""}`}
-              aria-label="Question palette"
-            >
-              <div className="sheet-header">
-                <h3>Question palette</h3>
-                <span className="sheet-meta">
+            <fieldset className="exam-options">
+              <legend className="sr-only">{currentQuestion?.question_text}</legend>
+              {[
+                ["A", currentQuestion?.option_a],
+                ["B", currentQuestion?.option_b],
+                ["C", currentQuestion?.option_c],
+                ["D", currentQuestion?.option_d],
+              ]
+                .filter(([, val]) => val !== null && val !== undefined)
+                .map(([option, text]) => {
+                  const selected = selectedAnswers[currentQid] === option;
+                  return (
+                    <label
+                      key={option}
+                      className={`exam-option-row${selected ? " selected" : ""}`}
+                    >
+                      <input
+                        type="radio"
+                        name={`student-question-${currentQid}`}
+                        value={option}
+                        checked={selected}
+                        disabled={submitting}
+                        onChange={() => handleSelectAnswer(currentQid, option)}
+                      />
+                      <span className="option-key">{option}</span>
+                      <span>{text}</span>
+                    </label>
+                  );
+                })}
+            </fieldset>
+
+            <div className="exam-actions">
+              <div className="button-row">
+                <button
+                  type="button"
+                  className="secondary-button"
+                  onClick={() => setCurrentIndex((i) => Math.max(0, i - 1))}
+                  disabled={currentIndex === 0}
+                >
+                  <Icon name="arrowLeft" size={15} />
+                  Previous
+                </button>
+                <button
+                  type="button"
+                  className={marked[currentQid] ? "primary-button" : "secondary-button"}
+                  onClick={() => toggleMark(currentQid)}
+                  aria-pressed={Boolean(marked[currentQid])}
+                >
+                  <Icon name="flag" size={15} />
+                  {marked[currentQid] ? "Marked" : "Mark"}
+                </button>
+                <button
+                  type="button"
+                  className="secondary-button exam-mobile-map-toggle"
+                  onClick={() => setMapOpen((o) => !o)}
+                  aria-expanded={mapOpen}
+                >
+                  <Icon name="grid" size={15} />
                   {answeredCount}/{questions.length}
-                </span>
+                </button>
               </div>
-              <div className="sheet-body">
-                <div className="palette-grid">
-                  {questions.map((question, index) => {
-                    const qid = String(question.question_id ?? question.id);
-                    const isAnswered = Boolean(selectedAnswers[qid]);
-                    const isMarked = Boolean(marked[qid]);
-                    const classes = [
-                      "palette-cell",
-                      isAnswered ? "answered" : "",
-                      isMarked ? "marked" : "",
-                      index === currentIndex ? "current" : "",
-                    ]
-                      .filter(Boolean)
-                      .join(" ");
-                    return (
-                      <button
-                        key={qid}
-                        type="button"
-                        className={classes}
-                        onClick={() => {
-                          setCurrentIndex(index);
-                          setPaletteOpen(false);
-                        }}
-                        aria-label={`Question ${index + 1}, ${
-                          isMarked ? "marked for review, " : ""
-                        }${isAnswered ? "answered" : "unanswered"}`}
-                        aria-current={index === currentIndex ? "step" : undefined}
-                      >
-                        {index + 1}
-                        {isMarked && (
-                          <span className="palette-cell-mark" aria-hidden="true">
-                            M
-                          </span>
-                        )}
-                      </button>
-                    );
-                  })}
-                </div>
 
-                <div className="legend-list" aria-label="Palette legend">
-                  <span className="legend-item">
-                    <span className="legend-mark legend-mark--current" aria-hidden="true" />
-                    Current
-                  </span>
-                  <span className="legend-item">
-                    <span className="legend-mark legend-mark--assigned" aria-hidden="true" />
-                    Answered
-                  </span>
-                  <span className="legend-item">
-                    <span className="legend-mark legend-mark--warning" aria-hidden="true" />
-                    Marked (M)
-                  </span>
-                  <span className="legend-item">
-                    <span className="legend-mark" aria-hidden="true" />
-                    Unanswered
-                  </span>
-                </div>
+              <span className="exam-kbd-hint">A–D select, arrows move, M mark</span>
 
-                <StatusBadge tone="neutral" icon="clock">
-                  Server-enforced timer
-                </StatusBadge>
-                <p className="progress-caption">
-                  Answers save automatically. Submitting is final and cannot be
-                  undone.
-                </p>
-              </div>
-            </aside>
-          </div>
-        </>
-      )}
-
-      {examResult && (
-        <div className="ledger-sheet">
-          <div className="sheet-header">
-            <h3>Examination result</h3>
-            <StatusBadge tone="success" icon="check">
-              {examResult.status || "SUBMITTED"}
-            </StatusBadge>
-          </div>
-          <div className="sheet-body">
-            {message && <InlineAlert tone="success">{message}</InlineAlert>}
-            {error && <InlineAlert tone="error">{error}</InlineAlert>}
-            <div className="stats-grid">
-              <StatCard
-                title="Score"
-                value={examResult.score ?? "—"}
-                description="Marks obtained"
-              />
-              <StatCard
-                title="Total marks"
-                value={examResult.total_marks ?? "—"}
-                description="Maximum marks"
-              />
-              <StatCard
-                title="Percentage"
-                value={
-                  examResult.percentage == null
-                    ? "—"
-                    : `${examResult.percentage}%`
+              <button
+                type="button"
+                className="primary-button"
+                onClick={() =>
+                  currentIndex >= questions.length - 1
+                    ? setReviewMode(true)
+                    : setCurrentIndex((i) => i + 1)
                 }
-                description="Result percentage"
-              />
+              >
+                {currentIndex >= questions.length - 1 ? "Review" : "Next"}
+                <Icon name="arrowRight" size={15} />
+              </button>
             </div>
-            <button
-              type="button"
-              className="primary-button"
-              onClick={onBack}
-            >
-              <Icon name="arrowLeft" size={15} />
-              Back to My Examinations
-            </button>
           </div>
         </div>
-      )}
 
-      <ConfirmDialog
-        open={confirmOpen}
-        title="Submit examination?"
-        message={`You have answered ${answeredCount} of ${questions.length} questions${
-          markedCount ? ` and marked ${markedCount} for review` : ""
-        }. Submission is final and you will not be able to change your answers.`}
-        confirmLabel="Submit examination"
-        tone="primary"
-        busy={submitting}
-        onConfirm={handleConfirmSubmit}
-        onCancel={() => setConfirmOpen(false)}
-      />
-    </section>
+        <aside
+          className={`exam-map-panel${mapOpen ? " open" : ""}`}
+          aria-label="Question map"
+        >
+          <div className="exam-map-head">
+            <h3>Question map</h3>
+            <span>{answeredCount} of {questions.length} answered</span>
+          </div>
+          <SeatGrid
+            seats={mapSeats}
+            compact
+            columns={5}
+            onSelectSeat={(seat) => {
+              setCurrentIndex(seat.index);
+              setMapOpen(false);
+            }}
+            ariaLabel="Jump to question"
+          />
+          <div className="hall-legend">
+            <span className="legend-item">
+              <span className="legend-swatch legend-swatch--present" aria-hidden="true" />
+              Answered
+            </span>
+            <span className="legend-item">
+              <span className="legend-swatch legend-swatch--marked" aria-hidden="true" />
+              Marked
+            </span>
+            <span className="legend-item">
+              <span className="legend-swatch" aria-hidden="true" />
+              Unanswered
+            </span>
+          </div>
+        </aside>
+      </main>
+    </div>
   );
 }

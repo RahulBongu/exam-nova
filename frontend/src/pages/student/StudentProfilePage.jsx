@@ -82,7 +82,7 @@ export function StudentProfilePage() {
       <div className="ledger-sheet">
         <div className="sheet-header">
           <h3>My profile</h3>
-          <span className="sheet-meta">STUDENT RECORD</span>
+          <span className="sheet-meta">Student record</span>
         </div>
         <div className="table-wrap">
           <table className="data-table">

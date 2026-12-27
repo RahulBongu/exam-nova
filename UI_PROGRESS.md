@@ -65,7 +65,22 @@ Design system asset: `assets/12441120833131815398` ("The Living Hall")
 - [x] SPA fallback rewrites in `frontend/vercel.json`
 - [x] Global offline banner + 3s "Server is waking up" banner (`StatusBanners.jsx`)
 
-## Later phases
-- Phase 3: screens (all staff/student states, exam mode, landing rework)
-- Phase 4: motion and feel
-- Phase 5: prove it (bundle, perf, Lighthouse, contrast, before/after critique)
+## Phase 3 — screens & Phase 4 — motion and feel (DONE)
+- [x] Collapsible night-hall sidebar, phone bottom bar (4 items + More drawer), `Ctrl/Cmd+K` command palette
+- [x] Merged Add Student into Students right-hand Drawer (`?add=1` and `?q=` URL params)
+- [x] Removed duplicate headings, all-caps labels, middle-dot meta strings, and sidebar-repeating dashboard list
+- [x] Rebuilt Sign in (`#14241F` night hall, 6×8 acid-green seat grid motif, `/health` wake-up call on open)
+- [x] Rebuilt Today (Variant A Calm Editorial: 2/3 Living Hall seat map polled every 5s with arrival pulse + quiet right rail with server countdown, Needs your attention, and live online attempts)
+- [x] Rebuilt Hall / Seating (interactive top-down `SeatGrid`, attendance progress bar, selected candidate panel with mark present / toggle correction)
+- [x] Rebuilt Exam mode (full screen with no sidebar/bottom bar/logout, keys A–D / Left / Right / M, `sessionStorage` marked flags + unsent answer queue with exponential backoff retry, warnings at 10/5/1 min, offline banner, Review before submit with jump links, calm confirmation + score reveal)
+- [x] Rebuilt QR Scanner (night-hall viewfinder, giant acid-green success sheet and crimson failure sheet)
+- [x] Rebuilt Analytics (ruled KPI strip, flat sharp acid-green bar chart, subject trend inline bar fills)
+- [x] Rebuilt landing page (`landing.html`) aligned with The Living Hall palette/type; Three.js loads after first paint, pauses off-screen, falls back to static seat grid on weak/reduced-motion devices
+- [x] Motion rules: 100ms press feedback, 120–280ms transform/opacity transitions, View Transitions on routes, signature arrival pulse + score reveal + calm confirmation, `prefers-reduced-motion`, 150ms delayed skeletons, hover/focus route prefetching
+
+## Phase 5 — prove it (IN PROGRESS)
+- [ ] Run Playwright E2E + bug suite against new UI
+- [ ] Capture `docs/ui/after/` screenshots at 1440×900 and 390×844 (plus dark mode)
+- [ ] Verify 360px no horizontal scroll, keyboard-only exam completion, AA contrast in light & dark themes
+- [ ] Run Lighthouse / performance / bundle verification
+- [ ] Compare before/after, fix biggest visual issues, final commit & report

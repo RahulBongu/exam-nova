@@ -96,8 +96,8 @@ export function StudentResultsPage() {
     <section>
       <div className="ledger-sheet">
         <div className="sheet-header">
-          <h3>My examination results</h3>
-          <span className="sheet-meta">PUBLISHED RESULTS ONLY</span>
+          <h3>Select examination</h3>
+          <span className="sheet-meta">Published results only</span>
         </div>
         <div className="sheet-body">
           {listError && (
@@ -145,7 +145,6 @@ export function StudentResultsPage() {
                       key={registration.registration_id ?? registration.exam_id}
                       value={registration.exam_id}
                     >
-                      #{registration.exam_id} ·{" "}
                       {registration.exam_name || `Examination ${registration.exam_id}`}
                     </option>
                   ))}
@@ -177,9 +176,8 @@ export function StudentResultsPage() {
             </StatusBadge>
           </div>
           <div className="sheet-body">
-            <p>
-              <strong>Exam ID:</strong> {result.exam_id} ·{" "}
-              <strong>Student ID:</strong> {result.student_id}
+            <p className="score-reveal" style={{ margin: "4px 0 18px" }}>
+              {result.score ?? "—"} / {result.total_marks ?? "—"}
             </p>
             <div className="stats-grid">
               <StatCard
@@ -205,10 +203,16 @@ export function StudentResultsPage() {
                 description="Attempt status"
               />
             </div>
-            <p>
-              <strong>Started at:</strong> {formatStudentResultDate(result.started_at)} ·{" "}
-              <strong>Submitted at:</strong> {formatStudentResultDate(result.submitted_at)}
-            </p>
+            <div className="hall-detail-list" style={{ marginTop: 12 }}>
+              <div className="hall-detail-row">
+                <span>Started</span>
+                <strong>{formatStudentResultDate(result.started_at)}</strong>
+              </div>
+              <div className="hall-detail-row">
+                <span>Submitted</span>
+                <strong>{formatStudentResultDate(result.submitted_at)}</strong>
+              </div>
+            </div>
             {result.message && (
               <InlineAlert tone="info">{result.message}</InlineAlert>
             )}

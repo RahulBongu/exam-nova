@@ -213,7 +213,7 @@ export function OnlineResultsPage({ exams, registrations = [] }) {
       <div className="ledger-sheet">
         <div className="sheet-header">
           <h3>Online examination results</h3>
-          <span className="sheet-meta">REVIEW &amp; PUBLICATION</span>
+          <span className="sheet-meta">Review and publication</span>
         </div>
         <div className="sheet-body">
           <div className="form-group">
@@ -306,8 +306,8 @@ export function OnlineResultsPage({ exams, registrations = [] }) {
 
           <div className="ledger-sheet">
             <div className="sheet-header">
-              <h3>{resultsData.exam_name} · student results</h3>
-              <span className="sheet-meta">{results.length} RECORDS</span>
+              <h3>{resultsData.exam_name} — student results</h3>
+              <span className="sheet-meta">{results.length} records</span>
             </div>
             <div className="sheet-body">
               <div className="button-row">

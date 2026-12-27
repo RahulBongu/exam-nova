@@ -172,13 +172,8 @@ function AppShell({
   onLogout,
   onOpenPalette,
   children,
-  students = [],
-  exams = [],
-  onSelectStudent,
-  onSelectExam,
 }) {
   const location = useLocation();
-  const navigate = useNavigate();
   const [collapsed, setCollapsed] = useState(() => {
     try {
       return localStorage.getItem("examnova_sidebar_collapsed") === "1";
@@ -394,19 +389,6 @@ function AppShell({
           ))}
         </div>
       </Drawer>
-
-      {isAdminRole(currentUser) && (
-        <CommandPalette
-          open={false}
-          onClose={() => {}}
-          pages={navItems}
-          students={students}
-          exams={exams}
-          onSelectPage={(to) => navigate(to, { viewTransition: true })}
-          onSelectStudent={onSelectStudent}
-          onSelectExam={onSelectExam}
-        />
-      )}
     </div>
   );
 }
@@ -617,18 +599,6 @@ function AdminWorkspace({ currentUser, onLogout }) {
         mobilePrimaryPaths={ADMIN_MOBILE_PRIMARY}
         onLogout={onLogout}
         onOpenPalette={() => setPaletteOpen(true)}
-        students={students}
-        exams={exams}
-        onSelectStudent={(s) =>
-          navigate(`/students?q=${encodeURIComponent(s.register_number || s.full_name || "")}`, {
-            viewTransition: true,
-          })
-        }
-        onSelectExam={(e) =>
-          navigate(getExamMode(e) === "OFFLINE" ? `/seating?exam=${e.exam_id}` : "/online-exams", {
-            viewTransition: true,
-          })
-        }
       >
         {sectionError && <InlineAlert tone="warning">{sectionError}</InlineAlert>}
 

@@ -1,341 +1,346 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import {
-  resetStudentPassword,
+  createStudent,
   updateStudent,
   deleteStudent,
+  resetStudentPassword,
 } from "../../api";
 import { getStudentName, getRecordId } from "../../lib/utils";
 import {
   ConfirmDialog,
   CredentialSheet,
   DataTable,
+  Drawer,
+  Field,
   InlineAlert,
-} from "../../components/common";
+  useToast,
+} from "../../components/ui";
 import { Icon } from "../../components/icons";
 
-export function StudentsPage({ students, onStudentsChanged }) {
-  const [resettingStudentId, setResettingStudentId] = useState(null);
-  const [resetCredentials, setResetCredentials] = useState(null);
-  const [resetError, setResetError] = useState("");
-  const [resetTarget, setResetTarget] = useState(null);
+const FILTERS = [
+  { key: "all", label: "All" },
+  { key: "registered", label: "Registered" },
+  { key: "unassigned", label: "Unassigned seat" },
+  { key: "recent", label: "Recently added" },
+];
 
+export function StudentsPage({
+  students = [],
+  registrations = [],
+  assignments = [],
+  loading = false,
+  error = "",
+  onStudentsChanged,
+}) {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const { pushToast } = useToast();
+
+  const [search, setSearch] = useState(() => searchParams.get("q") || "");
+  const [filter, setFilter] = useState("all");
+
+  // Add/Edit drawer (merged from former AddStudentPage)
+  const [drawerOpen, setDrawerOpen] = useState(() => searchParams.get("add") === "1");
   const [editingStudent, setEditingStudent] = useState(null);
-  const [editForm, setEditForm] = useState({
-    register_number: "",
-    full_name: "",
-    email: "",
-  });
-  const [savingEdit, setSavingEdit] = useState(false);
+  const [form, setForm] = useState({ register_number: "", full_name: "", email: "" });
+  const [formError, setFormError] = useState("");
+  const [saving, setSaving] = useState(false);
+
+  const [newCredentials, setNewCredentials] = useState(null);
+  const [resetTarget, setResetTarget] = useState(null);
+  const [resettingId, setResettingId] = useState(null);
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [deleting, setDeleting] = useState(false);
   const [actionError, setActionError] = useState("");
-  const [actionMessage, setActionMessage] = useState("");
-  const [search, setSearch] = useState("");
 
-  async function performPasswordReset(student) {
-    const studentId = getRecordId(student);
-    if (!studentId) {
-      setResetError("Student ID is missing. The password cannot be reset.");
-      return;
+  const regCounts = useMemo(() => {
+    const map = new Map();
+    registrations.forEach((r) => {
+      const id = Number(r.student_id);
+      map.set(id, (map.get(id) || 0) + 1);
+    });
+    return map;
+  }, [registrations]);
+
+  const assignedStudentIds = useMemo(() => {
+    const set = new Set();
+    assignments.forEach((a) => set.add(Number(a.student_id)));
+    return set;
+  }, [assignments]);
+
+  const visibleStudents = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    const list = students.filter((student) => {
+      const sid = Number(getRecordId(student));
+      const matchQuery =
+        !q ||
+        String(getStudentName(student) ?? "").toLowerCase().includes(q) ||
+        String(student.register_number ?? "").toLowerCase().includes(q) ||
+        String(student.email ?? "").toLowerCase().includes(q) ||
+        String(sid).includes(q);
+      if (!matchQuery) return false;
+      if (filter === "registered") return (regCounts.get(sid) || 0) > 0;
+      if (filter === "unassigned") return !assignedStudentIds.has(sid);
+      return true;
+    });
+    if (filter === "recent") {
+      return [...list].sort((a, b) => Number(getRecordId(b)) - Number(getRecordId(a))).slice(0, 15);
     }
-    const studentName = getStudentName(student) ?? `Student ${studentId}`;
-    setResettingStudentId(studentId);
-    setResetCredentials(null);
-    setResetError("");
-    setResetTarget(null);
-    try {
-      const result = await resetStudentPassword(studentId);
-      const username =
-        result?.username ??
-        result?.login_credentials?.username ??
-        result?.credentials?.username ??
-        null;
-      const temporaryPassword =
-        result?.temporary_password ??
-        result?.login_credentials?.temporary_password ??
-        result?.credentials?.temporary_password ??
-        null;
-      if (!temporaryPassword) {
-        throw new Error(
-          result?.message ||
-            "The password reset response did not include a temporary password."
-        );
-      }
-      setResetCredentials({
-        studentId,
-        studentName,
-        username,
-        temporaryPassword,
-        message: result?.message ?? "Student password reset successfully.",
-        expiresInDays: result?.expires_in_days ?? result?.validity_days ?? 7,
-      });
-    } catch (error) {
-      console.error("Student password reset error:", error);
-      setResetError(error.message || "Unable to reset the student's password.");
-    } finally {
-      setResettingStudentId(null);
-    }
+    return list;
+  }, [students, search, filter, regCounts, assignedStudentIds]);
+
+  function openAddDrawer() {
+    setEditingStudent(null);
+    setForm({ register_number: "", full_name: "", email: "" });
+    setFormError("");
+    setDrawerOpen(true);
   }
 
-  function startEditing(student) {
-    setActionError("");
-    setActionMessage("");
+  function openEditDrawer(student) {
     setEditingStudent(student);
-    setEditForm({
+    setForm({
       register_number: student.register_number ?? "",
       full_name: student.full_name ?? getStudentName(student) ?? "",
       email: student.email ?? "",
     });
+    setFormError("");
+    setDrawerOpen(true);
   }
 
-  async function handleUpdateStudent(event) {
+  function closeDrawer() {
+    setDrawerOpen(false);
+    setEditingStudent(null);
+    setFormError("");
+    if (searchParams.get("add")) {
+      const next = new URLSearchParams(searchParams);
+      next.delete("add");
+      setSearchParams(next, { replace: true });
+    }
+  }
+
+  async function handleSaveStudent(event) {
     event.preventDefault();
-    const studentId = getRecordId(editingStudent);
-    if (!studentId) return;
-    setActionError("");
-    setActionMessage("");
-    setSavingEdit(true);
+    setFormError("");
+    const payload = {
+      register_number: form.register_number.trim(),
+      full_name: form.full_name.trim(),
+      email: form.email.trim() || null,
+    };
+    if (!payload.register_number || !payload.full_name) {
+      setFormError("Register number and full name are required.");
+      return;
+    }
+
+    setSaving(true);
     try {
-      const result = await updateStudent(studentId, {
-        register_number: editForm.register_number.trim(),
-        full_name: editForm.full_name.trim(),
-        email: editForm.email.trim() || null,
-      });
-      setEditingStudent(null);
-      setActionMessage(result?.message || "Student updated successfully.");
+      if (editingStudent) {
+        const sid = getRecordId(editingStudent);
+        await updateStudent(sid, payload);
+        pushToast("Student updated.", "success");
+      } else {
+        const result = await createStudent(payload);
+        const tempPw =
+          result?.temporary_password ??
+          result?.login_credentials?.temporary_password ??
+          result?.credentials?.temporary_password;
+        const username =
+          result?.username ??
+          result?.login_credentials?.username ??
+          result?.credentials?.username;
+        if (tempPw) {
+          setNewCredentials({
+            title: "Student added",
+            studentName: payload.full_name,
+            username,
+            temporaryPassword: tempPw,
+            expiresInDays: result?.expires_in_days ?? 7,
+          });
+        }
+        pushToast("Student added.", "success");
+      }
+      closeDrawer();
       await onStudentsChanged?.();
-    } catch (error) {
-      setActionError(error.message || "Unable to update the student record.");
+    } catch (err) {
+      setFormError(err.message || "Unable to save student.");
     } finally {
-      setSavingEdit(false);
+      setSaving(false);
+    }
+  }
+
+  async function performReset(student) {
+    const sid = getRecordId(student);
+    setResetTarget(null);
+    setResettingId(sid);
+    setActionError("");
+    try {
+      const result = await resetStudentPassword(sid);
+      const tempPw =
+        result?.temporary_password ??
+        result?.login_credentials?.temporary_password ??
+        result?.credentials?.temporary_password;
+      const username =
+        result?.username ??
+        result?.login_credentials?.username ??
+        result?.credentials?.username;
+      if (!tempPw) throw new Error("Server did not return a temporary password.");
+      setNewCredentials({
+        title: "Temporary password generated",
+        studentName: getStudentName(student) ?? `Student ${sid}`,
+        username,
+        temporaryPassword: tempPw,
+        expiresInDays: result?.expires_in_days ?? 7,
+      });
+      pushToast("Password reset.", "success");
+    } catch (err) {
+      setActionError(err.message || "Unable to reset password.");
+    } finally {
+      setResettingId(null);
     }
   }
 
   async function performDelete() {
-    const studentId = getRecordId(deleteTarget);
-    if (!studentId) return;
-    setActionError("");
-    setActionMessage("");
+    const sid = getRecordId(deleteTarget);
     setDeleting(true);
+    setActionError("");
     try {
-      const result = await deleteStudent(studentId);
-      if (editingStudent && Number(getRecordId(editingStudent)) === Number(studentId)) {
-        setEditingStudent(null);
-      }
-      setActionMessage(result?.message || "Student deleted successfully.");
+      await deleteStudent(sid);
       setDeleteTarget(null);
+      pushToast("Student deleted.", "success");
       await onStudentsChanged?.();
-    } catch (error) {
-      setActionError(error.message || "Unable to delete the student record.");
+    } catch (err) {
+      setActionError(err.message || "Unable to delete student.");
     } finally {
       setDeleting(false);
     }
   }
 
-  const visibleStudents = students.filter((student) => {
-    const query = search.trim().toLowerCase();
-    return (
-      !query ||
-      String(getStudentName(student) ?? "").toLowerCase().includes(query) ||
-      String(student.register_number ?? "").toLowerCase().includes(query) ||
-      String(getRecordId(student) ?? "").includes(query) ||
-      String(student.email ?? "").toLowerCase().includes(query)
-    );
-  });
-
   return (
     <section>
       <div className="sheet-toolbar">
-        <div>
-          <h3>Student register</h3>
-          <p>Edit student records and issue temporary login passwords.</p>
+        <div className="toolbar-group">
+          <label className="sr-only" htmlFor="student-search">
+            Search students
+          </label>
+          <input
+            id="student-search"
+            type="search"
+            className="search-input"
+            placeholder="Filter by register no. or name"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+          />
+          <div className="chip-row" role="group" aria-label="Filter students">
+            {FILTERS.map((item) => (
+              <button
+                key={item.key}
+                type="button"
+                className={`chip${filter === item.key ? " active" : ""}`}
+                aria-pressed={filter === item.key}
+                onClick={() => setFilter(item.key)}
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
         </div>
-        <label className="sr-only" htmlFor="student-search">
-          Search students
-        </label>
-        <input
-          id="student-search"
-          type="search"
-          className="search-input"
-          placeholder="Search name, register no. or ID"
-          value={search}
-          onChange={(event) => setSearch(event.target.value)}
-        />
+        <button type="button" className="primary-button" onClick={openAddDrawer}>
+          <Icon name="plus" size={16} />
+          Add student
+        </button>
       </div>
 
-      {actionMessage && <InlineAlert tone="success">{actionMessage}</InlineAlert>}
+      {error && <InlineAlert tone="error">{error}</InlineAlert>}
       {actionError && <InlineAlert tone="error">{actionError}</InlineAlert>}
-      {resetError && <InlineAlert tone="error">{resetError}</InlineAlert>}
 
-      {resetCredentials && (
-        <div className="ledger-sheet" role="status">
+      {newCredentials && (
+        <div className="ledger-sheet" style={{ marginBottom: 16 }} role="status">
           <div className="sheet-header">
-            <h3>Temporary password generated</h3>
-            <span className="sheet-meta">STUDENT #{resetCredentials.studentId}</span>
-          </div>
-          <div className="sheet-body">
-            <p>
-              <strong>{resetCredentials.studentName}</strong>
-              {resetCredentials.username ? ` · Username: ${resetCredentials.username}` : ""}
-            </p>
-            <CredentialSheet
-              label="Temporary password"
-              value={resetCredentials.temporaryPassword}
-            />
-            <InlineAlert tone="warning">
-              {resetCredentials.message} Share this password securely with the
-              student. It is valid for {resetCredentials.expiresInDays} days and
-              must be changed on first login.
-            </InlineAlert>
+            <h3>{newCredentials.title}</h3>
             <button
               type="button"
               className="secondary-button small-button"
-              onClick={() => setResetCredentials(null)}
+              onClick={() => setNewCredentials(null)}
             >
               Dismiss
             </button>
           </div>
-        </div>
-      )}
-
-      {editingStudent && (
-        <div className="ledger-sheet">
-          <div className="sheet-header">
-            <h3>Edit student</h3>
-            <span className="sheet-meta">ID {getRecordId(editingStudent)}</span>
-          </div>
           <div className="sheet-body">
-            <form onSubmit={handleUpdateStudent}>
-              <div className="field-row">
-                <div className="form-group">
-                  <label htmlFor="edit-register-number">Register number</label>
-                  <input
-                    id="edit-register-number"
-                    type="text"
-                    value={editForm.register_number}
-                    onChange={(event) =>
-                      setEditForm((prev) => ({
-                        ...prev,
-                        register_number: event.target.value,
-                      }))
-                    }
-                    maxLength={30}
-                    required
-                  />
-                </div>
-                <div className="form-group">
-                  <label htmlFor="edit-student-name">Full name</label>
-                  <input
-                    id="edit-student-name"
-                    type="text"
-                    value={editForm.full_name}
-                    onChange={(event) =>
-                      setEditForm((prev) => ({
-                        ...prev,
-                        full_name: event.target.value,
-                      }))
-                    }
-                    maxLength={100}
-                    required
-                  />
-                </div>
-              </div>
-              <div className="form-group">
-                <label htmlFor="edit-student-email">Email</label>
-                <input
-                  id="edit-student-email"
-                  type="email"
-                  value={editForm.email}
-                  onChange={(event) =>
-                    setEditForm((prev) => ({ ...prev, email: event.target.value }))
-                  }
-                  maxLength={150}
-                />
-              </div>
-              <div className="button-row">
-                <button
-                  type="submit"
-                  className="primary-button"
-                  disabled={savingEdit}
-                >
-                  <Icon name="check" size={15} />
-                  {savingEdit ? "Saving..." : "Save changes"}
-                </button>
-                <button
-                  type="button"
-                  className="secondary-button"
-                  onClick={() => setEditingStudent(null)}
-                  disabled={savingEdit}
-                >
-                  Cancel
-                </button>
-              </div>
-            </form>
+            <p style={{ marginTop: 0 }}>
+              <strong>{newCredentials.studentName}</strong>
+              {newCredentials.username ? ` (username: ${newCredentials.username})` : ""}
+            </p>
+            <CredentialSheet label="Temporary password" value={newCredentials.temporaryPassword} />
+            <p className="field-hint">
+              Share this securely. It expires in {newCredentials.expiresInDays} days and must be changed on first sign-in.
+            </p>
           </div>
         </div>
       )}
 
       <DataTable
-        caption="Student records"
+        caption="Student register"
+        loading={loading}
         rows={visibleStudents}
         emptyMessage={
           students.length === 0
-            ? "No students found. Add a student to create their account."
-            : "No students match the current search."
+            ? "No students yet. Add your first student to generate login credentials."
+            : "No students match your current filter."
+        }
+        emptyAction={
+          students.length === 0 ? (
+            <button type="button" className="primary-button small-button" onClick={openAddDrawer}>
+              Add student
+            </button>
+          ) : null
         }
         columns={[
           {
-            key: "student_id",
-            label: "ID",
-            render: (student) => getRecordId(student) ?? "—",
-          },
-          {
             key: "register_number",
             label: "Register no.",
-            render: (student) =>
-              student.register_number ??
-              student.student_code ??
-              student.roll_number ??
-              student.roll_no ??
-              "—",
+            render: (s) => <strong>{s.register_number || "—"}</strong>,
           },
           {
-            key: "student_name",
-            label: "Student name",
-            render: (student) => getStudentName(student) ?? "—",
+            key: "full_name",
+            label: "Full name",
+            render: (s) => getStudentName(s) || "—",
           },
-          { key: "email", label: "Email", render: (student) => student.email ?? "—" },
+          {
+            key: "email",
+            label: "Email",
+            render: (s) => s.email || "—",
+          },
+          {
+            key: "exams",
+            label: "Registered exams",
+            render: (s) => {
+              const count = regCounts.get(Number(getRecordId(s))) || 0;
+              return `${count} ${count === 1 ? "exam" : "exams"}`;
+            },
+          },
           {
             key: "actions",
             label: "Actions",
-            render: (student) => (
-              <div className="table-actions">
+            render: (s) => (
+              <div className="cell-actions">
                 <button
                   type="button"
                   className="secondary-button small-button"
-                  onClick={() => startEditing(student)}
-                  disabled={savingEdit || deleting}
+                  onClick={() => openEditDrawer(s)}
                 >
                   Edit
                 </button>
                 <button
                   type="button"
                   className="secondary-button small-button"
-                  onClick={() => {
-                    setResetError("");
-                    setResetTarget(student);
-                  }}
-                  disabled={resettingStudentId !== null}
+                  onClick={() => setResetTarget(s)}
+                  disabled={resettingId !== null}
                 >
-                  <Icon name="key" size={13} />
-                  {Number(resettingStudentId) === Number(getRecordId(student))
-                    ? "Resetting..."
-                    : "Reset password"}
+                  Reset password
                 </button>
                 <button
                   type="button"
                   className="danger-button small-button"
-                  onClick={() => setDeleteTarget(student)}
+                  onClick={() => setDeleteTarget(s)}
                   disabled={deleting}
                 >
                   Delete
@@ -346,24 +351,67 @@ export function StudentsPage({ students, onStudentsChanged }) {
         ]}
       />
 
+      <Drawer
+        open={drawerOpen}
+        title={editingStudent ? "Edit student" : "Add student"}
+        onClose={closeDrawer}
+        footer={
+          <>
+            <button type="button" className="secondary-button" onClick={closeDrawer} disabled={saving}>
+              Cancel
+            </button>
+            <button type="submit" form="student-drawer-form" className="primary-button" disabled={saving}>
+              {saving ? "Saving..." : "Save student"}
+            </button>
+          </>
+        }
+      >
+        <form id="student-drawer-form" onSubmit={handleSaveStudent}>
+          {formError && <InlineAlert tone="error">{formError}</InlineAlert>}
+          <Field
+            id="drawer-register-number"
+            label="Register number"
+            value={form.register_number}
+            onChange={(e) => setForm((p) => ({ ...p, register_number: e.target.value }))}
+            placeholder="22CS041"
+            maxLength={30}
+            required
+          />
+          <Field
+            id="drawer-full-name"
+            label="Full name"
+            value={form.full_name}
+            onChange={(e) => setForm((p) => ({ ...p, full_name: e.target.value }))}
+            placeholder="Aanya Rao"
+            maxLength={100}
+            required
+          />
+          <Field
+            id="drawer-email"
+            label="Email"
+            type="email"
+            value={form.email}
+            onChange={(e) => setForm((p) => ({ ...p, email: e.target.value }))}
+            placeholder="aanya.rao@college.edu"
+            maxLength={150}
+          />
+        </form>
+      </Drawer>
+
       <ConfirmDialog
         open={Boolean(resetTarget)}
         title="Reset student password?"
-        message={`Reset the login password for ${getStudentName(
-          resetTarget
-        )} (ID: ${getRecordId(resetTarget)})? Their current login sessions will be invalidated and a new temporary password will be generated.`}
+        message={`Generate a new temporary password for ${getStudentName(resetTarget)}? Current sessions will be invalidated.`}
         confirmLabel="Reset password"
         tone="primary"
-        onConfirm={() => performPasswordReset(resetTarget)}
+        onConfirm={() => performReset(resetTarget)}
         onCancel={() => setResetTarget(null)}
       />
 
       <ConfirmDialog
         open={Boolean(deleteTarget)}
         title="Delete student record?"
-        message={`Delete ${getStudentName(deleteTarget)} (ID: ${getRecordId(
-          deleteTarget
-        )}) and their login account? This cannot be undone.`}
+        message={`Delete ${getStudentName(deleteTarget)} and their account? This cannot be undone.`}
         confirmLabel="Delete student"
         busy={deleting}
         onConfirm={performDelete}
