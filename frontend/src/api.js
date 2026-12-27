@@ -3,6 +3,47 @@
 
 import { API_BASE_URL, TOKEN_KEY } from "./config";
 
+// Track slow requests (>3s) so the UI can calmly report cold starts.
+let slowRequestListeners = new Set();
+let pendingRequests = 0;
+let slowTimerId = null;
+let isSlowServer = false;
+
+function notifySlowListeners(value) {
+  if (isSlowServer === value) return;
+  isSlowServer = value;
+  slowRequestListeners.forEach((fn) => fn(value));
+}
+
+export function subscribeSlowServer(listener) {
+  slowRequestListeners.add(listener);
+  listener(isSlowServer);
+  return () => {
+    slowRequestListeners.delete(listener);
+  };
+}
+
+function beginTrackedRequest() {
+  pendingRequests += 1;
+  if (pendingRequests === 1 && !slowTimerId) {
+    slowTimerId = window.setTimeout(() => {
+      slowTimerId = null;
+      if (pendingRequests > 0) notifySlowListeners(true);
+    }, 3000);
+  }
+}
+
+function endTrackedRequest() {
+  pendingRequests = Math.max(0, pendingRequests - 1);
+  if (pendingRequests === 0) {
+    if (slowTimerId) {
+      window.clearTimeout(slowTimerId);
+      slowTimerId = null;
+    }
+    notifySlowListeners(false);
+  }
+}
+
 async function fetchData(endpoint, options = {}) {
   const token = sessionStorage.getItem(TOKEN_KEY);
 
@@ -12,10 +53,16 @@ async function fetchData(endpoint, options = {}) {
     ...(options.headers || {}),
   };
 
-  const response = await fetch(`${API_BASE_URL}${endpoint}`, {
-    ...options,
-    headers,
-  });
+  beginTrackedRequest();
+  let response;
+  try {
+    response = await fetch(`${API_BASE_URL}${endpoint}`, {
+      ...options,
+      headers,
+    });
+  } finally {
+    endTrackedRequest();
+  }
 
   const responseText = await response.text();
   let data = null;
@@ -34,11 +81,18 @@ async function fetchData(endpoint, options = {}) {
       (typeof data === "string" && data) ||
       `Request failed with status ${response.status}`;
 
-    throw new Error(message);
+    const error = new Error(message);
+    error.status = response.status;
+    throw error;
   }
 
   return data;
 }
+
+export const healthCheck = () =>
+  fetch(`${API_BASE_URL}/health`, { method: "GET" }).catch(() => null);
+
+export const getDashboardSummary = () => get("/dashboard/summary");
 
 const get = (endpoint) => fetchData(endpoint);
 

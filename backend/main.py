@@ -335,3 +335,130 @@ def database_health_check():
             detail="Database connection failed",
 
         )
+
+
+@app.get("/dashboard/summary", dependencies=admin_dependencies)
+def get_dashboard_summary():
+    """Read-only summary powering the staff Today view."""
+    from datetime import timezone
+    from sqlalchemy import text
+    from database import engine
+
+    def iso_utc(value):
+        if value is None:
+            return None
+        return value.replace(tzinfo=timezone.utc).isoformat().replace("+00:00", "Z")
+
+    try:
+        with engine.connect() as connection:
+            db_now = connection.execute(text("SELECT NOW()")).scalar()
+
+            active_rows = connection.execute(
+                text("""
+                    SELECT
+                        ea.attempt_id,
+                        ea.exam_id,
+                        e.exam_name,
+                        e.subject,
+                        ea.student_id,
+                        s.register_number,
+                        s.full_name,
+                        (TIMESTAMP(e.exam_date, e.end_time) - INTERVAL 330 MINUTE) AS ends_at,
+                        (
+                            SELECT COUNT(*)
+                            FROM answers a
+                            WHERE a.attempt_id = ea.attempt_id
+                              AND a.answer_text IS NOT NULL
+                              AND a.answer_text <> ''
+                        ) AS answered_count,
+                        (
+                            SELECT COUNT(*)
+                            FROM questions q
+                            WHERE q.exam_id = ea.exam_id
+                        ) AS total_questions
+                    FROM exam_attempts ea
+                    JOIN exams e ON e.exam_id = ea.exam_id
+                    JOIN students s ON s.student_id = ea.student_id
+                    WHERE ea.status = 'IN_PROGRESS'
+                      AND e.mode = 'ONLINE'
+                      AND (TIMESTAMP(e.exam_date, e.end_time) - INTERVAL 330 MINUTE) > NOW()
+                    ORDER BY ends_at ASC, ea.attempt_id DESC
+                """)
+            ).mappings().all()
+
+            unpublished_rows = connection.execute(
+                text("""
+                    SELECT
+                        e.exam_id,
+                        e.exam_name,
+                        e.subject,
+                        COUNT(ea.attempt_id) AS submitted_count
+                    FROM exams e
+                    JOIN exam_attempts ea ON ea.exam_id = e.exam_id AND ea.status = 'SUBMITTED'
+                    WHERE e.mode = 'ONLINE'
+                      AND COALESCE(e.results_published, 0) = 0
+                    GROUP BY e.exam_id, e.exam_name, e.subject
+                    ORDER BY e.exam_date ASC, e.exam_id DESC
+                """)
+            ).mappings().all()
+
+            unassigned_rows = connection.execute(
+                text("""
+                    SELECT
+                        e.exam_id,
+                        e.exam_name,
+                        e.subject,
+                        COUNT(er.student_id) AS student_count
+                    FROM exams e
+                    JOIN exam_registrations er ON er.exam_id = e.exam_id
+                    LEFT JOIN seating_assignments sa
+                        ON sa.exam_id = er.exam_id
+                       AND sa.student_id = er.student_id
+                    WHERE e.mode = 'OFFLINE'
+                      AND sa.assignment_id IS NULL
+                    GROUP BY e.exam_id, e.exam_name, e.subject
+                    ORDER BY e.exam_date ASC, e.exam_id DESC
+                """)
+            ).mappings().all()
+
+        return {
+            "server_now": iso_utc(db_now),
+            "active_attempts": [
+                {
+                    "attempt_id": row["attempt_id"],
+                    "exam_id": row["exam_id"],
+                    "exam_name": row["exam_name"],
+                    "subject": row["subject"],
+                    "student_id": row["student_id"],
+                    "register_number": row["register_number"],
+                    "full_name": row["full_name"],
+                    "answered_count": int(row["answered_count"] or 0),
+                    "total_questions": int(row["total_questions"] or 0),
+                    "ends_at": iso_utc(row["ends_at"]),
+                }
+                for row in active_rows
+            ],
+            "unpublished_exams": [
+                {
+                    "exam_id": row["exam_id"],
+                    "exam_name": row["exam_name"],
+                    "subject": row["subject"],
+                    "submitted_count": int(row["submitted_count"] or 0),
+                }
+                for row in unpublished_rows
+            ],
+            "unassigned_students": [
+                {
+                    "exam_id": row["exam_id"],
+                    "exam_name": row["exam_name"],
+                    "subject": row["subject"],
+                    "student_count": int(row["student_count"] or 0),
+                }
+                for row in unassigned_rows
+            ],
+        }
+    except SQLAlchemyError:
+        raise HTTPException(
+            status_code=500,
+            detail="Database error while loading dashboard summary",
+        )

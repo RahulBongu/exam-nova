@@ -55,8 +55,17 @@ Design system asset: `assets/12441120833131815398` ("The Living Hall")
 - [x] Rewrote `DESIGN.md` and `PRODUCT.md`
 - [x] Committed Phase 1 on `ui-v2`
 
-## Later phases (after gate)
-- Phase 2: foundation (React Router, TanStack Query, light/dark CSS tokens, split `App.css`, shared UI primitives, lazy JSZip)
+## Phase 2 — foundation (DONE)
+- [x] Added read-only `GET /dashboard/summary` endpoint in `backend/main.py` (ADMIN-only)
+- [x] React Router (`react-router-dom`) with real URLs, role-guarded routes, Permission Denied view, and 404 page
+- [x] TanStack Query (`@tanstack/react-query`) with section-level error isolation, 5s polling for live hall attendance, and targeted invalidation
+- [x] Light and dark CSS variable tokens (`src/styles/tokens.css`) + split the 1,397-line `App.css` into 7 focused files (`tokens.css`, `layout.css`, `primitives.css`, `hall.css`, `exam.css`, `dashboard.css`, `pages.css`)
+- [x] Shared UI primitives in `src/components/ui/`: Button, Field, SelectField, DataTable, Drawer, ConfirmDialog, Toast, Tabs, DelayedSkeleton (150ms delay), EmptyState, CommandPalette (`Ctrl/Cmd+K`), SeatGrid, ThemeToggle
+- [x] Lazy-loaded `JSZip` via dynamic `import("jszip")` in `src/lib/utils.js` (initial JS `132.10 kB` gzipped, under 170 kB budget)
+- [x] SPA fallback rewrites in `frontend/vercel.json`
+- [x] Global offline banner + 3s "Server is waking up" banner (`StatusBanners.jsx`)
+
+## Later phases
 - Phase 3: screens (all staff/student states, exam mode, landing rework)
 - Phase 4: motion and feel
 - Phase 5: prove it (bundle, perf, Lighthouse, contrast, before/after critique)
