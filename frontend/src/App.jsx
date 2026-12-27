@@ -1,5 +1,6 @@
 import { Suspense, lazy, useCallback, useEffect, useMemo, useState } from "react";
 import {
+  Link,
   Navigate,
   NavLink,
   Route,
@@ -26,6 +27,7 @@ import {
 import { getCurrentUser, logoutUser } from "./auth";
 import { queryKeys } from "./lib/queryClient";
 import { getList, getExamId, getExamMode } from "./lib/utils";
+import { ExamNovaLogo } from "./components/ExamNovaLogo";
 import { Icon } from "./components/icons";
 import {
   CommandPalette,
@@ -57,7 +59,10 @@ const importers = {
   passwordChange: () => import("./pages/admin/PasswordChangePage"),
   studentExams: () => import("./pages/student/StudentExaminationsPage"),
   studentExamRun: () => import("./pages/student/StudentOnlineExamPage"),
+  studentDashboard: () => import("./pages/student/StudentDashboardPage"),
   studentResults: () => import("./pages/student/StudentResultsPage"),
+  studentAttendance: () => import("./pages/student/StudentAttendancePage"),
+  studentHistory: () => import("./pages/student/StudentHistoryPage"),
   studentProfile: () => import("./pages/student/StudentProfilePage"),
 };
 
@@ -79,9 +84,12 @@ const AnalyticsPage = lazyNamed("analytics", "AnalyticsPage");
 const AdminManagementPage = lazyNamed("admins", "AdminManagementPage");
 const PasswordChangePage = lazyNamed("passwordChange", "PasswordChangePage");
 
+const StudentDashboardPage = lazyNamed("studentDashboard", "StudentDashboardPage");
 const StudentExaminationsPage = lazyNamed("studentExams", "StudentExaminationsPage");
 const StudentOnlineExamPage = lazyNamed("studentExamRun", "StudentOnlineExamPage");
 const StudentResultsPage = lazyNamed("studentResults", "StudentResultsPage");
+const StudentAttendancePage = lazyNamed("studentAttendance", "StudentAttendancePage");
+const StudentHistoryPage = lazyNamed("studentHistory", "StudentHistoryPage");
 const StudentProfilePage = lazyNamed("studentProfile", "StudentProfilePage");
 
 const ADMIN_NAV = [
@@ -93,9 +101,9 @@ const ADMIN_NAV = [
   { to: "/online-exams", label: "Online papers", icon: "online", group: "Exams", prefetch: "onlineExam" },
   { to: "/rooms", label: "Rooms", icon: "rooms", group: "Exams", prefetch: "rooms" },
   { to: "/seating", label: "Hall map", icon: "seating", group: "Halls", prefetch: "seating" },
-  { to: "/qr-codes", label: "QR cards", icon: "qr", group: "Halls", prefetch: "qrCodes" },
-  { to: "/qr-verification", label: "Scan QR", icon: "scan", group: "Halls", prefetch: "qrVerification" },
   { to: "/attendance", label: "Attendance", icon: "attendance", group: "Halls", prefetch: "attendance" },
+  { to: "/qr/generate", label: "Generate QR", icon: "qr", group: "QR", prefetch: "qrCodes" },
+  { to: "/qr/scan", label: "Scan QR", icon: "scan", group: "QR", prefetch: "qrVerification" },
   { to: "/online-results", label: "Results", icon: "results", group: "Insights", prefetch: "onlineResults" },
   { to: "/analytics", label: "Analytics", icon: "analytics", group: "Insights", prefetch: "analytics" },
 ];
@@ -105,16 +113,39 @@ const GROUP_ICONS = {
   People: "students",
   Exams: "exams",
   Halls: "seating",
+  QR: "qr",
   Insights: "analytics",
+  Overview: "dashboard",
   "My exams": "exams",
-  "My results": "results",
+  "My records": "results",
   Profile: "user",
 };
 
 const STUDENT_NAV = [
+  { to: "/student", label: "Overview", icon: "dashboard", group: "Overview", prefetch: "studentDashboard", end: true },
   { to: "/student/exams", label: "My exams", icon: "exams", group: "My exams", prefetch: "studentExams" },
-  { to: "/student/results", label: "My results", icon: "results", group: "My results", prefetch: "studentResults" },
+  { to: "/student/results", label: "My results", icon: "results", group: "My records", prefetch: "studentResults" },
+  { to: "/student/attendance", label: "My attendance", icon: "attendance", group: "My records", prefetch: "studentAttendance" },
+  { to: "/student/history", label: "Exam history", icon: "calendar", group: "My records", prefetch: "studentHistory" },
   { to: "/student/profile", label: "Profile", icon: "user", group: "Profile", prefetch: "studentProfile" },
+];
+
+const ADMIN_RESTRICTED_PATHS = [
+  "/students",
+  "/students/*",
+  "/registrations",
+  "/admins",
+  "/exams",
+  "/rooms",
+  "/seating",
+  "/attendance",
+  "/qr",
+  "/qr/*",
+  "/qr-codes",
+  "/qr-verification",
+  "/online-exams",
+  "/online-results",
+  "/analytics",
 ];
 
 function formatRoleLabel(role) {
@@ -145,12 +176,15 @@ function prefetchRoute(key) {
   }
 }
 
-function PermissionDenied({ roleNeeded = "Super admin" }) {
+function PermissionDenied({ roleNeeded = "Super admin", homePath = "/" }) {
   return (
     <section className="page-placeholder glass-card" role="alert">
       <Icon name="admin" size={28} />
       <h2>Permission denied</h2>
       <p>This area requires {roleNeeded} access. Contact the examination controller if you need permission.</p>
+      <Link to={homePath} className="secondary-button small-button" style={{ marginTop: 12 }} viewTransition>
+        Return home
+      </Link>
     </section>
   );
 }
@@ -215,9 +249,12 @@ function AppShell({
   }, [groups, location.pathname]);
 
   const pageTitle = titleForPath(location.pathname, navItems);
-  const homePath = isAdminRole(currentUser) ? "/" : "/student/exams";
-  const isToday = location.pathname === "/";
+  const homePath = isAdminRole(currentUser) ? "/" : "/student";
+  const hasCustomHeader = location.pathname === "/" || location.pathname === "/student";
   const roleLabel = formatRoleLabel(currentUser?.role);
+  const showMoreInBottomBar = groups.length > 5;
+  const bottomGroups = showMoreInBottomBar ? groups.slice(0, 4) : groups;
+  const mobileNavCount = showMoreInBottomBar ? 5 : Math.max(1, bottomGroups.length);
 
   return (
     <>
@@ -230,7 +267,7 @@ function AppShell({
         {/* Floating thin frosted icon rail (desktop) */}
         <aside className="icon-rail" aria-label="Primary groups">
           <NavLink to={homePath} className="rail-brand-mark" aria-label="ExamNova home" viewTransition>
-            E
+            <ExamNovaLogo size={40} />
           </NavLink>
           {groups.map((group) => {
             const first = group.items[0];
@@ -260,7 +297,9 @@ function AppShell({
         <div className="main-content">
           <header className="topbar">
             <NavLink to={homePath} className="topbar-brand" viewTransition>
-              <span className="topbar-brand-mobile-mark" aria-hidden="true">E</span>
+              <span className="topbar-brand-mobile-mark" aria-hidden="true">
+                <ExamNovaLogo size={34} />
+              </span>
               <span>ExamNova</span>
             </NavLink>
 
@@ -347,7 +386,7 @@ function AppShell({
             </nav>
           )}
 
-          {!isToday && (
+          {!hasCustomHeader && (
             <div className="page-head-block">
               <h1 className="page-title-xl">{pageTitle}</h1>
             </div>
@@ -365,8 +404,12 @@ function AppShell({
           </footer>
         </div>
 
-        <nav className="mobile-bottom-nav" aria-label="Quick navigation">
-          {groups.slice(0, 5).map((group) => {
+        <nav
+          className="mobile-bottom-nav"
+          aria-label="Quick navigation"
+          style={{ "--mobile-nav-count": mobileNavCount }}
+        >
+          {bottomGroups.map((group) => {
             const first = group.items[0];
             const isActive = activeGroup?.name === group.name;
             return (
@@ -383,6 +426,21 @@ function AppShell({
               </NavLink>
             );
           })}
+          {showMoreInBottomBar && (
+            <button
+              type="button"
+              className={`mobile-nav-item${
+                activeGroup && !bottomGroups.some((g) => g.name === activeGroup.name)
+                  ? " active"
+                  : ""
+              }`}
+              onClick={() => setMoreOpen(true)}
+              aria-label="More navigation sections"
+            >
+              <Icon name="more" size={18} />
+              <span>More</span>
+            </button>
+          )}
         </nav>
 
         <Drawer
@@ -573,6 +631,7 @@ function AdminWorkspace({ currentUser, onLogout }) {
       const result = await generateQrCodes(Number(effectiveQrExamId));
       const generated = getList(result, ["qr_codes", "data"]);
       setQrCodes(generated);
+      queryClient.invalidateQueries({ queryKey: queryKeys.qrCodes(String(effectiveQrExamId)) });
       const msg = result.message ?? `${generated.length} QR hall cards generated.`;
       setQrMessage(msg);
       pushToast(msg, "success");
@@ -712,7 +771,7 @@ function AdminWorkspace({ currentUser, onLogout }) {
             }
           />
           <Route
-            path="/qr-codes"
+            path="/qr/generate"
             element={
               <QrCodesPage
                 exams={exams}
@@ -733,9 +792,24 @@ function AdminWorkspace({ currentUser, onLogout }) {
             }
           />
           <Route
-            path="/qr-verification"
-            element={<QrVerificationPage students={students} exams={exams} />}
+            path="/qr/scan"
+            element={
+              <QrVerificationPage
+                students={students}
+                exams={exams}
+                onAttendanceUpdated={() => {
+                  queryClient.invalidateQueries({ queryKey: queryKeys.attendance() });
+                  queryClient.invalidateQueries({ queryKey: queryKeys.summary });
+                }}
+              />
+            }
           />
+          <Route path="/qr" element={<Navigate to="/qr/generate" replace />} />
+          <Route path="/qr-codes" element={<Navigate to="/qr/generate" replace />} />
+          <Route path="/qr-verification" element={<Navigate to="/qr/scan" replace />} />
+          <Route path="/login" element={<Navigate to="/" replace />} />
+          <Route path="/admin/login" element={<Navigate to="/" replace />} />
+          <Route path="/student/login" element={<Navigate to="/" replace />} />
           <Route
             path="/attendance"
             element={
@@ -773,7 +847,7 @@ function AdminWorkspace({ currentUser, onLogout }) {
               currentUser?.role === "SUPER_ADMIN" ? (
                 <AdminManagementPage />
               ) : (
-                <PermissionDenied roleNeeded="Super admin" />
+                <PermissionDenied roleNeeded="Super admin" homePath="/" />
               )
             }
           />
@@ -827,7 +901,15 @@ function StudentWorkspace({ currentUser, onLogout }) {
       onLogout={onLogout}
     >
       <Routes>
-        <Route path="/" element={<Navigate to="/student/exams" replace />} />
+        <Route path="/" element={<Navigate to="/student" replace />} />
+        <Route path="/login" element={<Navigate to="/student" replace />} />
+        <Route path="/admin/login" element={<Navigate to="/student" replace />} />
+        <Route path="/student/login" element={<Navigate to="/student" replace />} />
+        <Route path="/student/dashboard" element={<Navigate to="/student" replace />} />
+        <Route
+          path="/student"
+          element={<StudentDashboardPage currentUser={currentUser} />}
+        />
         <Route
           path="/student/exams"
           element={
@@ -842,8 +924,17 @@ function StudentWorkspace({ currentUser, onLogout }) {
           }
         />
         <Route path="/student/results" element={<StudentResultsPage />} />
+        <Route path="/student/attendance" element={<StudentAttendancePage />} />
+        <Route path="/student/history" element={<StudentHistoryPage />} />
         <Route path="/student/profile" element={<StudentProfilePage />} />
-        <Route path="*" element={<NotFoundPage homePath="/student/exams" />} />
+        {ADMIN_RESTRICTED_PATHS.map((restrictedPath) => (
+          <Route
+            key={restrictedPath}
+            path={restrictedPath}
+            element={<PermissionDenied roleNeeded="Administrator" homePath="/student" />}
+          />
+        ))}
+        <Route path="*" element={<NotFoundPage homePath="/student" />} />
       </Routes>
     </AppShell>
   );
@@ -881,7 +972,9 @@ export default function App() {
     setCurrentUser(user);
     setSessionError("");
     if (user?.role === "STUDENT") {
-      navigate("/student/exams", { replace: true });
+      navigate("/student", { replace: true });
+    } else {
+      navigate("/", { replace: true });
     }
   }
 
@@ -890,10 +983,11 @@ export default function App() {
   }
 
   function handleLogout() {
+    const wasStudent = currentUser?.role === "STUDENT";
     logoutUser();
     queryClient.clear();
     setCurrentUser(null);
-    navigate("/", { replace: true });
+    navigate(wasStudent ? "/student/login" : "/admin/login", { replace: true });
   }
 
   return (
@@ -902,7 +996,9 @@ export default function App() {
       {authLoading ? (
         <div className="login-page">
           <div className="auth-loading" role="status">
-            <span className="brand-mark">E</span>
+            <span className="brand-mark">
+              <ExamNovaLogo size={44} />
+            </span>
             <p>Checking session</p>
           </div>
         </div>
@@ -913,7 +1009,14 @@ export default function App() {
               {sessionError}
             </div>
           )}
-          <Login onLoginSuccess={handleLoginSuccess} />
+          <Routes>
+            <Route path="/" element={<Login key="chooser" portal={null} onLoginSuccess={handleLoginSuccess} />} />
+            <Route path="/login" element={<Login key="chooser" portal={null} onLoginSuccess={handleLoginSuccess} />} />
+            <Route path="/admin/login" element={<Login key="admin" portal="admin" onLoginSuccess={handleLoginSuccess} />} />
+            <Route path="/student/login" element={<Login key="student" portal="student" onLoginSuccess={handleLoginSuccess} />} />
+            <Route path="/student/*" element={<Navigate to="/student/login" replace />} />
+            <Route path="*" element={<Navigate to="/admin/login" replace />} />
+          </Routes>
         </>
       ) : passwordChangeRequired(currentUser) ? (
         <Suspense fallback={<DelayedSkeleton rows={4} delayMs={150} label="Opening account" />}>

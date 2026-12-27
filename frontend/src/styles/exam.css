@@ -305,6 +305,133 @@
   display: none;
 }
 
+/* Calm matte local webcam face monitor inside exam sidebar */
+.exam-proctor-card {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--exam-rule);
+}
+
+.exam-proctor-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.exam-proctor-count {
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  background: var(--exam-alt);
+  border: 1px solid var(--exam-rule-strong);
+  color: var(--ink-2);
+}
+
+.exam-proctor-count.has-warnings {
+  background: #ffefc4;
+  border-color: #d9a441;
+  color: #5f3400;
+}
+
+.exam-proctor-video-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #0f1315;
+  border: 1px solid var(--exam-rule-strong);
+}
+
+.exam-proctor-video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scaleX(-1);
+  display: block;
+}
+
+.exam-proctor-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: rgba(15, 19, 21, 0.88);
+  color: #e4ebe7;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 8px;
+  text-align: center;
+}
+
+.exam-proctor-status {
+  margin: 8px 0 0;
+  padding: 7px 10px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  border: 1px solid transparent;
+}
+
+.exam-proctor-status--ok {
+  background: var(--exam-alt);
+  color: var(--accent-text);
+  border-color: var(--exam-rule);
+}
+
+.exam-proctor-status--warn {
+  background: #ffefc4;
+  color: #5f3400;
+  border-color: #d9a441;
+}
+
+.exam-proctor-status--alert {
+  background: #fde8e6;
+  color: #8c1d18;
+  border-color: #d9827b;
+}
+
+.exam-proctor-privacy {
+  margin: 8px 0 0;
+  font-size: 11px;
+  color: var(--muted);
+  line-height: 1.4;
+}
+
+.exam-proctor-banner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 10px 24px;
+  background: #fde8e6;
+  border-bottom: 1px solid #d9827b;
+  color: #8c1d18;
+  font-size: 13.5px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.exam-proctor-banner button {
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid #8c1d18;
+  background: #ffffff;
+  color: #8c1d18;
+  font-size: 12px;
+  font-weight: 700;
+}
+
 @media (max-width: 900px) {
   .exam-header {
     padding: 10px 14px;

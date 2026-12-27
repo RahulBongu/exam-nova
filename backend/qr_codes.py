@@ -4,7 +4,7 @@ import hashlib
 import re
 import secrets
 import zipfile
-from datetime import datetime
+from datetime import datetime, timezone
 from io import BytesIO
 
 import qrcode
@@ -20,6 +20,7 @@ router = APIRouter(prefix="/qr", tags=["QR Codes"])
 
 class QRVerifyRequest(BaseModel):
     token: str
+    exam_id: int | None = None
 
 
 def hash_token(token: str) -> str:
@@ -376,8 +377,9 @@ def verify_qr_code(
                 )
 
             expires_at = credential["expires_at"]
+            now_utc = datetime.now(timezone.utc).replace(tzinfo=None)
 
-            if expires_at is not None and expires_at <= datetime.now():
+            if expires_at is not None and expires_at <= now_utc:
                 raise HTTPException(
                     status_code=401,
                     detail="This QR code has expired."
@@ -385,6 +387,12 @@ def verify_qr_code(
 
             exam_id = credential["exam_id"]
             student_id = credential["student_id"]
+
+            if request.exam_id is not None and int(exam_id) != int(request.exam_id):
+                raise HTTPException(
+                    status_code=400,
+                    detail="This QR code belongs to a different examination."
+                )
 
             attendance_result = connection.execute(
                 text("""

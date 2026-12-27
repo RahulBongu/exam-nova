@@ -90,17 +90,11 @@
         font-size: 20px;
       }
 
-      .brand-mark {
+      .brand-mark-svg {
+        display: block;
         width: 34px;
         height: 34px;
-        border-radius: 11px;
-        background: var(--neon);
-        border: 1.5px solid var(--ink);
-        color: var(--ink);
-        display: grid;
-        place-items: center;
-        font-size: 18px;
-        font-weight: 700;
+        flex-shrink: 0;
       }
 
       .cta-btn {
@@ -264,7 +258,13 @@
     <div class="wrap">
       <header class="site-header">
         <a href="/" class="brand display">
-          <span class="brand-mark" aria-hidden="true">E</span>
+          <svg class="brand-mark-svg" width="34" height="34" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+            <rect x="1.5" y="1.5" width="37" height="37" rx="10.5" fill="#C6F432" stroke="#0F1315" stroke-width="2.5"/>
+            <rect x="9.5" y="10" width="16.5" height="3.8" rx="1.9" fill="#0F1315"/>
+            <rect x="9.5" y="17.8" width="11" height="3.8" rx="1.9" fill="#0F1315"/>
+            <rect x="9.5" y="25.6" width="7.2" height="3.8" rx="1.9" fill="#0F1315"/>
+            <path d="M20.4 25.2L24.5 29.4L31.4 18" stroke="#0F1315" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
           <span>ExamNova</span>
         </a>
         <a href="/" class="cta-btn">Open register</a>
