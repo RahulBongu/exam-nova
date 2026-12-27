@@ -1,48 +1,41 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { getDashboardSummary } from "../../api";
+import { getDashboardInsights, getDashboardSummary } from "../../api";
 import { queryKeys } from "../../lib/queryClient";
 import {
   formatDate,
   formatTime,
   getExamId,
+  getExamMode,
   getExamName,
   getRecordId,
   getRoomName,
   getStudentName,
 } from "../../lib/utils";
 import { DelayedSkeleton, EmptyState, InlineAlert, SeatGrid } from "../../components/ui";
+import {
+  AttendanceGaugeChart,
+  WeeklyAttendanceChart,
+} from "../../components/charts/TodayCharts";
 
-function istStartUtcMs(exam) {
-  if (!exam?.exam_date || !exam?.start_time) return null;
-  const dateStr = String(exam.exam_date).slice(0, 10);
-  const timeStr =
-    typeof exam.start_time === "string"
-      ? exam.start_time.slice(0, 8).padEnd(8, ":00")
-      : formatTime(exam.start_time) + ":00";
-  const parsed = Date.parse(`${dateStr}T${timeStr}+05:30`);
-  return Number.isFinite(parsed) ? parsed : null;
+function BarcodeTicks({ ratio = 0, tone = "lime" }) {
+  const safe = Math.max(0, Math.min(1, Number.isFinite(ratio) ? ratio : 0));
+  const filled = Math.round(safe * 24);
+  return (
+    <div className={`kpi-ticks kpi-ticks--${tone}`} aria-hidden="true">
+      {Array.from({ length: 24 }, (_, idx) => (
+        <span key={idx} className={idx < filled ? "on" : undefined} />
+      ))}
+    </div>
+  );
 }
 
-function istEndUtcMs(exam) {
-  if (!exam?.exam_date || !exam?.end_time) return null;
-  const dateStr = String(exam.exam_date).slice(0, 10);
-  const timeStr =
-    typeof exam.end_time === "string"
-      ? exam.end_time.slice(0, 8).padEnd(8, ":00")
-      : formatTime(exam.end_time) + ":00";
-  const parsed = Date.parse(`${dateStr}T${timeStr}+05:30`);
-  return Number.isFinite(parsed) ? parsed : null;
-}
-
-function formatClock(totalSeconds) {
-  const safe = Math.max(0, Math.floor(totalSeconds));
-  const h = Math.floor(safe / 3600);
-  const m = Math.floor((safe % 3600) / 60);
-  const s = safe % 60;
-  const pad = (n) => String(n).padStart(2, "0");
-  return `${pad(h)}:${pad(m)}:${pad(s)}`;
+function formatModeLabel(mode) {
+  const upper = String(mode || "").toUpperCase();
+  if (upper === "ONLINE") return "Online";
+  if (upper === "OFFLINE") return "Offline";
+  return mode || "Exam";
 }
 
 export function DashboardPage({
@@ -54,9 +47,14 @@ export function DashboardPage({
 }) {
   const { exams = [], rooms = [], assignments = [], attendance = [], students = [] } = data;
   const [selectedRoomId, setSelectedRoomId] = useState("");
-  const [nowMs, setNowMs] = useState(() => Date.now());
   const prevPresentKeysRef = useRef(new Set());
   const [arrivedKeys, setArrivedKeys] = useState(new Set());
+
+  const insightsQuery = useQuery({
+    queryKey: queryKeys.insights,
+    queryFn: () => getDashboardInsights(40),
+    refetchInterval: 15_000,
+  });
 
   const summaryQuery = useQuery({
     queryKey: queryKeys.summary,
@@ -64,42 +62,7 @@ export function DashboardPage({
     refetchInterval: 5000,
   });
 
-  useEffect(() => {
-    const timer = window.setInterval(() => setNowMs(Date.now()), 1000);
-    return () => window.clearInterval(timer);
-  }, []);
-
-  const serverOffsetMs = useMemo(() => {
-    const parsed = Date.parse(summaryQuery.data?.server_now || "");
-    return Number.isFinite(parsed) ? parsed - nowMs : 0;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [summaryQuery.data?.server_now]);
-
-  const effectiveNow = nowMs + serverOffsetMs;
-
-  // Pick the nearest live or upcoming exam.
-  const nextExamInfo = useMemo(() => {
-    const candidates = exams
-      .map((exam) => {
-        const start = istStartUtcMs(exam);
-        const end = istEndUtcMs(exam);
-        return { exam, start, end };
-      })
-      .filter((entry) => entry.start && entry.end && entry.end > effectiveNow)
-      .sort((a, b) => a.start - b.start);
-
-    const pick = candidates[0];
-    if (!pick) return null;
-    const isLive = pick.start <= effectiveNow && effectiveNow < pick.end;
-    const target = isLive ? pick.end : pick.start;
-    return {
-      exam: pick.exam,
-      isLive,
-      seconds: Math.max(0, Math.floor((target - effectiveNow) / 1000)),
-    };
-  }, [exams, effectiveNow]);
-
-  // Default to the first room that actually has assigned seats for this exam.
+  // Default to the first room with assigned seats for the active offline exam.
   const activeRoom =
     rooms.find((r) => String(r.room_id ?? r.id) === String(selectedRoomId)) ||
     rooms.find((r) =>
@@ -127,7 +90,6 @@ export function DashboardPage({
     const roomAssignments = assignments.filter(
       (a) => Number(a.room_id) === activeRoomId
     );
-
     const result = [];
     for (let i = 0; i < roomCapacity; i++) {
       const num = i + 1;
@@ -160,7 +122,7 @@ export function DashboardPage({
     return result;
   }, [activeRoom, roomCapacity, assignments, activeRoomId, students, presentStudentIds, arrivedKeys]);
 
-  // Trigger a soft one-shot arrival pulse when a seat flips to present via polling.
+  // One-shot pulse when a seat switches to present via polling.
   useEffect(() => {
     const nowPresent = new Set(
       seats.filter((s) => s.state === "present").map((s) => s.key)
@@ -185,230 +147,352 @@ export function DashboardPage({
     return undefined;
   }, [seats]);
 
-  const presentCount = seats.filter((s) => s.state === "present").length;
-  const assignedCount = seats.filter((s) => s.state === "assigned").length;
+  const presentSeatCount = seats.filter((s) => s.state === "present").length;
+  const assignedSeatCount = seats.filter((s) => s.state === "assigned").length;
+  const emptySeatCount = Math.max(0, roomCapacity - presentSeatCount - assignedSeatCount);
 
-  const activeAttempts = summaryQuery.data?.active_attempts || [];
-  const unpublishedExams = summaryQuery.data?.unpublished_exams || [];
-  const unassignedGroups = summaryQuery.data?.unassigned_students || [];
-  const unassignedTotal = unassignedGroups.reduce((s, g) => s + Number(g.student_count || 0), 0);
-
-  if (loading) {
+  if (loading && !insightsQuery.data) {
     return <DelayedSkeleton rows={6} delayMs={150} label="Loading today view" />;
   }
 
+  const insights = insightsQuery.data || null;
+  const pt = insights?.present_today || { present: 0, expected: 0, qr_count: 0, manual_count: 0, remaining: 0, rate: null, delta_pct: null };
+  const pr = insights?.pass_rate || { passed: 0, total: 0, rate: null, delta_pct: null };
+  const st = insights?.seating || { assigned: 0, expected: 0, unassigned: 0, total_seats: 0, rate: null };
+  const weekly = insights?.weekly_attendance || [];
+  const trend = insights?.attendance_trend || { points: [], is_fallback_date: false, date: null };
+  const nextExamsList = insights?.next_exams || exams.slice(0, 3);
+  const attention = insights?.attention || {
+    unpublished_results: summaryQuery.data?.unpublished_exams?.length || 0,
+    unassigned_students: (summaryQuery.data?.unassigned_students || []).reduce(
+      (sum, g) => sum + Number(g.student_count || 0),
+      0
+    ),
+    missing_qr_cards: 0,
+  };
+  const activeAttemptsCount = summaryQuery.data?.active_attempts?.length || 0;
+
+  const peakBar = weekly.reduce(
+    (best, row) => (!best || Number(row.rate) > Number(best.rate) ? row : best),
+    null
+  );
+
   return (
-    <div className="today-layout">
-      <section className="hall-canvas" aria-label="Live hall attendance map">
-        <div className="hall-canvas-head">
-          <div>
-            <h2>{activeRoom ? getRoomName(activeRoom) : "No hall configured"}</h2>
-            <span className="sheet-meta">
-              {selectedSeatingExamId
-                ? `Attendance map for ${getExamName(
-                    offlineExams.find((e) => String(getExamId(e)) === String(selectedSeatingExamId))
-                  )}`
-                : "Add a room and offline exam to display seating"}
-            </span>
-          </div>
-          {activeRoom && (
-            <span className="hall-tally">
-              {presentCount} of {roomCapacity} present
-            </span>
-          )}
+    <div>
+      <div className="page-head-block">
+        <div>
+          <h1 className="page-title-xl">Today</h1>
+          <p className="page-subtitle">
+            {rooms.length > 0
+              ? `Live session overview across ${rooms.length} ${rooms.length === 1 ? "hall" : "halls"}`
+              : "Examination office overview"}
+          </p>
         </div>
+        <div className="button-row">
+          <span className="live-indicator" title="Attendance polls every 5 seconds">
+            <span className="live-dot" aria-hidden="true" />
+            Live · Asia/Kolkata
+          </span>
+        </div>
+      </div>
 
-        {(rooms.length > 1 || offlineExams.length > 1) && (
-          <div className="today-hall-tabs">
-            {offlineExams.length > 1 && (
-              <select
-                className="filter-select"
-                aria-label="Offline exam"
-                value={selectedSeatingExamId}
-                onChange={(e) => onSelectSeatingExam?.(e.target.value)}
-              >
-                {offlineExams.map((exam) => (
-                  <option key={getExamId(exam)} value={String(getExamId(exam))}>
-                    {getExamName(exam)}
-                  </option>
-                ))}
-              </select>
-            )}
-            {rooms.length > 1 && (
-              <div className="chip-row" role="group" aria-label="Choose hall">
-                {rooms.map((room) => {
-                  const id = String(room.room_id ?? room.id);
-                  const active = activeRoomId === Number(id);
-                  return (
-                    <button
-                      key={id}
-                      type="button"
-                      className={`chip${active ? " active" : ""}`}
-                      aria-pressed={active}
-                      onClick={() => setSelectedRoomId(id)}
-                    >
-                      {getRoomName(room)}
-                    </button>
-                  );
-                })}
-              </div>
+      {insightsQuery.isError && (
+        <InlineAlert tone="warning">
+          Dashboard insights could not refresh right now. Hall seating and live attendance remain active.
+        </InlineAlert>
+      )}
+
+      {/* Row 1: 3 Pastel Glass KPI cards with real DB metrics & barcode tick sparklines */}
+      <section className="today-v4-kpi-grid" aria-label="Key metrics">
+        <article className="glass-card glass-card--lime">
+          <div className="kpi-card-top">
+            <span className="kpi-card-label">Present today</span>
+            {pt.delta_pct !== null && pt.delta_pct !== undefined && (
+              <span className="delta-pill">
+                {pt.delta_pct >= 0 ? `↗ +${pt.delta_pct}%` : `↘ ${pt.delta_pct}%`}
+              </span>
             )}
           </div>
-        )}
+          <p className="kpi-card-value">
+            {pt.expected > 0 ? `${pt.present} / ${pt.expected}` : `${pt.present}`}
+          </p>
+          <p className="kpi-card-sub">
+            {pt.rate !== null && pt.rate !== undefined
+              ? `${pt.rate}% checked in${pt.previous_date ? ` vs ${pt.previous_date}` : ""}`
+              : "No exams registered for today"}
+          </p>
+          <BarcodeTicks ratio={pt.expected > 0 ? pt.present / pt.expected : 0} tone="lime" />
+        </article>
 
-        {seats.length > 0 ? (
-          <>
-            <SeatGrid
-              seats={seats}
-              columns={Math.min(6, Math.max(4, Math.ceil(Math.sqrt(roomCapacity))))}
-              showDesk
-              ariaLabel={`${getRoomName(activeRoom)} attendance seat map`}
-            />
-            <div className="hall-legend" aria-label="Seat legend">
-              <span className="legend-item">
-                <span className="legend-swatch legend-swatch--present" aria-hidden="true" />
-                Present ({presentCount})
-              </span>
-              <span className="legend-item">
-                <span className="legend-swatch legend-swatch--assigned" aria-hidden="true" />
-                Assigned ({assignedCount})
-              </span>
-              <span className="legend-item">
-                <span className="legend-swatch" aria-hidden="true" />
-                Empty ({Math.max(0, roomCapacity - presentCount - assignedCount)})
-              </span>
-            </div>
-          </>
-        ) : (
-          <EmptyState
-            icon="rooms"
-            title="No hall map yet"
-            message="Create a room and generate seating for an offline exam to watch live attendance fill the hall."
-            action={
-              <Link to="/rooms" className="primary-button small-button">
-                Add room
-              </Link>
-            }
-          />
-        )}
+        <article className="glass-card glass-card--orange">
+          <div className="kpi-card-top">
+            <span className="kpi-card-label">Pass rate</span>
+            <span className="delta-pill">
+              {pr.total > 0 ? `${pr.passed} / ${pr.total}` : "No attempts"}
+            </span>
+          </div>
+          <p className="kpi-card-value">
+            {pr.rate !== null && pr.rate !== undefined ? `${pr.rate}%` : "—"}
+          </p>
+          <p className="kpi-card-sub">
+            {pr.total > 0
+              ? `Submitted online attempts passed${pr.delta_pct !== null && pr.delta_pct !== undefined ? ` (${pr.delta_pct >= 0 ? "+" : ""}${pr.delta_pct}% vs prior day)` : ""}`
+              : "Awaiting submitted online papers"}
+          </p>
+          <BarcodeTicks ratio={pr.rate !== null && pr.rate !== undefined ? pr.rate / 100 : 0} tone="orange" />
+        </article>
+
+        <article className="glass-card glass-card--blue">
+          <div className="kpi-card-top">
+            <span className="kpi-card-label">Seats assigned</span>
+            <span className="delta-pill">
+              {st.rate !== null && st.rate !== undefined ? `${st.rate}%` : "—"}
+            </span>
+          </div>
+          <p className="kpi-card-value">
+            {st.expected > 0 ? `${st.assigned} / ${st.expected}` : `${st.assigned}`}
+          </p>
+          <p className="kpi-card-sub">
+            {st.expected > 0
+              ? `${st.unassigned} ${st.unassigned === 1 ? "candidate" : "candidates"} awaiting allocation`
+              : `${st.total_seats} seats configured across rooms`}
+          </p>
+          <BarcodeTicks ratio={st.expected > 0 ? st.assigned / st.expected : 0} tone="blue" />
+        </article>
       </section>
 
-      <aside className="today-rail" aria-label="Today summary">
-        <section className="today-section">
-          {nextExamInfo ? (
-            <>
-              <p className="today-label">
-                {nextExamInfo.isLive ? "Ends in" : "Starts in"}
-              </p>
-              <p className="today-countdown" aria-live="off">
-                {formatClock(nextExamInfo.seconds)}
-              </p>
-              <h3 className="today-exam-title">{getExamName(nextExamInfo.exam)}</h3>
-              <p className="today-exam-detail">
-                {nextExamInfo.exam.subject || "Examination"} on {formatDate(nextExamInfo.exam.exam_date)} at {formatTime(nextExamInfo.exam.start_time)}
-              </p>
-              <Link
-                to={String(nextExamInfo.exam.mode).toUpperCase() === "OFFLINE" ? "/seating" : "/online-exams"}
-                className="primary-button"
-              >
-                {String(nextExamInfo.exam.mode).toUpperCase() === "OFFLINE"
-                  ? "Open hall map"
-                  : "Open online paper"}
-              </Link>
-            </>
-          ) : (
-            <>
-              <p className="today-label">Next examination</p>
-              <h3 className="today-exam-title">No upcoming exam</h3>
-              <p className="today-exam-detail">Schedule an offline or online paper to start the countdown.</p>
-              <Link to="/exams" className="primary-button small-button">
-                Schedule exam
-              </Link>
-            </>
-          )}
-        </section>
-
-        <section className="today-section">
-          <div className="today-section-head">
-            <h3>Needs your attention</h3>
-          </div>
-          {summaryQuery.isError ? (
-            <InlineAlert tone="warning">
-              Attention summary could not refresh right now.
-            </InlineAlert>
-          ) : unpublishedExams.length === 0 && unassignedTotal === 0 ? (
-            <p className="today-exam-detail" style={{ marginBottom: 0 }}>
-              All submitted results are published and registered offline candidates have seats.
-            </p>
-          ) : (
+      {/* Row 2: A-style striped Weekly attendance + C-style hatched Attendance gauge */}
+      <section className="today-v4-mid-grid" aria-label="Attendance analytics">
+        <article className="glass-card">
+          <div className="today-card-head">
             <div>
-              {unpublishedExams.length > 0 && (
-                <div className="today-ruled-row">
-                  <div>
-                    <strong>Unpublished results</strong>
-                    <span>{unpublishedExams.length} {unpublishedExams.length === 1 ? "exam" : "exams"} ready to review</span>
-                  </div>
-                  <Link to="/online-results" className="btn-link">
-                    Review
-                  </Link>
-                </div>
+              <h2>Weekly attendance</h2>
+              <p>Check-in rate across recent exam days</p>
+            </div>
+            {peakBar && (
+              <span className="peak-badge">
+                Peak {peakBar.short_label} {Math.round(Number(peakBar.rate))}%
+              </span>
+            )}
+          </div>
+          <WeeklyAttendanceChart items={weekly} />
+        </article>
+
+        <article className="glass-card">
+          <div className="today-card-head">
+            <div>
+              <h2>Attendance gauge</h2>
+              <p>
+                {trend.is_fallback_date
+                  ? `Latest check-in curve (${trend.date})`
+                  : "Cumulative check-in curve today"}
+              </p>
+            </div>
+          </div>
+          <AttendanceGaugeChart
+            points={trend.points}
+            qrCount={pt.qr_count}
+            manualCount={pt.manual_count}
+            remaining={pt.remaining}
+            isFallbackDate={trend.is_fallback_date}
+            trendDate={trend.date}
+          />
+        </article>
+      </section>
+
+      {/* Row 3: Circular mono neon hall grid (no ticks) + Next exams + Needs your attention */}
+      <section className="today-v4-low-grid" aria-label="Hall status and upcoming work">
+        <article className="glass-card">
+          <div className="today-card-head">
+            <div>
+              <h2>{activeRoom ? `${getRoomName(activeRoom)} seat grid` : "Hall seat grid"}</h2>
+              <p>
+                {activeRoom
+                  ? `${presentSeatCount} present, ${assignedSeatCount} assigned, ${emptySeatCount} empty`
+                  : "Add a room and offline exam to display seating"}
+              </p>
+            </div>
+            <Link to="/seating" className="today-pill-tag today-pill-tag--lime">
+              Open hall
+            </Link>
+          </div>
+
+          {(rooms.length > 1 || offlineExams.length > 1) && (
+            <div className="today-hall-tabs">
+              {offlineExams.length > 1 && (
+                <select
+                  className="filter-select"
+                  style={{ minHeight: 32, fontSize: 12.5, padding: "4px 10px" }}
+                  aria-label="Offline exam"
+                  value={selectedSeatingExamId}
+                  onChange={(e) => onSelectSeatingExam?.(e.target.value)}
+                >
+                  {offlineExams.map((exam) => (
+                    <option key={getExamId(exam)} value={String(getExamId(exam))}>
+                      {getExamName(exam)}
+                    </option>
+                  ))}
+                </select>
               )}
-              {unassignedTotal > 0 && (
-                <div className="today-ruled-row">
-                  <div>
-                    <strong>Students without assigned seats</strong>
-                    <span>{unassignedTotal} {unassignedTotal === 1 ? "student" : "students"} across {unassignedGroups.length} {unassignedGroups.length === 1 ? "exam" : "exams"}</span>
-                  </div>
-                  <Link to="/seating" className="btn-link">
-                    Assign
-                  </Link>
+              {rooms.length > 1 && (
+                <div className="chip-row" role="group" aria-label="Select hall">
+                  {rooms.slice(0, 4).map((room) => {
+                    const id = String(room.room_id ?? room.id);
+                    const active = activeRoomId === Number(id);
+                    return (
+                      <button
+                        key={id}
+                        type="button"
+                        className={`chip${active ? " active" : ""}`}
+                        style={{ minHeight: 28, padding: "0 10px", fontSize: 12 }}
+                        aria-pressed={active}
+                        onClick={() => setSelectedRoomId(id)}
+                      >
+                        {getRoomName(room).replace(/^\[Demo\]\s*/i, "")}
+                      </button>
+                    );
+                  })}
                 </div>
               )}
             </div>
           )}
-        </section>
 
-        <section className="today-section">
-          <div className="today-section-head">
-            <h3>Online attempts in progress</h3>
-            <span>{activeAttempts.length} active</span>
-          </div>
-          {summaryQuery.isError ? (
-            <InlineAlert tone="warning">Could not load active attempts.</InlineAlert>
-          ) : activeAttempts.length === 0 ? (
-            <p className="today-exam-detail" style={{ marginBottom: 0 }}>
-              No students are actively taking an online paper right now.
-            </p>
+          {seats.length > 0 ? (
+            <>
+              <SeatGrid
+                seats={seats}
+                compact
+                columns={Math.min(6, Math.max(5, Math.ceil(Math.sqrt(roomCapacity))))}
+                showDesk
+                ariaLabel={`${getRoomName(activeRoom)} circular seat grid`}
+              />
+              <div className="hall-legend" aria-label="Seat legend">
+                <span className="legend-item">
+                  <span className="legend-swatch legend-swatch--present" aria-hidden="true" />
+                  Present
+                </span>
+                <span className="legend-item">
+                  <span className="legend-swatch legend-swatch--assigned" aria-hidden="true" />
+                  Assigned
+                </span>
+                <span className="legend-item">
+                  <span className="legend-swatch" aria-hidden="true" />
+                  Empty
+                </span>
+              </div>
+            </>
           ) : (
+            <EmptyState
+              icon="rooms"
+              title="No hall map yet"
+              message="Create a room and generate seating for an offline exam to watch live attendance fill the grid."
+              action={
+                <Link to="/rooms" className="primary-button small-button">
+                  Add room
+                </Link>
+              }
+            />
+          )}
+        </article>
+
+        <article className="glass-card">
+          <div className="today-card-head">
             <div>
-              {activeAttempts.map((attempt) => {
-                const endsMs = Date.parse(attempt.ends_at || "");
-                const minsLeft = Number.isFinite(endsMs)
-                  ? Math.max(0, Math.ceil((endsMs - effectiveNow) / 60000))
-                  : null;
-                const remainingLabel =
-                  minsLeft === null
-                    ? ""
-                    : minsLeft >= 60
-                      ? `${Math.floor(minsLeft / 60)}h ${minsLeft % 60}m left`
-                      : `${minsLeft}m left`;
+              <h2>Next exams</h2>
+              <p>{activeAttemptsCount > 0 ? `${activeAttemptsCount} online attempts in progress` : "Upcoming schedule"}</p>
+            </div>
+          </div>
+          {nextExamsList.length === 0 ? (
+            <EmptyState
+              icon="exams"
+              title="No upcoming exams"
+              message="Schedule an offline or online paper to populate your calendar."
+              action={<Link to="/exams" className="primary-button small-button">Add exam</Link>}
+            />
+          ) : (
+            <div className="today-row-list">
+              {nextExamsList.slice(0, 4).map((exam) => {
+                const mode = formatModeLabel(getExamMode(exam));
                 return (
-                  <div className="today-ruled-row" key={attempt.attempt_id}>
+                  <div className="today-ruled-row" key={getExamId(exam)}>
                     <div>
-                      <strong>{attempt.full_name}</strong>
-                      <span>{attempt.register_number} — {attempt.subject || attempt.exam_name}</span>
+                      <strong>{getExamName(exam)}</strong>
+                      <small>
+                        {formatDate(exam.exam_date)} at {formatTime(exam.start_time)}
+                        {exam.registered_count != null ? `, ${exam.registered_count} registered` : ""}
+                      </small>
                     </div>
-                    <div style={{ textAlign: "right" }}>
-                      <strong>{attempt.answered_count} of {attempt.total_questions}</strong>
-                      <span>{remainingLabel}</span>
-                    </div>
+                    <Link
+                      to={mode === "Offline" ? "/seating" : "/online-exams"}
+                      className={`today-pill-tag ${mode === "Online" ? "today-pill-tag--blue" : "today-pill-tag--orange"}`}
+                    >
+                      {mode}
+                    </Link>
                   </div>
                 );
               })}
             </div>
           )}
-        </section>
-      </aside>
+        </article>
+
+        <article className="glass-card">
+          <div className="today-card-head">
+            <div>
+              <h2>Needs your attention</h2>
+              <p>Action required</p>
+            </div>
+          </div>
+          {attention.unpublished_results === 0 &&
+          attention.unassigned_students === 0 &&
+          attention.missing_qr_cards === 0 ? (
+            <p className="page-subtitle" style={{ marginTop: 12 }}>
+              All submitted results are published, offline candidates are seated, and active QR cards are issued.
+            </p>
+          ) : (
+            <div className="today-row-list">
+              {attention.unpublished_results > 0 && (
+                <div className="today-ruled-row">
+                  <div>
+                    <strong>Unpublished results</strong>
+                    <small>
+                      {attention.unpublished_results} online {attention.unpublished_results === 1 ? "exam" : "exams"} awaiting review
+                    </small>
+                  </div>
+                  <Link to="/online-results" className="today-pill-tag today-pill-tag--lime">
+                    Review
+                  </Link>
+                </div>
+              )}
+              {attention.unassigned_students > 0 && (
+                <div className="today-ruled-row">
+                  <div>
+                    <strong>Students without seats</strong>
+                    <small>
+                      {attention.unassigned_students} {attention.unassigned_students === 1 ? "student" : "students"} needing allocation
+                    </small>
+                  </div>
+                  <Link to="/seating" className="today-pill-tag today-pill-tag--orange">
+                    Assign
+                  </Link>
+                </div>
+              )}
+              {attention.missing_qr_cards > 0 && (
+                <div className="today-ruled-row">
+                  <div>
+                    <strong>QR hall cards missing</strong>
+                    <small>
+                      {attention.missing_qr_cards} upcoming {attention.missing_qr_cards === 1 ? "registration" : "registrations"} without active QR
+                    </small>
+                  </div>
+                  <Link to="/qr-codes" className="today-pill-tag today-pill-tag--blue">
+                    Issue
+                  </Link>
+                </div>
+              )}
+            </div>
+          )}
+        </article>
+      </section>
     </div>
   );
 }

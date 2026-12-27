@@ -286,7 +286,7 @@ export function AttendancePage({
       ]),
       theme: "grid",
       styles: { fontSize: 8, cellPadding: 2 },
-      headStyles: { fillColor: [14, 90, 73] },
+      headStyles: { fillColor: [15, 19, 21] },
     });
     doc.save(exportFilename("pdf"));
   }
@@ -472,7 +472,7 @@ export function AttendancePage({
         <div className="sheet-header">
           <h3>Student attendance status</h3>
           <span className="sheet-meta">
-            {searchedAttendanceStatusRows.length} RECORDS
+            {searchedAttendanceStatusRows.length} records
           </span>
         </div>
         <div className="sheet-body">
@@ -576,7 +576,7 @@ export function AttendancePage({
         <div className="sheet-header">
           <h3>Check-in log</h3>
           <span className="sheet-meta">
-            {searchedAttendanceRecords.length} ENTRIES
+            {searchedAttendanceRecords.length} entries
           </span>
         </div>
         <DataTable

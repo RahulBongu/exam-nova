@@ -295,19 +295,31 @@ export function StudentsPage({
         }
         columns={[
           {
+            key: "full_name",
+            label: "Student",
+            render: (s) => {
+              const name = getStudentName(s) || "—";
+              const initials = name
+                .split(/\s+/)
+                .filter(Boolean)
+                .slice(0, 2)
+                .map((p) => p[0].toUpperCase())
+                .join("") || "S";
+              return (
+                <div className="table-name-cell">
+                  <span className="stu-avatar" aria-hidden="true">{initials}</span>
+                  <div>
+                    <strong>{name}</strong>
+                    {s.email && <span className="cell-subline">{s.email}</span>}
+                  </div>
+                </div>
+              );
+            },
+          },
+          {
             key: "register_number",
             label: "Register no.",
-            render: (s) => <strong>{s.register_number || "—"}</strong>,
-          },
-          {
-            key: "full_name",
-            label: "Full name",
-            render: (s) => getStudentName(s) || "—",
-          },
-          {
-            key: "email",
-            label: "Email",
-            render: (s) => s.email || "—",
+            render: (s) => <span>{s.register_number || "—"}</span>,
           },
           {
             key: "exams",

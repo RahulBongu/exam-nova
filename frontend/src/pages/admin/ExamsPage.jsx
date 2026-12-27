@@ -290,7 +290,7 @@ export function ExamsPage({ exams, onExamCreated }) {
             </select>
           </div>
           <span className="sheet-meta">
-            {visibleExams.length} / {exams.length} ENTRIES
+            {visibleExams.length} / {exams.length} entries
           </span>
         </div>
         <DataTable
@@ -334,12 +334,13 @@ export function ExamsPage({ exams, onExamCreated }) {
               label: "Mode",
               render: (exam) => {
                 const value = String(exam.mode ?? exam.exam_mode ?? "—").toUpperCase();
+                const label = value === "ONLINE" ? "Online" : value === "OFFLINE" ? "Offline" : value;
                 return (
                   <StatusBadge
-                    tone={value === "ONLINE" ? "success" : "warning"}
+                    tone={value === "ONLINE" ? "info" : "warning"}
                     icon={value === "ONLINE" ? "online" : "rooms"}
                   >
-                    {value}
+                    {label}
                   </StatusBadge>
                 );
               },

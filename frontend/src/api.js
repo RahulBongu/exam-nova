@@ -94,6 +94,9 @@ export const healthCheck = () =>
 
 export const getDashboardSummary = () => get("/dashboard/summary");
 
+export const getDashboardInsights = (passingPercentage = 40) =>
+  get(`/dashboard/insights?passing_percentage=${encodeURIComponent(passingPercentage)}`);
+
 const get = (endpoint) => fetchData(endpoint);
 
 const post = (endpoint, body) =>

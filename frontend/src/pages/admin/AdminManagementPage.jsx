@@ -126,7 +126,7 @@ export function AdminManagementPage() {
         <div>
           <h3>Admin management</h3>
           <p>
-            Privilege-sensitive operations. Only SUPER_ADMIN accounts can access
+            Privilege-sensitive operations. Only Super admin accounts can access
             this register.
           </p>
         </div>
@@ -265,11 +265,11 @@ export function AdminManagementPage() {
               {
                 key: "role",
                 label: "Role",
-                render: (admin) => (
-                  <StatusBadge tone="success">
-                    {admin.role ?? "ADMIN"}
-                  </StatusBadge>
-                ),
+                render: (admin) => {
+                  const raw = String(admin.role ?? "ADMIN").toUpperCase();
+                  const label = raw === "SUPER_ADMIN" ? "Super admin" : raw === "ADMIN" ? "Admin" : raw;
+                  return <StatusBadge tone="success">{label}</StatusBadge>;
+                },
               },
               {
                 key: "actions",
