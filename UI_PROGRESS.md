@@ -36,15 +36,24 @@ Design system asset: `assets/12441120833131815398` ("The Living Hall")
 - [x] Bug 7: sign-in heading only moves focus on step transitions (`prevStepRef`), never on mount, with programmatic focus ring suppressed (tested)
 - [x] Committed Phase 0 on `ui-v2`
 
-## Phase 1 — design direction (AT GATE)
+## Phase 1 — design direction (DONE)
 - [x] Created Stitch project + design system from "The Living Hall" tokens
 - [x] Generated staff "Today" base screen (`97c55fcbb7dc422ea389bcd1ca1c16a4`) + 3 layout/density variants saved in `docs/ui/stitch/`:
   - Variant A — Calm Editorial (`66711288751c420db8e970dfa3784f02`)
   - Variant B — Split Operations Desk (`52ee35ae14a148678771d0656d3eb63c`)
   - Variant C — Dense Control Ledger (`ff8ec9e498b7469eac0f610031e6ac8e`)
-- [ ] **GATE**: waiting for user choice (Variant A, B, or C)
-- [ ] Generate remaining screens (Students, Hall, Exam, Review before submit, Results & analytics, Sign in, Phone 390px QR scanner + exam), save HTML/screenshots to `docs/ui/stitch/`
-- [ ] Rewrite `DESIGN.md` and `PRODUCT.md`, commit Phase 1
+- [x] **GATE PASSED**: user selected **Variant A (Calm Editorial) + neon/acid green (`#A3FF12` with `#14241F` dark ink text, `#2E5C00` links on paper)**
+- [x] Updated Stitch design system to Acid Green and generated all remaining screens (HTML + PNG saved in `docs/ui/stitch/`):
+  - `students` (`c2b22dfdac9b44cba4b1ddfbdaed5176`)
+  - `hall` (`2b2f72baaaa440a682c5301a90c80af1`)
+  - `exam` (`902a8f5e64a746729ad02666ef407e51`)
+  - `review` (`57c5d0306cdc4cb0bbb64c25c11fbb0a`)
+  - `results` (`442ff039b01548999709e2672705c38c`)
+  - `signin` (`488e4cb5c5e742febc214bc1d36657e0`)
+  - `mobile-qr` (`b22a4e331b56439386dc094cdd47df0f`)
+  - `mobile-exam` (`52ace3d9c7f846ce9c28c878acb39b06`)
+- [x] Rewrote `DESIGN.md` and `PRODUCT.md`
+- [x] Committed Phase 1 on `ui-v2`
 
 ## Later phases (after gate)
 - Phase 2: foundation (React Router, TanStack Query, light/dark CSS tokens, split `App.css`, shared UI primitives, lazy JSZip)

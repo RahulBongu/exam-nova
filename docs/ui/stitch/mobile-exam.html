@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>ExamNova — Question 7 of 20</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&amp;family=Work+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-tertiary-container": "#417311",
+            "on-secondary": "#ffffff",
+            "secondary-container": "#d4e7de",
+            "on-tertiary-fixed": "#0d2000",
+            "on-error-container": "#93000a",
+            "surface-tint": "#406900",
+            "background": "#f9faf6",
+            "on-primary-fixed": "#102000",
+            "surface-variant": "#e2e3df",
+            "on-secondary-fixed": "#0e1f1a",
+            "surface-dim": "#d9dad7",
+            "primary-container": "#a3ff12",
+            "secondary-fixed-dim": "#b8cbc3",
+            "surface-container-lowest": "#ffffff",
+            "error-container": "#ffdad6",
+            "on-primary": "#ffffff",
+            "tertiary": "#396a05",
+            "tertiary-container": "#bcf887",
+            "on-secondary-fixed-variant": "#3a4a44",
+            "on-error": "#ffffff",
+            "on-secondary-container": "#576862",
+            "inverse-surface": "#2e312f",
+            "on-tertiary": "#ffffff",
+            "outline": "#717b62",
+            "secondary-fixed": "#d4e7de",
+            "primary-fixed-dim": "#8bdc00",
+            "on-surface-variant": "#414a34",
+            "tertiary-fixed": "#b8f484",
+            "error": "#ba1a1a",
+            "outline-variant": "#c0caae",
+            "surface-container-low": "#f3f4f0",
+            "on-tertiary-fixed-variant": "#285000",
+            "primary": "#406900",
+            "secondary": "#51625c",
+            "surface-container": "#edeeea",
+            "primary-fixed": "#9ffb06",
+            "on-primary-container": "#467300",
+            "surface-container-highest": "#e2e3df",
+            "inverse-primary": "#8bdc00",
+            "surface-container-high": "#e7e9e5",
+            "inverse-on-surface": "#f0f1ed",
+            "on-surface": "#1a1c1a",
+            "on-primary-fixed-variant": "#2f4f00",
+            "surface": "#f9faf6",
+            "tertiary-fixed-dim": "#9dd76b",
+            "on-background": "#1a1c1a",
+            "surface-bright": "#f9faf6"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
+          },
+          "spacing": {
+            "space-sm": "0.5rem",
+            "space-xl": "2rem",
+            "space-xs": "0.25rem",
+            "gutter": "1rem",
+            "space-md": "1rem",
+            "margin": "1.5rem",
+            "space-lg": "1.5rem"
+          },
+          "fontFamily": {
+            "label-md": [
+              "Work Sans"
+            ],
+            "headline-sm": [
+              "Barlow Condensed"
+            ],
+            "body-md": [
+              "Work Sans"
+            ],
+            "body-lg": [
+              "Work Sans"
+            ],
+            "label-lg": [
+              "Work Sans"
+            ],
+            "label-sm": [
+              "Work Sans"
+            ],
+            "body-sm": [
+              "Work Sans"
+            ],
+            "display-lg": [
+              "Barlow Condensed"
+            ],
+            "headline-lg-mobile": [
+              "Barlow Condensed"
+            ],
+            "headline-md": [
+              "Barlow Condensed"
+            ],
+            "headline-lg": [
+              "Barlow Condensed"
+            ]
+          },
+          "fontSize": {
+            "label-md": [
+              "12px",
+              {
+                "lineHeight": "16px",
+                "fontWeight": "500"
+              }
+            ],
+            "headline-sm": [
+              "20px",
+              {
+                "lineHeight": "24px",
+                "fontWeight": "600"
+              }
+            ],
+            "body-md": [
+              "14px",
+              {
+                "lineHeight": "20px",
+                "fontWeight": "400"
+              }
+            ],
+            "body-lg": [
+              "16px",
+              {
+                "lineHeight": "24px",
+                "fontWeight": "400"
+              }
+            ],
+            "label-lg": [
+              "14px",
+              {
+                "lineHeight": "20px",
+                "fontWeight": "500"
+              }
+            ],
+            "label-sm": [
+              "11px",
+              {
+                "lineHeight": "14px",
+                "fontWeight": "500"
+              }
+            ],
+            "body-sm": [
+              "12px",
+              {
+                "lineHeight": "16px",
+                "fontWeight": "400"
+              }
+            ],
+            "display-lg": [
+              "48px",
+              {
+                "lineHeight": "52px",
+                "letterSpacing": "-0.02em",
+                "fontWeight": "700"
+              }
+            ],
+            "headline-lg-mobile": [
+              "28px",
+              {
+                "lineHeight": "32px",
+                "fontWeight": "600"
+              }
+            ],
+            "headline-md": [
+              "24px",
+              {
+                "lineHeight": "28px",
+                "fontWeight": "600"
+              }
+            ],
+            "headline-lg": [
+              "32px",
+              {
+                "lineHeight": "36px",
+                "letterSpacing": "-0.01em",
+                "fontWeight": "600"
+              }
+            ]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-surface-container-high min-h-screen flex justify-center items-start sm:py-6">
+<!-- 390px Mobile App Frame -->
+<div class="w-full max-w-[390px] min-h-screen sm:min-h-[844px] bg-background text-on-surface flex flex-col justify-between relative border-x border-outline-variant">
+<!-- Top Bar -->
+<header class="sticky top-0 z-20 bg-surface-container-lowest border-b border-outline-variant px-4 h-14 flex items-center justify-between">
+<div class="flex items-center gap-3">
+<span class="font-headline-sm text-headline-sm text-on-surface tabular-nums">7/20</span>
+<span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-lg bg-surface-container-low border border-outline-variant font-label-sm text-label-sm text-on-surface-variant">
+<span class="w-1.5 h-1.5 rounded-full bg-primary"></span>
+          Saved
+        </span>
+</div>
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-on-surface-variant text-[18px]" data-icon="schedule">schedule</span>
+<span class="font-headline-md text-headline-md text-on-surface tabular-nums tracking-tight" id="exam-timer">28:14</span>
+</div>
+</header>
+<!-- Thin Progress Indicator -->
+<div class="w-full h-1 bg-surface-container">
+<div class="h-full bg-primary-container w-[35%] transition-all duration-300"></div>
+</div>
+<!-- Main Content: White Sheet Card -->
+<main class="flex-1 px-4 py-5 flex flex-col gap-4 overflow-y-auto">
+<article class="bg-surface-container-lowest border border-outline-variant rounded-xl p-5 flex flex-col gap-5">
+<!-- Question Header -->
+<div class="flex items-center justify-between border-b border-outline-variant pb-3">
+<span class="font-label-md text-label-md text-on-surface-variant">Question 7</span>
+<span class="hidden items-center gap-1 font-label-sm text-label-sm text-on-tertiary-container bg-tertiary-container px-2 py-0.5 rounded-lg" id="review-badge">
+<span class="material-symbols-outlined text-[14px]" data-icon="flag" style="font-variation-settings: 'FILL' 1;">flag</span>
+            Marked for review
+          </span>
+</div>
+<!-- Question Prompt -->
+<h1 class="font-body-lg text-body-lg font-medium text-on-surface leading-relaxed">
+          Which traversal uses a queue for a binary tree?
+        </h1>
+<!-- 4 Full-Width Answer Rows (A-D) -->
+<div aria-label="Answer choices" class="flex flex-col gap-2.5" id="answer-list" role="radiogroup">
+<!-- Row A -->
+<button class="answer-row w-full text-left px-3.5 py-3.5 rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface hover:bg-surface-container-low transition-colors duration-150 flex items-center gap-3.5" data-choice="A" type="button">
+<span class="choice-badge w-7 h-7 rounded border border-outline-variant bg-surface-container-low text-on-surface-variant font-label-md text-label-md flex items-center justify-center shrink-0 tabular-nums">A</span>
+<span class="font-body-md text-body-md flex-1">Inorder</span>
+</button>
+<!-- Row B -->
+<button class="answer-row w-full text-left px-3.5 py-3.5 rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface hover:bg-surface-container-low transition-colors duration-150 flex items-center gap-3.5" data-choice="B" type="button">
+<span class="choice-badge w-7 h-7 rounded border border-outline-variant bg-surface-container-low text-on-surface-variant font-label-md text-label-md flex items-center justify-center shrink-0 tabular-nums">B</span>
+<span class="font-body-md text-body-md flex-1">Preorder</span>
+</button>
+<!-- Row C -->
+<button class="answer-row w-full text-left px-3.5 py-3.5 rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface hover:bg-surface-container-low transition-colors duration-150 flex items-center gap-3.5" data-choice="C" type="button">
+<span class="choice-badge w-7 h-7 rounded border border-outline-variant bg-surface-container-low text-on-surface-variant font-label-md text-label-md flex items-center justify-center shrink-0 tabular-nums">C</span>
+<span class="font-body-md text-body-md flex-1">Postorder</span>
+</button>
+<!-- Row D (Selected by default: #A3FF12 fill with #16221E dark ink text) -->
+<button aria-checked="true" class="answer-row w-full text-left px-3.5 py-3.5 rounded-lg border border-on-primary-fixed bg-primary-container text-on-primary-fixed transition-colors duration-150 flex items-center gap-3.5" data-choice="D" type="button">
+<span class="choice-badge w-7 h-7 rounded border border-on-primary-fixed bg-on-primary-fixed text-primary-container font-label-md text-label-md flex items-center justify-center shrink-0 tabular-nums">D</span>
+<span class="font-body-md text-body-md font-medium flex-1">Level order</span>
+<span class="choice-check material-symbols-outlined text-[18px] text-on-primary-fixed" data-icon="check">check</span>
+</button>
+</div>
+</article>
+<!-- Collapsible Question Map Drawer (Living Hall Motif) -->
+<section class="hidden bg-surface-container-lowest border border-outline-variant rounded-xl p-4 flex-col gap-3" id="question-map-panel">
+<div class="flex items-center justify-between">
+<span class="font-label-lg text-label-lg text-on-surface">Question map</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant tabular-nums">7 answered · 13 remaining</span>
+</div>
+<div class="grid grid-cols-5 gap-2">
+<button class="h-9 rounded-lg bg-primary-container text-on-primary-fixed font-label-md text-label-md tabular-nums border border-on-primary-fixed/20" type="button">1</button>
+<button class="h-9 rounded-lg bg-primary-container text-on-primary-fixed font-label-md text-label-md tabular-nums border border-on-primary-fixed/20" type="button">2</button>
+<button class="h-9 rounded-lg bg-primary-container text-on-primary-fixed font-label-md text-label-md tabular-nums border border-on-primary-fixed/20" type="button">3</button>
+<button class="h-9 rounded-lg bg-primary-container text-on-primary-fixed font-label-md text-label-md tabular-nums border border-on-primary-fixed/20" type="button">4</button>
+<button class="h-9 rounded-lg bg-primary-container text-on-primary-fixed font-label-md text-label-md tabular-nums border border-on-primary-fixed/20" type="button">5</button>
+<button class="h-9 rounded-lg bg-primary-container text-on-primary-fixed font-label-md text-label-md tabular-nums border border-on-primary-fixed/20" type="button">6</button>
+<button class="h-9 rounded-lg bg-primary-container text-on-primary-fixed font-label-md text-label-md tabular-nums ring-2 ring-on-primary-fixed" type="button">7</button>
+<button class="h-9 rounded-lg bg-surface-container-low text-on-surface-variant font-label-md text-label-md tabular-nums border border-outline-variant" type="button">8</button>
+<button class="h-9 rounded-lg bg-surface-container-low text-on-surface-variant font-label-md text-label-md tabular-nums border border-outline-variant" type="button">9</button>
+<button class="h-9 rounded-lg bg-surface-container-low text-on-surface-variant font-label-md text-label-md tabular-nums border border-outline-variant" type="button">10</button>
+<button class="h-9 rounded-lg bg-surface-container-low text-on-surface-variant font-label-md text-label-md tabular-nums border border-outline-variant" type="button">11</button>
+<button class="h-9 rounded-lg bg-surface-container-low text-on-surface-variant font-label-md text-label-md tabular-nums border border-outline-variant" type="button">12</button>
+<button class="h-9 rounded-lg bg-surface-container-low text-on-surface-variant font-label-md text-label-md tabular-nums border border-outline-variant" type="button">13</button>
+<button class="h-9 rounded-lg bg-surface-container-low text-on-surface-variant font-label-md text-label-md tabular-nums border border-outline-variant" type="button">14</button>
+<button class="h-9 rounded-lg bg-surface-container-low text-on-surface-variant font-label-md text-label-md tabular-nums border border-outline-variant" type="button">15</button>
+<button class="h-9 rounded-lg bg-surface-container-low text-on-surface-variant font-label-md text-label-md tabular-nums border border-outline-variant" type="button">16</button>
+<button class="h-9 rounded-lg bg-surface-container-low text-on-surface-variant font-label-md text-label-md tabular-nums border border-outline-variant" type="button">17</button>
+<button class="h-9 rounded-lg bg-surface-container-low text-on-surface-variant font-label-md text-label-md tabular-nums border border-outline-variant" type="button">18</button>
+<button class="h-9 rounded-lg bg-surface-container-low text-on-surface-variant font-label-md text-label-md tabular-nums border border-outline-variant" type="button">19</button>
+<button class="h-9 rounded-lg bg-surface-container-low text-on-surface-variant font-label-md text-label-md tabular-nums border border-outline-variant" type="button">20</button>
+</div>
+</section>
+</main>
+<!-- Bottom Action Bar -->
+<footer class="sticky bottom-0 z-20 bg-surface-container-lowest border-t border-outline-variant px-3 py-3 flex items-center justify-between gap-2">
+<button class="h-10 px-3 rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface hover:bg-surface-container-low font-label-md text-label-md inline-flex items-center justify-center gap-1 transition-colors duration-150" type="button">
+<span class="material-symbols-outlined text-[18px]" data-icon="arrow_back">arrow_back</span>
+        Previous
+      </button>
+<div class="flex items-center gap-1.5">
+<button aria-label="Question map" class="h-10 w-10 rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface hover:bg-surface-container-low inline-flex items-center justify-center transition-colors duration-150" id="toggle-map-btn" title="Question map" type="button">
+<span class="material-symbols-outlined text-[20px]" data-icon="grid_view">grid_view</span>
+</button>
+<button aria-label="Mark for review" class="h-10 w-10 rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface hover:bg-surface-container-low inline-flex items-center justify-center transition-colors duration-150" id="mark-review-btn" title="Mark for review" type="button">
+<span class="material-symbols-outlined text-[20px]" data-icon="flag" id="mark-review-icon">flag</span>
+</button>
+</div>
+<button class="h-10 px-4 rounded-lg bg-primary-container text-on-primary-fixed hover:bg-primary-fixed font-label-md text-label-md font-semibold inline-flex items-center justify-center gap-1 transition-colors duration-150" type="button">
+        Next
+        <span class="material-symbols-outlined text-[18px]" data-icon="arrow_forward">arrow_forward</span>
+</button>
+</footer>
+</div>
+<script>
+    (function () {
+      const answerRows = document.querySelectorAll('.answer-row');
+      answerRows.forEach((row) => {
+        row.addEventListener('click', () => {
+          answerRows.forEach((r) => {
+            r.classList.remove('border-on-primary-fixed', 'bg-primary-container', 'text-on-primary-fixed');
+            r.classList.add('border-outline-variant', 'bg-surface-container-lowest', 'text-on-surface', 'hover:bg-surface-container-low');
+            r.setAttribute('aria-checked', 'false');
+            const badge = r.querySelector('.choice-badge');
+            badge.classList.remove('border-on-primary-fixed', 'bg-on-primary-fixed', 'text-primary-container');
+            badge.classList.add('border-outline-variant', 'bg-surface-container-low', 'text-on-surface-variant');
+            const check = r.querySelector('.choice-check');
+            if (check) check.remove();
+            const label = r.querySelector('span:nth-child(2)');
+            label.classList.remove('font-medium');
+          });
+
+          row.classList.remove('border-outline-variant', 'bg-surface-container-lowest', 'text-on-surface', 'hover:bg-surface-container-low');
+          row.classList.add('border-on-primary-fixed', 'bg-primary-container', 'text-on-primary-fixed');
+          row.setAttribute('aria-checked', 'true');
+          const badge = row.querySelector('.choice-badge');
+          badge.classList.remove('border-outline-variant', 'bg-surface-container-low', 'text-on-surface-variant');
+          badge.classList.add('border-on-primary-fixed', 'bg-on-primary-fixed', 'text-primary-container');
+          const label = row.querySelector('span:nth-child(2)');
+          label.classList.add('font-medium');
+
+          const checkIcon = document.createElement('span');
+          checkIcon.className = 'choice-check material-symbols-outlined text-[18px] text-on-primary-fixed';
+          checkIcon.setAttribute('data-icon', 'check');
+          checkIcon.textContent = 'check';
+          row.appendChild(checkIcon);
+        });
+      });
+
+      const toggleMapBtn = document.getElementById('toggle-map-btn');
+      const mapPanel = document.getElementById('question-map-panel');
+      toggleMapBtn.addEventListener('click', () => {
+        const isHidden = mapPanel.classList.contains('hidden');
+        mapPanel.classList.toggle('hidden', !isHidden);
+        mapPanel.classList.toggle('flex', isHidden);
+        toggleMapBtn.classList.toggle('bg-surface-container-low', isHidden);
+        toggleMapBtn.classList.toggle('border-on-surface', isHidden);
+      });
+
+      const markReviewBtn = document.getElementById('mark-review-btn');
+      const markReviewIcon = document.getElementById('mark-review-icon');
+      const reviewBadge = document.getElementById('review-badge');
+      let isMarked = false;
+      markReviewBtn.addEventListener('click', () => {
+        isMarked = !isMarked;
+        reviewBadge.classList.toggle('hidden', !isMarked);
+        reviewBadge.classList.toggle('inline-flex', isMarked);
+        markReviewIcon.style.fontVariationSettings = isMarked ? "'FILL' 1" : "'FILL' 0";
+        markReviewBtn.classList.toggle('bg-tertiary-container', isMarked);
+        markReviewBtn.classList.toggle('text-on-tertiary-container', isMarked);
+      });
+    })();
+  </script>
+</body></html>
