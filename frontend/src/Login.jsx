@@ -216,7 +216,7 @@ export default function Login({ portal = null, onLoginSuccess }) {
                   <Icon name="arrowRight" size={18} />
                 </Link>
 
-                <Link to="/student/login" className="login-portal-card">
+                <Link to="/student/login" className="login-portal-card login-portal-card--student">
                   <span className="login-portal-icon" aria-hidden="true">
                     <Icon name="students" size={20} />
                   </span>
@@ -275,7 +275,11 @@ export default function Login({ portal = null, onLoginSuccess }) {
                   </p>
                 )}
 
-                <button type="submit" className="login-button" disabled={loading}>
+                <button
+                  type="submit"
+                  className={`login-button${portal === "student" ? " login-button--student" : ""}`}
+                  disabled={loading}
+                >
                   {loading ? "Signing in..." : `Sign in as ${portal === "student" ? "student" : "administrator"}`}
                 </button>
               </form>

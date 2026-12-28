@@ -38,6 +38,7 @@ from password_reset import router as password_reset_router
 
 from analytics import router as analytics_router
 from insights import router as insights_router
+from face_id import router as face_id_router
 
 # ==================================================
 # ADMIN MANAGEMENT
@@ -246,6 +247,11 @@ app.include_router(
 
 app.include_router(
     insights_router,
+    dependencies=admin_dependencies,
+)
+
+app.include_router(
+    face_id_router,
     dependencies=admin_dependencies,
 )
 

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Html5QrcodeScanner, Html5Qrcode } from "html5-qrcode";
+import { Html5Qrcode } from "html5-qrcode";
 import { verifyQrToken } from "../../api";
 import { getStudentName, getExamName, getRecordId, getExamId } from "../../lib/utils";
 import { InlineAlert, StatusBadge } from "../../components/common";
@@ -21,6 +21,14 @@ export function QrVerificationPage({
 
   const scannerRef = useRef(null);
   const scanInProgressRef = useRef(false);
+  const lastDecodedRef = useRef({ text: "", at: 0 });
+  const selectedExamRef = useRef(selectedExamId);
+  const onAttendanceUpdatedRef = useRef(onAttendanceUpdated);
+
+  useEffect(() => {
+    selectedExamRef.current = selectedExamId;
+    onAttendanceUpdatedRef.current = onAttendanceUpdated;
+  }, [selectedExamId, onAttendanceUpdated]);
 
   const insecureCameraOrigin =
     typeof window !== "undefined" &&
@@ -28,11 +36,21 @@ export function QrVerificationPage({
     window.location.hostname !== "localhost" &&
     window.location.hostname !== "127.0.0.1";
 
-  async function verifyToken(token) {
+  async function verifyToken(token, fromCamera = false) {
     const cleanToken = token?.trim();
     if (!cleanToken) {
       setVerificationError("QR token is empty.");
       return;
+    }
+    if (fromCamera) {
+      const now = Date.now();
+      if (
+        lastDecodedRef.current.text === cleanToken &&
+        now - lastDecodedRef.current.at < 3000
+      ) {
+        return;
+      }
+      lastDecodedRef.current = { text: cleanToken, at: now };
     }
     if (scanInProgressRef.current) return;
 
@@ -42,10 +60,10 @@ export function QrVerificationPage({
     setVerificationResult(null);
 
     try {
-      const response = await verifyQrToken(cleanToken, selectedExamId || null);
+      const response = await verifyQrToken(cleanToken, selectedExamRef.current || null);
       setVerificationResult(response);
       if (response?.valid) {
-        onAttendanceUpdated?.();
+        onAttendanceUpdatedRef.current?.();
       }
     } catch (error) {
       setVerificationError(error.message || "Invalid or already scanned QR code.");
@@ -53,6 +71,26 @@ export function QrVerificationPage({
       setVerifying(false);
       scanInProgressRef.current = false;
     }
+  }
+
+  async function stopCamera() {
+    const scanner = scannerRef.current;
+    scannerRef.current = null;
+    if (scanner) {
+      try {
+        if (scanner.isScanning) {
+          await scanner.stop();
+        }
+      } catch {
+        // ignore stop error
+      }
+      try {
+        await scanner.clear();
+      } catch {
+        // ignore clear error
+      }
+    }
+    setCameraState("idle");
   }
 
   async function startCamera() {
@@ -67,66 +105,80 @@ export function QrVerificationPage({
       return;
     }
 
+    await stopCamera();
     setCameraState("loading");
+
+    // Pick a real camera device ID cleanly (prefers rear camera on phones, falls back to first laptop webcam).
+    let cameraConfig;
     try {
-      // Probe permission cleanly so denied/missing cameras show a clear state.
-      const stream = await navigator.mediaDevices.getUserMedia({ video: true });
-      stream.getTracks().forEach((track) => track.stop());
-    } catch (err) {
-      setCameraState("denied");
-      const name = err?.name || "";
-      if (name === "NotAllowedError" || name === "PermissionDeniedError") {
-        setCameraError(
-          "Camera permission was denied. Allow camera access in your browser settings, or use image upload / manual token entry."
-        );
-      } else if (name === "NotFoundError" || name === "DevicesNotFoundError") {
+      const cameras = await Html5Qrcode.getCameras();
+      if (!cameras || cameras.length === 0) {
+        setCameraState("denied");
         setCameraError(
           "No camera device was detected. Connect a camera or use image upload / manual token entry."
         );
+        return;
+      }
+      const rear = cameras.find((cam) => /back|rear|environment/i.test(cam.label || ""));
+      cameraConfig = rear ? rear.id : cameras[0].id;
+    } catch (err) {
+      const name = err?.name || "";
+      setCameraState("denied");
+      if (name === "NotAllowedError" || name === "PermissionDeniedError") {
+        setCameraError(
+          "Camera permission was denied. Allow camera access in your browser site settings, then click Start camera again."
+        );
       } else {
         setCameraError(
-          "Camera could not start. Check permissions or use image upload or manual token entry."
+          "Could not access a camera. Check browser permissions or confirm no other app is using the webcam."
         );
       }
       return;
     }
 
-    const scanner = new Html5QrcodeScanner(
-      "examnova-qr-reader",
-      { fps: 10, qrbox: { width: 240, height: 240 }, rememberLastUsedCamera: true },
-      false
-    );
+    const scanner = new Html5Qrcode("examnova-qr-reader", { verbose: false });
     scannerRef.current = scanner;
-    setCameraState("active");
+
     try {
-      await scanner.render(
-        async (decodedText) => {
-          await verifyToken(decodedText);
+      await scanner.start(
+        cameraConfig,
+        {
+          fps: 10,
+          qrbox: { width: 210, height: 210 },
+          aspectRatio: 1.0,
+        },
+        (decodedText) => {
+          verifyToken(decodedText, true);
         },
         () => {}
       );
-    } catch {
-      setCameraError(
-        "Camera could not start. Check permissions or use image upload or manual token entry."
-      );
+      setCameraState("active");
+    } catch (err) {
+      scannerRef.current = null;
+      try {
+        await scanner.clear();
+      } catch {
+        // ignore
+      }
       setCameraState("denied");
+      setCameraError(
+        err?.message?.includes("Permission") || err?.name === "NotAllowedError"
+          ? "Camera permission was denied. Allow camera access in your browser site settings."
+          : "Camera could not start. Make sure no other tab or app is using it, or use image upload / manual token entry."
+      );
     }
-  }
-
-  async function stopCamera() {
-    if (!scannerRef.current) return;
-    try {
-      await scannerRef.current.clear();
-    } catch {
-      // ignore cleanup error
-    }
-    scannerRef.current = null;
-    setCameraState("idle");
   }
 
   useEffect(
     () => () => {
-      scannerRef.current?.clear?.().catch(() => {});
+      const scanner = scannerRef.current;
+      scannerRef.current = null;
+      if (scanner) {
+        (scanner.isScanning ? scanner.stop().catch(() => {}) : Promise.resolve())
+          .finally(() => {
+            scanner.clear?.();
+          });
+      }
     },
     []
   );
@@ -227,17 +279,19 @@ export function QrVerificationPage({
         </div>
 
         <div className="qr-viewfinder" aria-label="QR camera scanner">
-          <div id="examnova-qr-reader" />
-          {cameraState !== "active" && (
-            <>
-              <Icon name="scan" size={40} />
-              <p style={{ margin: 0, color: "#c7d3cc", textAlign: "center", maxWidth: "36ch" }}>
-                {cameraState === "loading"
-                  ? "Requesting camera access..."
-                  : "Align the candidate hall ticket QR code inside the frame."}
-              </p>
-            </>
-          )}
+          <div className="qr-camera-frame">
+            <div id="examnova-qr-reader" />
+            {cameraState !== "active" && (
+              <div className="qr-camera-placeholder">
+                <Icon name="scan" size={40} />
+                <p style={{ margin: 0 }}>
+                  {cameraState === "loading"
+                    ? "Starting camera..."
+                    : "Square live viewfinder. Click Start camera to scan a hall ticket QR code."}
+                </p>
+              </div>
+            )}
+          </div>
           <div className="button-row">
             {cameraState !== "active" ? (
               <button

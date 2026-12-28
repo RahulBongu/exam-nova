@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import {
   createStudent,
   updateStudent,
@@ -150,6 +150,7 @@ export function StudentsPage({
         if (tempPw) {
           setNewCredentials({
             title: "Student added",
+            studentId: result?.student?.student_id ?? null,
             studentName: payload.full_name,
             username,
             temporaryPassword: tempPw,
@@ -273,6 +274,18 @@ export function StudentsPage({
             <p className="field-hint">
               Share this securely. It expires in {newCredentials.expiresInDays} days and must be changed on first sign-in.
             </p>
+            {newCredentials.studentId && (
+              <div className="button-row" style={{ marginTop: 10 }}>
+                <Link
+                  to={`/face-id/enroll?student=${encodeURIComponent(newCredentials.studentId)}`}
+                  className="primary-button small-button"
+                  viewTransition
+                >
+                  <Icon name="camera" size={14} />
+                  Enroll Face ID
+                </Link>
+              </div>
+            )}
           </div>
         </div>
       )}
