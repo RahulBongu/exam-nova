@@ -706,7 +706,8 @@ def reset_password(request: ResetPassword):
                         text("""
                             UPDATE users
                             SET password_hash = :password_hash,
-                                must_change_password = 0
+                                must_change_password = 0,
+                                token_version = token_version + 1
                             WHERE user_id = :user_id
                         """),
                         {

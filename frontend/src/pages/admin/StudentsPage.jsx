@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import {
   createStudent,
   updateStudent,
@@ -150,6 +150,7 @@ export function StudentsPage({
         if (tempPw) {
           setNewCredentials({
             title: "Student added",
+            studentId: result?.student?.student_id ?? null,
             studentName: payload.full_name,
             username,
             temporaryPassword: tempPw,
@@ -273,6 +274,18 @@ export function StudentsPage({
             <p className="field-hint">
               Share this securely. It expires in {newCredentials.expiresInDays} days and must be changed on first sign-in.
             </p>
+            {newCredentials.studentId && (
+              <div className="button-row" style={{ marginTop: 10 }}>
+                <Link
+                  to={`/face-id/enroll?student=${encodeURIComponent(newCredentials.studentId)}`}
+                  className="primary-button small-button"
+                  viewTransition
+                >
+                  <Icon name="camera" size={14} />
+                  Enroll Face ID
+                </Link>
+              </div>
+            )}
           </div>
         </div>
       )}
@@ -295,19 +308,31 @@ export function StudentsPage({
         }
         columns={[
           {
+            key: "full_name",
+            label: "Student",
+            render: (s) => {
+              const name = getStudentName(s) || "—";
+              const initials = name
+                .split(/\s+/)
+                .filter(Boolean)
+                .slice(0, 2)
+                .map((p) => p[0].toUpperCase())
+                .join("") || "S";
+              return (
+                <div className="table-name-cell">
+                  <span className="stu-avatar" aria-hidden="true">{initials}</span>
+                  <div>
+                    <strong>{name}</strong>
+                    {s.email && <span className="cell-subline">{s.email}</span>}
+                  </div>
+                </div>
+              );
+            },
+          },
+          {
             key: "register_number",
             label: "Register no.",
-            render: (s) => <strong>{s.register_number || "—"}</strong>,
-          },
-          {
-            key: "full_name",
-            label: "Full name",
-            render: (s) => getStudentName(s) || "—",
-          },
-          {
-            key: "email",
-            label: "Email",
-            render: (s) => s.email || "—",
+            render: (s) => <span>{s.register_number || "—"}</span>,
           },
           {
             key: "exams",

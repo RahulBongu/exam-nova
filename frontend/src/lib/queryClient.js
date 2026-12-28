@@ -18,6 +18,7 @@ export const queryClient = new QueryClient({
 
 export const queryKeys = {
   summary: ["dashboard", "summary"],
+  insights: ["dashboard", "insights"],
   students: ["students"],
   exams: ["exams"],
   rooms: ["rooms"],
@@ -25,8 +26,12 @@ export const queryKeys = {
   attendance: (examId = "") => ["attendance", String(examId || "all")],
   seating: (examId) => ["seating", String(examId || "")],
   qrCodes: (examId) => ["qrCodes", String(examId || "")],
+  faceProfiles: ["faceId", "profiles"],
   myRegistrations: ["student", "registrations"],
   myProfile: ["student", "profile"],
+  myAttendance: ["student", "attendance"],
+  myResults: ["student", "results"],
+  myHistory: ["student", "history"],
   studentResult: (examId) => ["student", "result", String(examId || "")],
   analyticsOverview: (passing) => ["analytics", "overview", Number(passing)],
   analyticsExam: (examId, passing) => ["analytics", "exam", String(examId), Number(passing)],

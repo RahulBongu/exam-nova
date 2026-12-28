@@ -1,48 +1,22 @@
-# Product: ExamNova
+# ExamNova — Product Guide (`v4`)
 
-ExamNova is an examination management system used by college examination
-coordinators and their students. It runs two complete flows in one product:
+ExamNova is a college examination office web application (React 19 + Vite frontend, FastAPI + MySQL backend) supporting offline hall operations and timed online examinations from one register.
 
-- **Offline examinations:** student roster, exam schedule, rooms and seats,
-  registrations, automatic seat allocation per offline exam, per-student QR hall
-  cards, QR and manual attendance marking with corrections, and live hall seat
-  maps.
-- **Online examinations:** question banks, timed browser-based MCQ attempts
-  gated to in-progress attempts within the exam window, server-authoritative
-  countdowns (`Asia/Kolkata` schedule vs UTC DB clock), optimistic per-question
-  save queue with retry and `sessionStorage` resilience, review before submit,
-  admin-controlled result publication, and performance analytics.
+## Approved Direction (`v4`, branch `ui-v4`)
+- **Visual identity:** B-Mix Daylight Frosted Glassmorphism (`F4` Space Grotesk + DM Sans, `C1` Jet Charcoal ink, mono neon `#C6F432`, circular seat grid with no tick marks). See [DESIGN.md](DESIGN.md).
+- **Stage 1 samples preserved:** [docs/ui/samples/](docs/ui/samples/index.html) (original A/B/C, B-Mix Regular vs Glassmorphism, and `F1–F5` / `C1–C6` font & ink specimen sheet).
 
-## Audience and use scene
+## Core Modules & Navigation
+- **Today (`/`):** 3 pastel glass KPI cards with barcode tick sparklines (`Present today`, `Pass rate`, `Seats assigned`), A-style striped `Weekly attendance` chart, C-style hatched `Attendance gauge`, live circular mono neon hall seat grid (5s polling), `Next exams`, and real `Needs your attention` counts powered by `GET /dashboard/insights` and `GET /dashboard/summary`.
+- **People:** `Students` (merged Add/Edit drawer, search, filter chips, initials avatars, password reset), `Registrations`, and `Admins` (`Super admin` only).
+- **Exams:** `Exams` (sentence-case `Online` / `Offline` badges, schedule management), `Online papers` (question bank & publishing), and `Rooms`.
+- **Halls:** `Hall map` (interactive multi-exam circular seat grid, manual attendance mark/correction, room progress), `QR cards` (lazy JSZip archive download), `Scan QR` (camera verification with large success/failure banners), and `Attendance` (exam-wise bars, CSV & PDF export).
+- **Insights:** `Results` (controlled publishing, PDF export) and `Analytics` (auto-loads latest exam on arrival, mark distribution bars, candidate breakdown & student history).
+- **Student portal:** `My exams`, `My results`, `Profile`, and distraction-free full-screen **Exam mode** (calm solid/matte surface, server-enforced `server_now` / `ends_at` countdown, optimistic save queue with exponential backoff + `sessionStorage` backup, keys `A–D` / `←` / `→` / `M`, 10/5/1 min warnings, Review before submit, score reveal).
+- **Auth & Landing:** Frosted glass Sign-in + email OTP password reset (`Login.jsx`), and standalone showcase landing page (`/landing.html`) with lazy Three.js circular disc hall scene and reduced-motion static fallback.
 
-Coordinators run exam offices from laptops/desktops and scan hall tickets from
-phones at the door. Students check registered papers, sit timed exams on
-desktop or phone, and view published results. Instant feedback, scanability,
-and trust outrank decoration.
-
-## Product truth and constraints
-
-- React 19 + Vite frontend; FastAPI + MySQL backend. API changes only add
-  fields/endpoints or tighten permissions.
-- Deployment target: Vercel frontend + Render backend + hosted MySQL.
-- Roles: `SUPER_ADMIN`, `ADMIN`, `STUDENT`. Temporary passwords force a
-  change on first login.
-- Browser-based QR scanning and PDF/ZIP exports (with lazy-loaded `JSZip`) are
-  real features and must keep working.
-- Accessibility: WCAG AA contrast in both light and dark themes, full keyboard
-  navigation (including keyboard-only exam completion), reduced-motion support.
-
-## Visual direction
-
-**The Living Hall — Variant A (Calm Editorial, Acid Green):** cool paper canvas
-(`#F5F6F2`), white ruled sheets (`#FFFFFF`), ink-green text (`#16221E`), deep
-night-hall sidebar and dark-mode surfaces (`#14241F`), and vivid acid green
-(`#A3FF12` paired strictly with `#14241F` ink text; `#2E5C00` on light paper
-links) with Barlow Condensed and Archivo tabular numerals. See `DESIGN.md`.
-
-## Surface modes
-
-- Staff workspace, student portal, login, forced password change, QR scanner,
-  and exam mode: **Operate**.
-- Public 3D landing showcase (`/landing.html`): **Persuade** (matching the
-  Living Hall palette and typography, with progressive Three.js loading).
+## Data & Safety Guarantees
+- **Timezone:** MySQL sessions pinned to UTC (`+00:00`) with explicit `Asia/Kolkata` (`+05:30`) exam-window comparisons.
+- **Demo seeding:** `backend/seed_demo.py` refuses to run unless the database host is `localhost` / `127.0.0.1` / `::1`, tags every demo row, and supports `--clear`.
+- **API integrity:** `GET /dashboard/insights` is additive, admin-only, returns real DB aggregates only, and emits `null` deltas when no earlier baseline exists.
+- **Performance & quality:** Initial JS under `170 kB` gzipped (`jszip`, `jspdf`, `html5-qrcode` lazy-loaded), `Ctrl/Cmd+K` command palette, React Router URL persistence, TanStack Query per-section caching, AA+/AAA contrast in light & dark themes, and zero horizontal overflow at `360px`.

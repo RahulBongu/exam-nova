@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>ExamNova — Today’s examination overview</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&amp;family=Manrope:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "surface-container-low": "#071845",
+            "surface-container-highest": "#24325f",
+            "inverse-on-surface": "#1f2e5b",
+            "on-primary-fixed": "#001f2b",
+            "on-secondary-fixed-variant": "#8c1520",
+            "background": "#000f3b",
+            "surface-variant": "#24325f",
+            "tertiary": "#f3d971",
+            "on-primary": "#003547",
+            "error": "#ffb4ab",
+            "tertiary-container": "#d5bd59",
+            "tertiary-fixed": "#fce279",
+            "inverse-primary": "#006686",
+            "surface-tint": "#6ed2ff",
+            "on-tertiary": "#3a3000",
+            "error-container": "#93000a",
+            "secondary": "#ffb3b0",
+            "on-primary-fixed-variant": "#004d65",
+            "on-error-container": "#ffdad6",
+            "tertiary-fixed-dim": "#dec660",
+            "primary-container": "#51cbfd",
+            "primary-fixed-dim": "#6ed2ff",
+            "primary": "#aae2ff",
+            "on-tertiary-fixed-variant": "#544600",
+            "surface-bright": "#293764",
+            "outline": "#879299",
+            "surface-container": "#0c1c49",
+            "on-surface-variant": "#bdc8cf",
+            "on-primary-container": "#00536e",
+            "secondary-fixed": "#ffdad8",
+            "surface": "#000f3b",
+            "inverse-surface": "#dbe1ff",
+            "on-secondary": "#68000f",
+            "on-background": "#dbe1ff",
+            "on-secondary-container": "#ff9e9b",
+            "on-tertiary-container": "#5b4c00",
+            "on-surface": "#dbe1ff",
+            "surface-container-high": "#182754",
+            "surface-dim": "#000f3b",
+            "secondary-fixed-dim": "#ffb3b0",
+            "primary-fixed": "#bfe8ff",
+            "on-secondary-fixed": "#410006",
+            "on-error": "#690005",
+            "on-tertiary-fixed": "#221b00",
+            "surface-container-lowest": "#000b30",
+            "secondary-container": "#901822",
+            "outline-variant": "#3e484e"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-md": "1rem",
+            "space-lg": "1.5rem",
+            "space-xs": "0.25rem",
+            "space-xl": "2rem",
+            "space-sm": "0.5rem",
+            "margin": "1.5rem",
+            "gutter": "1rem"
+          },
+          "fontFamily": {
+            "body-lg": ["Manrope"],
+            "label-md": ["Manrope"],
+            "headline-md": ["Manrope"],
+            "display-timer": ["Barlow Condensed"],
+            "body-md": ["Manrope"],
+            "label-lg": ["Manrope"],
+            "title-md": ["Manrope"],
+            "headline-lg": ["Manrope"],
+            "label-sm": ["Manrope"],
+            "body-sm": ["Manrope"],
+            "headline-sm": ["Manrope"]
+          },
+          "fontSize": {
+            "body-lg": ["15px", { "lineHeight": "22px", "fontWeight": "400" }],
+            "label-md": ["12px", { "lineHeight": "16px", "fontWeight": "500" }],
+            "headline-md": ["22px", { "lineHeight": "28px", "fontWeight": "600" }],
+            "display-timer": ["36px", { "lineHeight": "40px", "letterSpacing": "0.02em", "fontWeight": "600" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "fontWeight": "600" }],
+            "title-md": ["16px", { "lineHeight": "22px", "fontWeight": "600" }],
+            "headline-lg": ["28px", { "lineHeight": "36px", "fontWeight": "700" }],
+            "label-sm": ["11px", { "lineHeight": "14px", "fontWeight": "500" }],
+            "body-sm": ["12px", { "lineHeight": "18px", "fontWeight": "400" }],
+            "headline-sm": ["18px", { "lineHeight": "24px", "fontWeight": "600" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    .card-surface {
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 10px 30px -10px rgba(0, 7, 30, 0.65);
+    }
+    .active-nav-glow {
+      box-shadow: 0 0 18px rgba(81, 203, 253, 0.35);
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body-md text-body-md antialiased selection:bg-primary-container selection:text-on-primary-fixed">
+<!-- Collapsed Icon-Only SideNavBar -->
+<aside class="fixed top-0 left-0 h-screen w-20 bg-surface-container-high dark:bg-surface-container-high flex flex-col items-center justify-between py-5 z-40 border-r border-outline-variant/40 shadow-md">
+<div class="flex flex-col items-center gap-6 w-full">
+<!-- Brand Emblem -->
+<a class="w-11 h-11 rounded-xl bg-primary-container/15 border border-primary-container/30 flex items-center justify-center text-primary-container transition-all duration-200 hover:bg-primary-container/25" href="#" title="ExamNova">
+<span class="material-symbols-outlined text-[24px]" style="font-variation-settings: 'FILL' 1;">school</span>
+</a>
+<!-- Primary Navigation -->
+<nav aria-label="Primary navigation" class="flex flex-col items-center gap-3 w-full px-3">
+<a aria-current="page" class="w-12 h-12 rounded-full bg-primary-container text-on-primary-fixed flex items-center justify-center active-nav-glow transition-all duration-200 active:scale-95" href="#" title="Today">
+<span class="material-symbols-outlined text-[22px]" style="font-variation-settings: 'FILL' 1;">today</span>
+</a>
+<a class="w-12 h-12 rounded-full text-on-surface-variant hover:bg-surface-container-highest hover:text-on-surface flex items-center justify-center transition-all duration-200 active:scale-95" href="#" title="Exams">
+<span class="material-symbols-outlined text-[22px]">assignment</span>
+</a>
+<a class="w-12 h-12 rounded-full text-on-surface-variant hover:bg-surface-container-highest hover:text-on-surface flex items-center justify-center transition-all duration-200 active:scale-95" href="#" title="Halls">
+<span class="material-symbols-outlined text-[22px]">meeting_room</span>
+</a>
+<a class="w-12 h-12 rounded-full text-on-surface-variant hover:bg-surface-container-highest hover:text-on-surface flex items-center justify-center transition-all duration-200 active:scale-95" href="#" title="Candidates">
+<span class="material-symbols-outlined text-[22px]">group</span>
+</a>
+<a class="w-12 h-12 rounded-full text-on-surface-variant hover:bg-surface-container-highest hover:text-on-surface flex items-center justify-center transition-all duration-200 active:scale-95" href="#" title="Results">
+<span class="material-symbols-outlined text-[22px]">bar_chart</span>
+</a>
+</nav>
+</div>
+<!-- Footer Navigation -->
+<div class="flex flex-col items-center gap-3 w-full px-3">
+<a class="w-12 h-12 rounded-full text-on-surface-variant hover:bg-surface-container-highest hover:text-on-surface flex items-center justify-center transition-all duration-200 active:scale-95" href="#" title="Settings">
+<span class="material-symbols-outlined text-[22px]">settings</span>
+</a>
+<a class="w-12 h-12 rounded-full text-on-surface-variant hover:bg-surface-container-highest hover:text-on-surface flex items-center justify-center transition-all duration-200 active:scale-95" href="#" title="Help">
+<span class="material-symbols-outlined text-[22px]">help</span>
+</a>
+</div>
+</aside>
+<!-- Main Shell -->
+<div class="pl-20 min-h-screen flex flex-col">
+<!-- TopNavBar -->
+<header class="sticky top-0 z-30 flex items-center justify-between w-full px-6 py-3 bg-surface/95 backdrop-blur-md shadow-sm">
+<!-- Left: Search Bar -->
+<div class="flex items-center gap-4 w-full max-w-md">
+<div class="relative w-full">
+<span class="material-symbols-outlined text-on-surface-variant text-[20px] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none">search</span>
+<input class="w-full bg-surface-container-low text-on-surface placeholder:text-on-surface-variant/70 font-body-md text-body-md pl-10 pr-4 py-2 rounded-xl border border-outline-variant/40 focus:border-primary-container focus:ring-1 focus:ring-primary-container focus:outline-none transition-colors" placeholder="Search roll no., hall, or exam..." type="text"/>
+</div>
+</div>
+<!-- Right: Status Pill, Notifications, Profile -->
+<div class="flex items-center gap-4">
+<div class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-surface-container-low border border-outline-variant/40">
+<span class="w-2 h-2 rounded-full bg-primary-container animate-pulse"></span>
+<span class="font-label-md text-label-md text-primary">Live session active</span>
+</div>
+<button aria-label="Notifications" class="relative w-10 h-10 rounded-full bg-surface-container-low hover:bg-surface-container-high flex items-center justify-center text-tertiary transition-colors" type="button">
+<span class="material-symbols-outlined text-[22px]" style="font-variation-settings: 'FILL' 1;">notifications</span>
+<span class="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-tertiary text-on-tertiary font-label-sm text-label-sm font-bold flex items-center justify-center tabular-nums">3</span>
+</button>
+<div class="flex items-center gap-2.5 pl-2 border-l border-outline-variant/40">
+<div class="w-9 h-9 rounded-full bg-surface-container-highest border border-primary-container/30 flex items-center justify-center font-label-lg text-label-lg text-primary">
+            SA
+          </div>
+<div class="hidden sm:flex flex-col">
+<span class="font-label-lg text-label-lg text-on-surface leading-tight">Super admin</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant leading-tight">Examination Office</span>
+</div>
+</div>
+</div>
+</header>
+<!-- Main Content -->
+<main class="flex-1 px-6 pb-8 pt-4 max-w-[1440px] w-full mx-auto space-y-5">
+<!-- Page Header -->
+<div class="flex items-end justify-between">
+<div>
+<h1 class="font-headline-lg text-headline-lg text-on-surface tracking-tight">Today’s examination overview</h1>
+<p class="font-body-md text-body-md text-on-surface-variant mt-0.5">Autumn semester midterms · Thursday, 14 Nov</p>
+</div>
+</div>
+<!-- Hero Row: 14-day Area Chart (Left) + Countdown & Gauges (Right) -->
+<section class="grid grid-cols-12 gap-4">
+<!-- Left: 14-Day Attendance & Online Attempts Area Chart -->
+<div class="col-span-12 lg:col-span-7 bg-surface-container card-surface p-5 flex flex-col justify-between">
+<div class="flex flex-wrap items-start justify-between gap-4 mb-4">
+<div>
+<h2 class="font-title-md text-title-md text-on-surface">14-day attendance &amp; online attempts</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">Daily hall check-ins vs. proctored remote submissions</p>
+</div>
+<div class="flex items-center gap-4">
+<div class="flex items-center gap-1.5">
+<span class="w-2.5 h-2.5 rounded-full bg-primary-container"></span>
+<span class="font-label-md text-label-md text-on-surface-variant">Attendance</span>
+</div>
+<div class="flex items-center gap-1.5">
+<span class="w-2.5 h-2.5 rounded-full" style="background-color: #FF6B6B;"></span>
+<span class="font-label-md text-label-md text-on-surface-variant">Online attempts</span>
+</div>
+<div class="flex items-center gap-1.5">
+<span class="w-3 border-t-2 border-dashed" style="border-color: #FEE47B;"></span>
+<span class="font-label-md text-label-md text-tertiary">Peak (94%)</span>
+</div>
+</div>
+</div>
+<!-- Crisp SVG Area Chart -->
+<div class="relative w-full h-[270px]">
+<svg aria-label="14-day attendance and online attempts area chart" class="w-full h-full overflow-visible" role="img" viewbox="0 0 720 240">
+<defs>
+<lineargradient id="cyanAreaGrad" x1="0" x2="0" y1="0" y2="1">
+<stop offset="0%" stop-color="#51CBFD" stop-opacity="0.32"></stop>
+<stop offset="100%" stop-color="#51CBFD" stop-opacity="0.0"></stop>
+</lineargradient>
+<lineargradient id="coralAreaGrad" x1="0" x2="0" y1="0" y2="1">
+<stop offset="0%" stop-color="#FF6B6B" stop-opacity="0.28"></stop>
+<stop offset="100%" stop-color="#FF6B6B" stop-opacity="0.0"></stop>
+</lineargradient>
+</defs>
+<!-- Horizontal Grid Lines -->
+<g stroke="rgba(255,255,255,0.06)" stroke-width="1">
+<line x1="36" x2="705" y1="20" y2="20"></line>
+<line x1="36" x2="705" y1="65" y2="65"></line>
+<line x1="36" x2="705" y1="110" y2="110"></line>
+<line x1="36" x2="705" y1="155" y2="155"></line>
+<line x1="36" x2="705" y1="200" y2="200"></line>
+</g>
+<!-- Y-Axis Labels -->
+<g fill="#bdc8cf" font-family="Manrope" font-size="11" text-anchor="end">
+<text x="28" y="24">100%</text>
+<text x="28" y="69">75%</text>
+<text x="28" y="114">50%</text>
+<text x="28" y="159">25%</text>
+<text x="28" y="204">0%</text>
+</g>
+<!-- Dashed Amber Peak Line (94% = y:30.8) -->
+<line stroke="#FEE47B" stroke-dasharray="5 4" stroke-width="1.5" x1="36" x2="705" y1="31" y2="31"></line>
+<rect fill="#071845" height="18" rx="4" stroke="#FEE47B" stroke-width="1" width="84" x="615" y="11"></rect>
+<text fill="#FEE47B" font-family="Manrope" font-size="10.5" font-weight="600" text-anchor="middle" x="657" y="23.5">Peak (94%)</text>
+<!-- Cyan Attendance Area & Line -->
+<path d="M40,86 L91,75 L142,68 L193,81 L244,54 L295,47 L346,61 L397,31 L448,44 L499,52 L550,38 L601,49 L652,42 L703,48 L703,200 L40,200 Z" fill="url(#cyanAreaGrad)"></path>
+<path d="M40,86 L91,75 L142,68 L193,81 L244,54 L295,47 L346,61 L397,31 L448,44 L499,52 L550,38 L601,49 L652,42 L703,48" fill="none" stroke="#51CBFD" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"></path>
+<!-- Coral Online Attempts Area & Line -->
+<path d="M40,164 L91,158 L142,167 L193,153 L244,149 L295,161 L346,144 L397,139 L448,151 L499,146 L550,141 L601,154 L652,147 L703,143 L703,200 L40,200 Z" fill="url(#coralAreaGrad)"></path>
+<path d="M40,164 L91,158 L142,167 L193,153 L244,149 L295,161 L346,144 L397,139 L448,151 L499,146 L550,141 L601,154 L652,147 L703,143" fill="none" stroke="#FF6B6B" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"></path>
+<!-- Peak Highlight Dot -->
+<circle cx="397" cy="31" fill="#FEE47B" r="4.5" stroke="#0c1c49" stroke-width="2"></circle>
+<!-- X-Axis Dates -->
+<g fill="#bdc8cf" font-family="Manrope" font-size="11" text-anchor="middle">
+<text x="40" y="222">01 Nov</text>
+<text x="142" y="222">03 Nov</text>
+<text x="244" y="222">05 Nov</text>
+<text x="346" y="222">07 Nov</text>
+<text x="448" y="222">09 Nov</text>
+<text x="550" y="222">11 Nov</text>
+<text x="652" y="222">13 Nov</text>
+</g>
+</svg>
+</div>
+</div>
+<!-- Right: Next Exam Countdown Card + 3 Compact Readiness Arc Gauges -->
+<div class="col-span-12 lg:col-span-5 flex flex-col gap-4">
+<!-- Next Exam Countdown Card -->
+<div class="bg-surface-container card-surface p-5 flex flex-col justify-between">
+<div class="flex items-center justify-between">
+<span class="px-2.5 py-1 rounded-full bg-primary-container/15 text-primary-container font-label-md text-label-md">Next exam</span>
+<span class="font-label-md text-label-md text-on-surface-variant tabular-nums">14:30 IST</span>
+</div>
+<div class="my-3 flex items-baseline justify-between gap-4">
+<div>
+<div class="font-display-timer text-display-timer text-primary-container tabular-nums" id="exam-timer">00:42:16</div>
+<h3 class="font-title-md text-title-md text-on-surface mt-1">Operating Systems Practical — Hall A-101</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">Invigilator: Prof. S. Deshmukh · 30 candidates</p>
+</div>
+</div>
+<div class="flex items-center gap-3 pt-1">
+<button class="flex-1 py-2.5 px-4 rounded-xl bg-primary-container text-on-primary-fixed font-label-lg text-label-lg hover:bg-primary transition-colors active:scale-98" type="button">
+                Open hall roster
+              </button>
+<button class="py-2.5 px-4 rounded-xl bg-surface-container-high text-on-surface border border-outline-variant/40 font-label-lg text-label-lg hover:bg-surface-container-highest transition-colors flex items-center gap-1.5 active:scale-98" type="button">
+<span class="material-symbols-outlined text-[18px]">qr_code_scanner</span>
+<span>QR scan</span>
+</button>
+</div>
+</div>
+<!-- 3 Compact Readiness Arc Gauges -->
+<div class="grid grid-cols-3 gap-3 flex-1">
+<!-- Gauge 1: Seats assigned 91% -->
+<div class="bg-surface-container card-surface p-3.5 flex flex-col items-center justify-center text-center">
+<div class="relative w-20 h-12 flex items-end justify-center">
+<svg class="w-full h-full overflow-visible" viewbox="0 0 100 55">
+<path d="M 10 50 A 40 40 0 0 1 90 50" fill="none" stroke="#24325f" stroke-linecap="round" stroke-width="8"></path>
+<path d="M 10 50 A 40 40 0 0 1 90 50" fill="none" stroke="#51CBFD" stroke-dasharray="125.6" stroke-dashoffset="11.3" stroke-linecap="round" stroke-width="8"></path>
+</svg>
+<span class="absolute bottom-0 font-title-md text-title-md text-on-surface tabular-nums">91%</span>
+</div>
+<span class="font-label-md text-label-md text-on-surface mt-2">Seats assigned</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant tabular-nums">109 / 120</span>
+</div>
+<!-- Gauge 2: QR cards issued 78% -->
+<div class="bg-surface-container card-surface p-3.5 flex flex-col items-center justify-center text-center">
+<div class="relative w-20 h-12 flex items-end justify-center">
+<svg class="w-full h-full overflow-visible" viewbox="0 0 100 55">
+<path d="M 10 50 A 40 40 0 0 1 90 50" fill="none" stroke="#24325f" stroke-linecap="round" stroke-width="8"></path>
+<path d="M 10 50 A 40 40 0 0 1 90 50" fill="none" stroke="#FEE47B" stroke-dasharray="125.6" stroke-dashoffset="27.6" stroke-linecap="round" stroke-width="8"></path>
+</svg>
+<span class="absolute bottom-0 font-title-md text-title-md text-on-surface tabular-nums">78%</span>
+</div>
+<span class="font-label-md text-label-md text-on-surface mt-2">QR cards issued</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant tabular-nums">94 / 120</span>
+</div>
+<!-- Gauge 3: Results published 60% -->
+<div class="bg-surface-container card-surface p-3.5 flex flex-col items-center justify-center text-center">
+<div class="relative w-20 h-12 flex items-end justify-center">
+<svg class="w-full h-full overflow-visible" viewbox="0 0 100 55">
+<path d="M 10 50 A 40 40 0 0 1 90 50" fill="none" stroke="#24325f" stroke-linecap="round" stroke-width="8"></path>
+<path d="M 10 50 A 40 40 0 0 1 90 50" fill="none" stroke="#34D399" stroke-dasharray="125.6" stroke-dashoffset="50.2" stroke-linecap="round" stroke-width="8"></path>
+</svg>
+<span class="absolute bottom-0 font-title-md text-title-md text-on-surface tabular-nums">60%</span>
+</div>
+<span class="font-label-md text-label-md text-on-surface mt-2">Results published</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant tabular-nums">3 / 5 subjects</span>
+</div>
+</div>
+</div>
+</section>
+<!-- Lower 4-Column Strip -->
+<section class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+<!-- Column 1: 4 Stacked Compact Sparkline KPIs -->
+<div class="flex flex-col gap-3">
+<!-- KPI 1: Enrolled students -->
+<div class="bg-surface-container card-surface px-4 py-3.5 flex items-center justify-between">
+<div>
+<span class="font-label-md text-label-md text-on-surface-variant">Enrolled students</span>
+<div class="flex items-baseline gap-2 mt-0.5">
+<span class="font-headline-md text-headline-md text-on-surface tabular-nums">120</span>
+<span class="font-label-sm text-label-sm text-primary-container">+6 this week</span>
+</div>
+</div>
+<svg class="w-20 h-8 overflow-visible" viewbox="0 0 80 32">
+<path d="M2,26 L16,22 L30,24 L44,14 L58,16 L78,6" fill="none" stroke="#51CBFD" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"></path>
+</svg>
+</div>
+<!-- KPI 2: Scheduled exams -->
+<div class="bg-surface-container card-surface px-4 py-3.5 flex items-center justify-between">
+<div>
+<span class="font-label-md text-label-md text-on-surface-variant">Scheduled exams</span>
+<div class="flex items-baseline gap-2 mt-0.5">
+<span class="font-headline-md text-headline-md text-on-surface tabular-nums">12</span>
+<span class="font-label-sm text-label-sm" style="color: #34D399;">4 halls active</span>
+</div>
+</div>
+<svg class="w-20 h-8" viewbox="0 0 80 32">
+<rect fill="#34D399" height="12" opacity="0.45" rx="2" width="8" x="4" y="18"></rect>
+<rect fill="#34D399" height="18" opacity="0.65" rx="2" width="8" x="18" y="12"></rect>
+<rect fill="#34D399" height="15" opacity="0.65" rx="2" width="8" x="32" y="15"></rect>
+<rect fill="#34D399" height="22" opacity="0.85" rx="2" width="8" x="46" y="8"></rect>
+<rect fill="#34D399" height="26" rx="2" width="8" x="60" y="4"></rect>
+</svg>
+</div>
+<!-- KPI 3: Present today -->
+<div class="bg-surface-container card-surface px-4 py-3.5 flex items-center justify-between">
+<div>
+<span class="font-label-md text-label-md text-on-surface-variant">Present today</span>
+<div class="flex items-baseline gap-2 mt-0.5">
+<span class="font-headline-md text-headline-md text-on-surface tabular-nums">84%</span>
+<span class="font-label-sm text-label-sm text-tertiary tabular-nums">101 / 120</span>
+</div>
+</div>
+<svg class="w-20 h-8 overflow-visible" viewbox="0 0 80 32">
+<path d="M2,24 L18,18 L34,20 L50,10 L64,12 L78,7" fill="none" stroke="#FEE47B" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"></path>
+</svg>
+</div>
+<!-- KPI 4: Live online attempts -->
+<div class="bg-surface-container card-surface px-4 py-3.5 flex items-center justify-between">
+<div>
+<span class="font-label-md text-label-md text-on-surface-variant">Live online attempts</span>
+<div class="flex items-baseline gap-2 mt-0.5">
+<span class="font-headline-md text-headline-md text-on-surface tabular-nums">14</span>
+<span class="font-label-sm text-label-sm" style="color: #FF6B6B;">0 proctor flags</span>
+</div>
+</div>
+<svg class="w-20 h-8" viewbox="0 0 80 32">
+<rect fill="#FF6B6B" height="10" opacity="0.45" rx="2" width="8" x="4" y="20"></rect>
+<rect fill="#FF6B6B" height="16" opacity="0.65" rx="2" width="8" x="18" y="14"></rect>
+<rect fill="#FF6B6B" height="20" opacity="0.85" rx="2" width="8" x="32" y="10"></rect>
+<rect fill="#FF6B6B" height="14" opacity="0.65" rx="2" width="8" x="46" y="16"></rect>
+<rect fill="#FF6B6B" height="24" rx="2" width="8" x="60" y="6"></rect>
+</svg>
+</div>
+</div>
+<!-- Column 2: Hall A-101 Live Seats (6x5 Grid) -->
+<div class="bg-surface-container card-surface p-5 flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between">
+<h2 class="font-title-md text-title-md text-on-surface">Hall A-101 live seats</h2>
+<span class="w-2 h-2 rounded-full bg-primary-container"></span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5 tabular-nums">30 capacity · 22 present · 5 assigned</p>
+</div>
+<div class="grid grid-cols-6 gap-2 my-4" id="seat-grid">
+<!-- Seats 01-30 rendered cleanly -->
+</div>
+<div class="flex items-center justify-between text-on-surface-variant font-label-sm text-label-sm pt-2 border-t border-outline-variant/30">
+<div class="flex items-center gap-1.5">
+<span class="w-2.5 h-2.5 rounded-sm bg-primary-container"></span>
+<span>Present</span>
+</div>
+<div class="flex items-center gap-1.5">
+<span class="w-2.5 h-2.5 rounded-sm bg-surface-container-highest"></span>
+<span>Assigned</span>
+</div>
+<div class="flex items-center gap-1.5">
+<span class="w-2.5 h-2.5 rounded-sm border border-dashed border-outline-variant"></span>
+<span>Empty</span>
+</div>
+</div>
+</div>
+<!-- Column 3: Pass & Fail by Subject -->
+<div class="bg-surface-container card-surface p-5 flex flex-col justify-between">
+<div>
+<h2 class="font-title-md text-title-md text-on-surface">Pass &amp; fail by subject</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">Evaluated midterm cohorts</p>
+</div>
+<div class="space-y-3.5 my-4">
+<!-- Data Structures -->
+<div>
+<div class="flex justify-between font-label-md text-label-md mb-1">
+<span class="text-on-surface">Data Structures</span>
+<span class="tabular-nums text-on-surface-variant"><span class="text-primary-container">88%</span> / <span style="color:#FF6B6B;">12%</span></span>
+</div>
+<div class="w-full h-2 rounded-full bg-surface-container-highest overflow-hidden flex">
+<div class="h-full bg-primary-container" style="width: 88%;"></div>
+<div class="h-full" style="width: 12%; background-color: #FF6B6B;"></div>
+</div>
+</div>
+<!-- Operating Systems -->
+<div>
+<div class="flex justify-between font-label-md text-label-md mb-1">
+<span class="text-on-surface">Operating Systems</span>
+<span class="tabular-nums text-on-surface-variant"><span class="text-primary-container">82%</span> / <span style="color:#FF6B6B;">18%</span></span>
+</div>
+<div class="w-full h-2 rounded-full bg-surface-container-highest overflow-hidden flex">
+<div class="h-full bg-primary-container" style="width: 82%;"></div>
+<div class="h-full" style="width: 18%; background-color: #FF6B6B;"></div>
+</div>
+</div>
+<!-- Database Systems -->
+<div>
+<div class="flex justify-between font-label-md text-label-md mb-1">
+<span class="text-on-surface">Database Systems</span>
+<span class="tabular-nums text-on-surface-variant"><span class="text-primary-container">91%</span> / <span style="color:#FF6B6B;">9%</span></span>
+</div>
+<div class="w-full h-2 rounded-full bg-surface-container-highest overflow-hidden flex">
+<div class="h-full bg-primary-container" style="width: 91%;"></div>
+<div class="h-full" style="width: 9%; background-color: #FF6B6B;"></div>
+</div>
+</div>
+<!-- Computer Networks -->
+<div>
+<div class="flex justify-between font-label-md text-label-md mb-1">
+<span class="text-on-surface">Computer Networks</span>
+<span class="tabular-nums text-on-surface-variant"><span class="text-primary-container">79%</span> / <span style="color:#FF6B6B;">21%</span></span>
+</div>
+<div class="w-full h-2 rounded-full bg-surface-container-highest overflow-hidden flex">
+<div class="h-full bg-primary-container" style="width: 79%;"></div>
+<div class="h-full" style="width: 21%; background-color: #FF6B6B;"></div>
+</div>
+</div>
+<!-- Engineering Mathematics -->
+<div>
+<div class="flex justify-between font-label-md text-label-md mb-1">
+<span class="text-on-surface">Engineering Mathematics</span>
+<span class="tabular-nums text-on-surface-variant"><span class="text-primary-container">74%</span> / <span style="color:#FF6B6B;">26%</span></span>
+</div>
+<div class="w-full h-2 rounded-full bg-surface-container-highest overflow-hidden flex">
+<div class="h-full bg-primary-container" style="width: 74%;"></div>
+<div class="h-full" style="width: 26%; background-color: #FF6B6B;"></div>
+</div>
+</div>
+</div>
+<div class="flex items-center gap-4 text-on-surface-variant font-label-sm text-label-sm pt-2 border-t border-outline-variant/30">
+<div class="flex items-center gap-1.5">
+<span class="w-2.5 h-2.5 rounded-sm bg-primary-container"></span>
+<span>Pass</span>
+</div>
+<div class="flex items-center gap-1.5">
+<span class="w-2.5 h-2.5 rounded-sm" style="background-color: #FF6B6B;"></span>
+<span>Fail</span>
+</div>
+</div>
+</div>
+<!-- Column 4: Live Activity Stream -->
+<div class="bg-surface-container card-surface p-5 flex flex-col justify-between">
+<div class="flex items-center justify-between mb-3">
+<div>
+<h2 class="font-title-md text-title-md text-on-surface">Live activity stream</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">Real-time</p>
+</div>
+<span class="w-2 h-2 rounded-full bg-primary-container animate-pulse"></span>
+</div>
+<div class="space-y-3.5 flex-1 flex flex-col justify-center">
+<!-- Item 1 -->
+<div class="flex items-start gap-3">
+<span class="w-2 h-2 rounded-full bg-primary-container mt-1.5 shrink-0"></span>
+<div class="min-w-0">
+<p class="font-body-sm text-body-sm text-on-surface leading-snug">
+<span class="font-semibold">Aanya Rao</span> <span class="text-on-surface-variant tabular-nums">(24DM001)</span> checked in via QR
+                </p>
+<p class="font-label-sm text-label-sm text-on-surface-variant mt-0.5">Hall A-101 · Just now</p>
+</div>
+</div>
+<!-- Item 2 -->
+<div class="flex items-start gap-3">
+<span class="w-2 h-2 rounded-full mt-1.5 shrink-0" style="background-color: #FF6B6B;"></span>
+<div class="min-w-0">
+<p class="font-body-sm text-body-sm text-on-surface leading-snug">
+<span class="font-semibold">Rohan Kulkarni</span> <span class="text-on-surface-variant tabular-nums">(24DM014)</span> started online test
+                </p>
+<p class="font-label-sm text-label-sm text-on-surface-variant mt-0.5">Computer Networks · 2 mins ago</p>
+</div>
+</div>
+<!-- Item 3 -->
+<div class="flex items-start gap-3">
+<span class="w-2 h-2 rounded-full mt-1.5 shrink-0" style="background-color: #34D399;"></span>
+<div class="min-w-0">
+<p class="font-body-sm text-body-sm text-on-surface leading-snug">
+<span class="font-semibold">Kavya Nair</span> <span class="text-on-surface-variant tabular-nums">(24DM029)</span> submitted midterm
+                </p>
+<p class="font-label-sm text-label-sm text-on-surface-variant mt-0.5">Data Structures · 5 mins ago</p>
+</div>
+</div>
+<!-- Item 4 -->
+<div class="flex items-start gap-3">
+<span class="w-2 h-2 rounded-full bg-primary-container mt-1.5 shrink-0"></span>
+<div class="min-w-0">
+<p class="font-body-sm text-body-sm text-on-surface leading-snug">
+<span class="font-semibold">Vikramaditya Joshi</span> <span class="text-on-surface-variant tabular-nums">(24DM033)</span> checked in via QR
+                </p>
+<p class="font-label-sm text-label-sm text-on-surface-variant mt-0.5">Hall A-101 · 8 mins ago</p>
+</div>
+</div>
+</div>
+</div>
+</section>
+</main>
+</div>
+<script>
+    // Populate 6x5 Hall A-101 seat grid (22 present, 5 assigned, 3 empty)
+    const seatGrid = document.getElementById('seat-grid');
+    if (seatGrid) {
+      for (let i = 1; i <= 30; i++) {
+        const label = String(i).padStart(2, '0');
+        const seat = document.createElement('button');
+        seat.type = 'button';
+        seat.textContent = label;
+        seat.title = `Seat ${label}`;
+
+        if (i <= 22) {
+          seat.className = 'h-8 rounded-lg bg-primary-container text-on-primary-fixed font-label-md text-label-md font-bold tabular-nums flex items-center justify-center transition-transform hover:scale-105';
+        } else if (i <= 27) {
+          seat.className = 'h-8 rounded-lg bg-surface-container-highest text-on-surface-variant font-label-md text-label-md tabular-nums flex items-center justify-center transition-transform hover:scale-105';
+        } else {
+          seat.className = 'h-8 rounded-lg border border-dashed border-outline-variant/70 text-on-surface-variant/60 font-label-md text-label-md tabular-nums flex items-center justify-center';
+        }
+        seatGrid.appendChild(seat);
+      }
+    }
+
+    // Live countdown timer starting at 00:42:16
+    const timerEl = document.getElementById('exam-timer');
+    if (timerEl) {
+      let totalSeconds = 42 * 60 + 16;
+      setInterval(() => {
+        if (totalSeconds > 0) {
+          totalSeconds -= 1;
+          const hrs = String(Math.floor(totalSeconds / 3600)).padStart(2, '0');
+          const mins = String(Math.floor((totalSeconds % 3600) / 60)).padStart(2, '0');
+          const secs = String(totalSeconds % 60).padStart(2, '0');
+          timerEl.textContent = `${hrs}:${mins}:${secs}`;
+        }
+      }, 1000);
+    }
+  </script>
+</body></html>

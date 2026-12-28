@@ -10,9 +10,7 @@ function getInitialTheme() {
   } catch {
     // ignore storage errors
   }
-  if (typeof window !== "undefined" && window.matchMedia?.("(prefers-color-scheme: dark)").matches) {
-    return "dark";
-  }
+  // Default to light theme for everyone irrespective of OS preference.
   return "light";
 }
 

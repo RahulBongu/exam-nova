@@ -243,7 +243,7 @@ export function RegistrationsPage({
             </select>
           </div>
           <span className="sheet-meta">
-            {visibleRegistrations.length} / {registrations.length} ENTRIES
+            {visibleRegistrations.length} / {registrations.length} entries
           </span>
         </div>
         <DataTable

@@ -1,5 +1,6 @@
-import { useState, useEffect } from "react";
-import { getMyRegistrations, getStudentExamResult } from "../../api";
+import { useQuery } from "@tanstack/react-query";
+import { getMyExamHistory } from "../../api";
+import { queryKeys } from "../../lib/queryClient";
 import { formatTime, formatDate } from "../../lib/utils";
 import {
   DataTable,
@@ -10,78 +11,16 @@ import {
 import { Icon } from "../../components/icons";
 
 export function StudentExaminationsPage({ onStartExam }) {
-  const [registrations, setRegistrations] = useState([]);
-  const [submittedExamIds, setSubmittedExamIds] = useState([]);
-  const [loadingRegistrations, setLoadingRegistrations] = useState(true);
-  const [registrationsError, setRegistrationsError] = useState("");
+  const historyQuery = useQuery({
+    queryKey: queryKeys.myHistory,
+    queryFn: getMyExamHistory,
+  });
 
-  async function fetchMyExaminations() {
-    const response = await getMyRegistrations();
-    const registrationList = response?.registrations ?? response?.data ?? [];
-    const onlineRegistrations = registrationList.filter(
-      (item) => String(item.mode ?? item.exam_mode ?? "").toUpperCase() === "ONLINE"
-    );
-
-    const resultChecks = await Promise.all(
-      onlineRegistrations.map(async (item) => {
-        try {
-          const result = await getStudentExamResult(Number(item.exam_id));
-          return String(result?.status ?? "").toUpperCase() === "SUBMITTED"
-            ? Number(item.exam_id)
-            : null;
-        } catch {
-          return null;
-        }
-      })
-    );
-
-    return {
-      registrationList,
-      submittedIds: resultChecks.filter((id) => id !== null),
-    };
-  }
-
-  useEffect(() => {
-    let cancelled = false;
-
-    fetchMyExaminations()
-      .then(({ registrationList, submittedIds }) => {
-        if (cancelled) return;
-        setRegistrations(registrationList);
-        setSubmittedExamIds(submittedIds);
-      })
-      .catch((error) => {
-        if (cancelled) return;
-        console.error("My examinations loading error:", error);
-        setRegistrationsError(
-          error.message || "Unable to load your examination registrations."
-        );
-      })
-      .finally(() => {
-        if (!cancelled) setLoadingRegistrations(false);
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  async function handleRefreshExaminations() {
-    setLoadingRegistrations(true);
-    setRegistrationsError("");
-    try {
-      const { registrationList, submittedIds } = await fetchMyExaminations();
-      setRegistrations(registrationList);
-      setSubmittedExamIds(submittedIds);
-    } catch (error) {
-      console.error("My examinations loading error:", error);
-      setRegistrationsError(
-        error.message || "Unable to load your examination registrations."
-      );
-    } finally {
-      setLoadingRegistrations(false);
-    }
-  }
+  const registrations = historyQuery.data?.history || [];
+  const loadingRegistrations = historyQuery.isLoading;
+  const registrationsError = historyQuery.isError
+    ? historyQuery.error?.message || "Unable to load your examination registrations."
+    : "";
 
   return (
     <section>
@@ -96,8 +35,8 @@ export function StudentExaminationsPage({ onStartExam }) {
         <button
           type="button"
           className="secondary-button small-button"
-          onClick={handleRefreshExaminations}
-          disabled={loadingRegistrations}
+          onClick={() => historyQuery.refetch()}
+          disabled={loadingRegistrations || historyQuery.isFetching}
         >
           <Icon name="arrowRight" size={14} />
           Refresh
@@ -111,7 +50,7 @@ export function StudentExaminationsPage({ onStartExam }) {
             <button
               type="button"
               className="secondary-button small-button"
-              onClick={handleRefreshExaminations}
+              onClick={() => historyQuery.refetch()}
             >
               Retry
             </button>
@@ -134,7 +73,7 @@ export function StudentExaminationsPage({ onStartExam }) {
             <button
               type="button"
               className="secondary-button small-button"
-              onClick={handleRefreshExaminations}
+              onClick={() => historyQuery.refetch()}
             >
               Refresh
             </button>
@@ -163,9 +102,7 @@ export function StudentExaminationsPage({ onStartExam }) {
               render: (item) => (
                 <>
                   {formatDate(item.exam_date)}
-                  <span
-                    className="cell-subline"
-                  >
+                  <span className="cell-subline">
                     {formatTime(item.start_time)} – {formatTime(item.end_time)}
                   </span>
                 </>
@@ -175,13 +112,14 @@ export function StudentExaminationsPage({ onStartExam }) {
               key: "mode",
               label: "Mode",
               render: (item) => {
-                const mode = String(item.mode ?? item.exam_mode ?? "").toUpperCase();
+                const mode = String(item.mode ?? "").toUpperCase();
+                const label = mode === "ONLINE" ? "Online" : mode === "OFFLINE" ? "Offline" : mode || "Unspecified";
                 return (
                   <StatusBadge
-                    tone={mode === "ONLINE" ? "success" : "warning"}
+                    tone={mode === "ONLINE" ? "info" : "warning"}
                     icon={mode === "ONLINE" ? "online" : "rooms"}
                   >
-                    {mode || "Unspecified"}
+                    {label}
                   </StatusBadge>
                 );
               },
@@ -190,28 +128,36 @@ export function StudentExaminationsPage({ onStartExam }) {
               key: "action",
               label: "Status / action",
               render: (item) => {
-                const mode = String(item.mode ?? item.exam_mode ?? "").toUpperCase();
+                const mode = String(item.mode ?? "").toUpperCase();
                 if (mode !== "ONLINE") {
                   return (
-                    <StatusBadge tone="neutral" icon="seating">
-                      Offline hall
-                    </StatusBadge>
+                    <div className="cell-actions">
+                      <StatusBadge tone="neutral" icon="seating">
+                        {item.room_name
+                          ? `${item.room_name}${item.seat_number ? `, Seat ${item.seat_number}` : ""}`
+                          : "Offline hall"}
+                      </StatusBadge>
+                    </div>
                   );
                 }
-                const isSubmitted = submittedExamIds.includes(Number(item.exam_id));
-                return isSubmitted ? (
-                  <StatusBadge tone="success" icon="check">
-                    Completed
-                  </StatusBadge>
-                ) : (
-                  <button
-                    type="button"
-                    className="primary-button small-button"
-                    onClick={() => onStartExam(item)}
-                  >
-                    Start exam
-                    <Icon name="arrowRight" size={14} />
-                  </button>
+                const isSubmitted = item.attempt_status === "SUBMITTED";
+                return (
+                  <div className="cell-actions">
+                    {isSubmitted ? (
+                      <StatusBadge tone="success" icon="check">
+                        Completed
+                      </StatusBadge>
+                    ) : (
+                      <button
+                        type="button"
+                        className="primary-button small-button"
+                        onClick={() => onStartExam(item)}
+                      >
+                        {item.attempt_status === "IN_PROGRESS" ? "Resume exam" : "Start exam"}
+                        <Icon name="arrowRight" size={14} />
+                      </button>
+                    )}
+                  </div>
                 );
               },
             },
