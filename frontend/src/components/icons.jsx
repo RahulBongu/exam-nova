@@ -40,6 +40,7 @@ import {
   Flag,
   ArrowsClockwise,
   DotsThree,
+  Camera,
 } from "@phosphor-icons/react";
 
 const ICONS = {
@@ -85,6 +86,7 @@ const ICONS = {
   flag: Flag,
   refresh: ArrowsClockwise,
   more: DotsThree,
+  camera: Camera,
 };
 
 export function Icon({ name, size = 20, weight = "regular" }) {

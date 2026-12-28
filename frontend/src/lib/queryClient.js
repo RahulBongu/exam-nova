@@ -26,6 +26,7 @@ export const queryKeys = {
   attendance: (examId = "") => ["attendance", String(examId || "all")],
   seating: (examId) => ["seating", String(examId || "")],
   qrCodes: (examId) => ["qrCodes", String(examId || "")],
+  faceProfiles: ["faceId", "profiles"],
   myRegistrations: ["student", "registrations"],
   myProfile: ["student", "profile"],
   myAttendance: ["student", "attendance"],
