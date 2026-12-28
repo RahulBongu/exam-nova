@@ -36,18 +36,94 @@
   border-radius: var(--radius-lg);
   padding: 18px;
   color: #f3f6f4;
-  min-height: 280px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 12px;
+  gap: 14px;
   box-shadow: var(--shadow-glass);
 }
 
-.qr-viewfinder #qr-reader {
+.qr-camera-frame {
+  position: relative;
   width: 100%;
-  max-width: 420px;
+  max-width: 340px;
+  aspect-ratio: 1 / 1;
+  border-radius: 18px;
+  overflow: hidden;
+  background: #141a1d;
+  border: 1.5px solid rgba(198, 244, 50, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.qr-camera-frame #examnova-qr-reader {
+  width: 100%;
+  height: 100%;
+}
+
+.qr-camera-frame #examnova-qr-reader video {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  display: block;
+}
+
+.qr-camera-placeholder {
+  position: absolute;
+  inset: 0;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: #141a1d;
+  color: #c7d3cc;
+  text-align: center;
+  font-size: 13px;
+}
+
+/* Face ID square camera frame (same visual system) */
+.face-camera-frame {
+  position: relative;
+  width: 100%;
+  max-width: 340px;
+  aspect-ratio: 1 / 1;
+  border-radius: 18px;
+  overflow: hidden;
+  background: #141a1d;
+  border: 1.5px solid rgba(47, 107, 255, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.face-camera-frame video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scaleX(-1);
+  display: block;
+}
+
+.face-guide-ring {
+  position: absolute;
+  width: 62%;
+  height: 72%;
+  border-radius: 999px;
+  border: 2px dashed rgba(255, 255, 255, 0.65);
+  pointer-events: none;
+}
+
+.face-guide-ring--ok {
+  border-style: solid;
+  border-color: #c6f432;
+}
+
+.face-guide-ring--warn {
+  border-color: #f2762e;
 }
 
 .qr-result-sheet {

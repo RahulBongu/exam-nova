@@ -51,6 +51,7 @@ const importers = {
   seating: () => import("./pages/admin/SeatingPage"),
   qrCodes: () => import("./pages/admin/QrCodesPage"),
   qrVerification: () => import("./pages/admin/QrVerificationPage"),
+  faceId: () => import("./pages/admin/FaceIdPage"),
   attendance: () => import("./pages/admin/AttendancePage"),
   onlineExam: () => import("./pages/admin/OnlineExamPage"),
   onlineResults: () => import("./pages/admin/OnlineResultsPage"),
@@ -77,6 +78,7 @@ const RegistrationsPage = lazyNamed("registrations", "RegistrationsPage");
 const SeatingPage = lazyNamed("seating", "SeatingPage");
 const QrCodesPage = lazyNamed("qrCodes", "QrCodesPage");
 const QrVerificationPage = lazyNamed("qrVerification", "QrVerificationPage");
+const FaceIdPage = lazyNamed("faceId", "FaceIdPage");
 const AttendancePage = lazyNamed("attendance", "AttendancePage");
 const OnlineExamPage = lazyNamed("onlineExam", "OnlineExamPage");
 const OnlineResultsPage = lazyNamed("onlineResults", "OnlineResultsPage");
@@ -104,6 +106,8 @@ const ADMIN_NAV = [
   { to: "/attendance", label: "Attendance", icon: "attendance", group: "Halls", prefetch: "attendance" },
   { to: "/qr/generate", label: "Generate QR", icon: "qr", group: "QR", prefetch: "qrCodes" },
   { to: "/qr/scan", label: "Scan QR", icon: "scan", group: "QR", prefetch: "qrVerification" },
+  { to: "/face-id/enroll", label: "Enroll Face ID", icon: "camera", group: "Face ID", prefetch: "faceId" },
+  { to: "/face-id/verify", label: "Verify Face ID", icon: "search", group: "Face ID", prefetch: "faceId" },
   { to: "/online-results", label: "Results", icon: "results", group: "Insights", prefetch: "onlineResults" },
   { to: "/analytics", label: "Analytics", icon: "analytics", group: "Insights", prefetch: "analytics" },
 ];
@@ -114,6 +118,7 @@ const GROUP_ICONS = {
   Exams: "exams",
   Halls: "seating",
   QR: "qr",
+  "Face ID": "camera",
   Insights: "analytics",
   Overview: "dashboard",
   "My exams": "exams",
@@ -141,6 +146,8 @@ const ADMIN_RESTRICTED_PATHS = [
   "/attendance",
   "/qr",
   "/qr/*",
+  "/face-id",
+  "/face-id/*",
   "/qr-codes",
   "/qr-verification",
   "/online-exams",
@@ -805,6 +812,15 @@ function AdminWorkspace({ currentUser, onLogout }) {
             }
           />
           <Route path="/qr" element={<Navigate to="/qr/generate" replace />} />
+          <Route path="/face-id" element={<Navigate to="/face-id/enroll" replace />} />
+          <Route
+            path="/face-id/enroll"
+            element={<FaceIdPage key="enroll" mode="enroll" students={students} exams={exams} />}
+          />
+          <Route
+            path="/face-id/verify"
+            element={<FaceIdPage key="verify" mode="verify" students={students} exams={exams} />}
+          />
           <Route path="/qr-codes" element={<Navigate to="/qr/generate" replace />} />
           <Route path="/qr-verification" element={<Navigate to="/qr/scan" replace />} />
           <Route path="/login" element={<Navigate to="/" replace />} />

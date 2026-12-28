@@ -248,6 +248,27 @@ export const verifyQrToken = (token, examId = null) => {
 export const getQrCodes = (examId) =>
   get(`/qr/${Number(examId)}`);
 
+// --------------------------------------------------
+// FACE ID ENROLLMENT AND VERIFICATION (ADMIN ONLY)
+// --------------------------------------------------
+
+export const getFaceProfiles = () => get("/face-id/");
+
+export const enrollStudentFace = (studentId, descriptor, sampleCount = 1) =>
+  post(`/face-id/enroll/${Number(studentId)}`, {
+    descriptor,
+    sample_count: sampleCount,
+  });
+
+export const deleteStudentFace = (studentId) =>
+  del(`/face-id/${Number(studentId)}`);
+
+export const verifyFaceDescriptor = (descriptor, threshold) =>
+  post("/face-id/verify", {
+    descriptor,
+    ...(threshold !== undefined ? { threshold } : {}),
+  });
+
 // Downloads a ZIP of freshly generated QR PNGs (tokens rotate on download).
 export const downloadQrZip = async (examId) => {
   const token = sessionStorage.getItem(TOKEN_KEY);
