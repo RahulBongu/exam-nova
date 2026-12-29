@@ -1,27 +1,56 @@
-import { useState, useRef, useEffect } from "react";
-import { Html5QrcodeScanner, Html5Qrcode } from "html5-qrcode";
+import { useEffect, useRef, useState } from "react";
+import { Html5Qrcode } from "html5-qrcode";
 import { verifyQrToken } from "../../api";
 import { getStudentName, getExamName, getRecordId, getExamId } from "../../lib/utils";
 import { InlineAlert, StatusBadge } from "../../components/common";
 import { Icon } from "../../components/icons";
 
-export function QrVerificationPage({ students, exams }) {
+export function QrVerificationPage({
+  students = [],
+  exams = [],
+  onAttendanceUpdated,
+}) {
+  const [selectedExamId, setSelectedExamId] = useState("");
   const [verificationResult, setVerificationResult] = useState(null);
   const [verificationError, setVerificationError] = useState("");
   const [cameraError, setCameraError] = useState("");
-  const [cameraActive, setCameraActive] = useState(false);
+  const [cameraState, setCameraState] = useState("idle"); // idle | loading | active | denied
   const [manualToken, setManualToken] = useState("");
   const [verifying, setVerifying] = useState(false);
   const [imageScanning, setImageScanning] = useState(false);
 
   const scannerRef = useRef(null);
   const scanInProgressRef = useRef(false);
+  const lastDecodedRef = useRef({ text: "", at: 0 });
+  const selectedExamRef = useRef(selectedExamId);
+  const onAttendanceUpdatedRef = useRef(onAttendanceUpdated);
 
-  async function verifyToken(token) {
+  useEffect(() => {
+    selectedExamRef.current = selectedExamId;
+    onAttendanceUpdatedRef.current = onAttendanceUpdated;
+  }, [selectedExamId, onAttendanceUpdated]);
+
+  const insecureCameraOrigin =
+    typeof window !== "undefined" &&
+    !window.isSecureContext &&
+    window.location.hostname !== "localhost" &&
+    window.location.hostname !== "127.0.0.1";
+
+  async function verifyToken(token, fromCamera = false) {
     const cleanToken = token?.trim();
     if (!cleanToken) {
       setVerificationError("QR token is empty.");
       return;
+    }
+    if (fromCamera) {
+      const now = Date.now();
+      if (
+        lastDecodedRef.current.text === cleanToken &&
+        now - lastDecodedRef.current.at < 3000
+      ) {
+        return;
+      }
+      lastDecodedRef.current = { text: cleanToken, at: now };
     }
     if (scanInProgressRef.current) return;
 
@@ -31,55 +60,128 @@ export function QrVerificationPage({ students, exams }) {
     setVerificationResult(null);
 
     try {
-      setVerificationResult(await verifyQrToken(cleanToken));
+      const response = await verifyQrToken(cleanToken, selectedExamRef.current || null);
+      setVerificationResult(response);
+      if (response?.valid) {
+        onAttendanceUpdatedRef.current?.();
+      }
     } catch (error) {
-      console.error("QR verification error:", error);
-      setVerificationError(error.message || "Unable to verify QR code.");
+      setVerificationError(error.message || "Invalid or already scanned QR code.");
     } finally {
       setVerifying(false);
       scanInProgressRef.current = false;
     }
   }
 
+  async function stopCamera() {
+    const scanner = scannerRef.current;
+    scannerRef.current = null;
+    if (scanner) {
+      try {
+        if (scanner.isScanning) {
+          await scanner.stop();
+        }
+      } catch {
+        // ignore stop error
+      }
+      try {
+        await scanner.clear();
+      } catch {
+        // ignore clear error
+      }
+    }
+    setCameraState("idle");
+  }
+
   async function startCamera() {
     setCameraError("");
-    const scanner = new Html5QrcodeScanner(
-      "examnova-qr-reader",
-      { fps: 10, qrbox: { width: 250, height: 250 }, rememberLastUsedCamera: true },
-      false
-    );
-    scannerRef.current = scanner;
-    setCameraActive(true);
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      setCameraState("denied");
+      setCameraError(
+        insecureCameraOrigin
+          ? "Camera access requires HTTPS or localhost. Use image upload or manual token entry on this origin."
+          : "Camera is unavailable in this browser. Use image upload or manual token entry."
+      );
+      return;
+    }
+
+    await stopCamera();
+    setCameraState("loading");
+
+    // Pick a real camera device ID cleanly (prefers rear camera on phones, falls back to first laptop webcam).
+    let cameraConfig;
     try {
-      await scanner.render(
-        async (decodedText) => {
-          await verifyToken(decodedText);
+      const cameras = await Html5Qrcode.getCameras();
+      if (!cameras || cameras.length === 0) {
+        setCameraState("denied");
+        setCameraError(
+          "No camera device was detected. Connect a camera or use image upload / manual token entry."
+        );
+        return;
+      }
+      const rear = cameras.find((cam) => /back|rear|environment/i.test(cam.label || ""));
+      cameraConfig = rear ? rear.id : cameras[0].id;
+    } catch (err) {
+      const name = err?.name || "";
+      setCameraState("denied");
+      if (name === "NotAllowedError" || name === "PermissionDeniedError") {
+        setCameraError(
+          "Camera permission was denied. Allow camera access in your browser site settings, then click Start camera again."
+        );
+      } else {
+        setCameraError(
+          "Could not access a camera. Check browser permissions or confirm no other app is using the webcam."
+        );
+      }
+      return;
+    }
+
+    const scanner = new Html5Qrcode("examnova-qr-reader", { verbose: false });
+    scannerRef.current = scanner;
+
+    try {
+      await scanner.start(
+        cameraConfig,
+        {
+          fps: 10,
+          qrbox: { width: 210, height: 210 },
+          aspectRatio: 1.0,
+        },
+        (decodedText) => {
+          verifyToken(decodedText, true);
         },
         () => {}
       );
-    } catch (error) {
-      console.error("Camera start error:", error);
+      setCameraState("active");
+    } catch (err) {
+      scannerRef.current = null;
+      try {
+        await scanner.clear();
+      } catch {
+        // ignore
+      }
+      setCameraState("denied");
       setCameraError(
-        "Unable to start the camera. Check browser permission, HTTPS/localhost access, or use image/manual verification instead."
+        err?.message?.includes("Permission") || err?.name === "NotAllowedError"
+          ? "Camera permission was denied. Allow camera access in your browser site settings."
+          : "Camera could not start. Make sure no other tab or app is using it, or use image upload / manual token entry."
       );
-      setCameraActive(false);
     }
   }
 
-  async function stopCamera() {
-    if (!scannerRef.current) return;
-    try {
-      await scannerRef.current.clear();
-    } catch (error) {
-      console.warn("Scanner cleanup:", error);
-    }
-    scannerRef.current = null;
-    setCameraActive(false);
-  }
-
-  useEffect(() => () => {
-    scannerRef.current?.clear?.().catch(() => {});
-  }, []);
+  useEffect(
+    () => () => {
+      const scanner = scannerRef.current;
+      scannerRef.current = null;
+      if (scanner) {
+        (scanner.isScanning ? scanner.stop().catch(() => {}) : Promise.resolve())
+          .finally(() => {
+            scanner.clear?.();
+          });
+      }
+    },
+    []
+  );
 
   async function handleImageFile(event) {
     const file = event.target.files?.[0];
@@ -87,7 +189,7 @@ export function QrVerificationPage({ students, exams }) {
     setVerificationError("");
     setVerificationResult(null);
     if (!file.type.startsWith("image/")) {
-      setVerificationError("Please choose a valid image file.");
+      setVerificationError("Choose a valid image file.");
       event.target.value = "";
       return;
     }
@@ -99,18 +201,17 @@ export function QrVerificationPage({ students, exams }) {
       const decodedText = await imageScanner.scanFile(file, true);
       await verifyToken(decodedText);
     } catch (error) {
-      console.error("QR image scan error:", error);
       setVerificationError(
         error?.message?.includes("No MultiFormat Readers")
           ? "No QR code was detected in that image."
-          : "Unable to read a QR code from this image. Please try a clear QR image."
+          : "Unable to read a QR code from this image."
       );
     } finally {
       if (imageScanner) {
         try {
           await imageScanner.clear();
-        } catch (cleanupError) {
-          console.warn("Image scanner cleanup:", cleanupError);
+        } catch {
+          // ignore
         }
       }
       setImageScanning(false);
@@ -121,7 +222,7 @@ export function QrVerificationPage({ students, exams }) {
   async function handleManualVerification(event) {
     event.preventDefault();
     if (!manualToken.trim()) {
-      setVerificationError("Please enter a QR token.");
+      setVerificationError("Enter a QR token.");
       return;
     }
     await verifyToken(manualToken);
@@ -136,20 +237,70 @@ export function QrVerificationPage({ students, exams }) {
     ? exams.find((item) => Number(getExamId(item)) === Number(result.exam_id))
     : null;
 
+  const isDuplicate = Boolean(result?.valid && !result?.attendance_recorded);
+  const bannerLabel = !result?.valid
+    ? "Verification failed"
+    : isDuplicate
+      ? result.attendance_status === "ABSENT"
+        ? "Marked absent"
+        : "Already checked in"
+      : "Checked in";
+
   return (
-    <section>
-      <div className="ledger-sheet">
-        <div className="sheet-header">
-          <h3>Camera scan</h3>
-          <span className="sheet-meta">{cameraActive ? "SCANNING" : "READY"}</span>
+    <section className="qr-scanner-shell">
+      <div>
+        <div className="ledger-sheet" style={{ marginBottom: 14 }}>
+          <div className="sheet-header">
+            <h3>Examination filter</h3>
+            <span className="sheet-meta">Optional session check</span>
+          </div>
+          <div className="sheet-body">
+            <div className="form-group" style={{ marginBottom: 0 }}>
+              <label htmlFor="qr-scan-exam-select">Expected examination</label>
+              <select
+                id="qr-scan-exam-select"
+                className="filter-select"
+                value={selectedExamId}
+                onChange={(event) => {
+                  setSelectedExamId(event.target.value);
+                  setVerificationError("");
+                  setVerificationResult(null);
+                }}
+              >
+                <option value="">Any active examination</option>
+                {exams.map((item) => (
+                  <option key={getExamId(item)} value={getExamId(item)}>
+                    {getExamName(item)} (ID: {getExamId(item)})
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
         </div>
-        <div className="sheet-body">
-          {cameraError && <InlineAlert tone="error">{cameraError}</InlineAlert>}
+
+        <div className="qr-viewfinder" aria-label="QR camera scanner">
+          <div className="qr-camera-frame">
+            <div id="examnova-qr-reader" />
+            {cameraState !== "active" && (
+              <div className="qr-camera-placeholder">
+                <Icon name="scan" size={40} />
+                <p style={{ margin: 0 }}>
+                  {cameraState === "loading"
+                    ? "Starting camera..."
+                    : "Square live viewfinder. Click Start camera to scan a hall ticket QR code."}
+                </p>
+              </div>
+            )}
+          </div>
           <div className="button-row">
-            {!cameraActive ? (
-              <button type="button" className="primary-button" onClick={startCamera}>
-                <Icon name="scan" size={16} />
-                Start camera
+            {cameraState !== "active" ? (
+              <button
+                type="button"
+                className="primary-button"
+                onClick={startCamera}
+                disabled={cameraState === "loading"}
+              >
+                {cameraState === "loading" ? "Starting camera..." : "Start camera"}
               </button>
             ) : (
               <button type="button" className="danger-button" onClick={stopCamera}>
@@ -157,100 +308,146 @@ export function QrVerificationPage({ students, exams }) {
               </button>
             )}
           </div>
-          <div className="scanner-frame">
-            <div id="examnova-qr-reader" />
-          </div>
-          <p className="progress-caption">
-            Camera access requires localhost or HTTPS. You can also scan an image
-            file or enter the token manually below.
-          </p>
         </div>
-      </div>
 
-      <div className="ledger-sheet">
-        <div className="sheet-header">
-          <h3>Scan an image file</h3>
-          <span className="sheet-meta">PNG / JPG</span>
-        </div>
-        <div className="sheet-body">
-          <div className="form-group">
-            <label htmlFor="qr-image-file">Image containing QR code</label>
-            <input
-              id="qr-image-file"
-              type="file"
-              accept="image/*"
-              onChange={handleImageFile}
-              disabled={imageScanning || verifying}
-            />
-          </div>
-          {imageScanning && (
-            <InlineAlert tone="info">Reading QR code from image...</InlineAlert>
-          )}
-          <div id="examnova-image-qr-reader" className="sr-only" />
-        </div>
-      </div>
+        {insecureCameraOrigin && (
+          <InlineAlert tone="warning">
+            Live camera scanning requires localhost or HTTPS in most browsers. Use image upload
+            or manual token entry below if camera access is blocked.
+          </InlineAlert>
+        )}
+        {cameraError && <InlineAlert tone="error">{cameraError}</InlineAlert>}
 
-      <div className="ledger-sheet">
-        <div className="sheet-header">
-          <h3>Manual token verification</h3>
-          <span className="sheet-meta">FALLBACK</span>
-        </div>
-        <div className="sheet-body">
-          <form onSubmit={handleManualVerification}>
+        <div className="ledger-sheet" style={{ marginTop: 16 }}>
+          <div className="sheet-header">
+            <h3>Fallback verification</h3>
+          </div>
+          <div className="sheet-body">
             <div className="form-group">
-              <label htmlFor="qr-manual-token">QR token</label>
+              <label htmlFor="qr-image-file">Upload QR code image</label>
               <input
-                id="qr-manual-token"
-                type="text"
-                value={manualToken}
-                onChange={(event) => setManualToken(event.target.value)}
-                placeholder="Paste the QR token"
-                autoComplete="off"
+                id="qr-image-file"
+                type="file"
+                accept="image/*"
+                onChange={handleImageFile}
+                disabled={imageScanning || verifying}
               />
             </div>
-            <button
-              type="submit"
-              className="primary-button"
-              disabled={verifying || imageScanning || !manualToken.trim()}
-            >
-              <Icon name="check" size={15} />
-              {verifying ? "Verifying..." : "Verify token"}
-            </button>
-          </form>
+            <div id="examnova-image-qr-reader" className="sr-only" />
+
+            <form onSubmit={handleManualVerification} style={{ marginTop: 12 }}>
+              <div className="form-group">
+                <label htmlFor="qr-manual-token">Manual QR token</label>
+                <input
+                  id="qr-manual-token"
+                  type="text"
+                  value={manualToken}
+                  onChange={(e) => setManualToken(e.target.value)}
+                  placeholder="Paste QR token"
+                  autoComplete="off"
+                />
+              </div>
+              <button
+                type="submit"
+                className="secondary-button"
+                disabled={verifying || imageScanning || !manualToken.trim()}
+              >
+                {verifying ? "Verifying..." : "Verify token"}
+              </button>
+            </form>
+          </div>
         </div>
       </div>
 
-      {verificationError && <InlineAlert tone="error">{verificationError}</InlineAlert>}
-
-      {result && (
-        <div
-          className={`inline-alert ${
-            result.valid ? "inline-alert--success" : "inline-alert--error"
-          }`}
-          role="status"
-        >
-          <span className="alert-icon">
-            <Icon name={result.valid ? "check" : "seal"} size={17} weight="bold" />
-          </span>
-          <div className="inline-alert-body">
-            <div className="button-row qr-result-badge">
-              <StatusBadge tone={result.valid ? "success" : "danger"}>
-                {result.valid ? "Valid" : "Invalid"}
-              </StatusBadge>
+      <div>
+        {result && result.valid ? (
+          <div className="qr-result-sheet" role="status" aria-live="polite">
+            <div
+              className={`qr-result-banner ${
+                result.attendance_status === "ABSENT"
+                  ? "qr-result-banner--error"
+                  : "qr-result-banner--success"
+              }`}
+            >
+              <Icon
+                name={result.attendance_status === "ABSENT" ? "warning" : "check"}
+                size={28}
+                weight="bold"
+              />
+              <span>{bannerLabel}</span>
             </div>
-            {result.message && <p>{result.message}</p>}
-            {result.valid && (
-              <p className="cell-subline">
-                <strong>{getStudentName(student) ?? `Student ${result.student_id}`}</strong>{" "}
-                · Student #{result.student_id} ·{" "}
-                {exam ? getExamName(exam) : `Exam ${result.exam_id}`} · Exam #
-                {result.exam_id}
-                {result.attendance_id ? ` · Attendance #${result.attendance_id}` : ""}
-              </p>
-            )}
+            <div className="sheet-body">
+              <div className="hall-detail-list">
+                <div className="hall-detail-row">
+                  <span>Student</span>
+                  <strong>{getStudentName(student) ?? `Student ${result.student_id}`}</strong>
+                </div>
+                <div className="hall-detail-row">
+                  <span>Register no.</span>
+                  <strong>{student?.register_number || `#${result.student_id}`}</strong>
+                </div>
+                <div className="hall-detail-row">
+                  <span>Examination</span>
+                  <strong>{exam ? getExamName(exam) : `Exam ${result.exam_id}`}</strong>
+                </div>
+                <div className="hall-detail-row">
+                  <span>Attendance status</span>
+                  <StatusBadge
+                    tone={result.attendance_status === "PRESENT" ? "success" : "warning"}
+                  >
+                    {result.attendance_status === "PRESENT" ? "Present" : "Absent"}
+                  </StatusBadge>
+                </div>
+                <div className="hall-detail-row">
+                  <span>Method</span>
+                  <strong>{result.verification_method === "MANUAL" ? "Manual" : "QR"}</strong>
+                </div>
+              </div>
+              {result.message && (
+                <p className="sheet-meta" style={{ marginTop: 12, marginBottom: 0 }}>
+                  {result.message}
+                </p>
+              )}
+            </div>
           </div>
-        </div>
-      )}
+        ) : verificationError || (result && !result.valid) ? (
+          <div className="qr-result-sheet" role="alert" aria-live="assertive">
+            <div className="qr-result-banner qr-result-banner--error">
+              <Icon name="warning" size={28} weight="bold" />
+              <span>Verification failed</span>
+            </div>
+            <div className="sheet-body">
+              <p style={{ marginTop: 0 }}>
+                {verificationError || result?.message || "Invalid or already scanned QR code."}
+              </p>
+              <button
+                type="button"
+                className="secondary-button"
+                style={{ width: "100%" }}
+                onClick={() => {
+                  setVerificationError("");
+                  setVerificationResult(null);
+                }}
+              >
+                Clear and scan again
+              </button>
+            </div>
+          </div>
+        ) : (
+          <div className="qr-result-sheet">
+            <div className="sheet-header">
+              <h3>Ready to scan</h3>
+            </div>
+            <div className="sheet-body">
+              <p className="sheet-meta" style={{ margin: 0 }}>
+                {selectedExamId
+                  ? `Checking QR codes strictly for examination #${selectedExamId}.`
+                  : "Scan results appear here with a live pass or failure confirmation from the server."}
+              </p>
+            </div>
+          </div>
+        )}
+      </div>
     </section>
   );
 }

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   getAnalyticsOverview,
   getExamPerformance,
@@ -7,24 +7,16 @@ import {
 import { getExamName, getExamMode } from "../../lib/utils";
 import {
   DataTable,
+  DelayedSkeleton,
+  EmptyState,
+  Field,
   InlineAlert,
-  SkeletonRows,
-  StatCard,
-} from "../../components/common";
-import { Icon } from "../../components/icons";
+  SelectField,
+  StatusBadge,
+} from "../../components/ui";
 
 function formatPercent(value) {
-  return value == null || value === ""
-    ? "—"
-    : `${Number(value).toFixed(2)}%`;
-}
-
-function formatAnalyticsDate(value) {
-  if (!value) return "—";
-  const date = new Date(value);
-  return Number.isNaN(date.getTime())
-    ? String(value)
-    : date.toLocaleDateString("en-IN");
+  return value == null || value === "" ? "—" : `${Number(value).toFixed(1)}%`;
 }
 
 export function AnalyticsPage({ exams = [], students = [] }) {
@@ -37,314 +29,253 @@ export function AnalyticsPage({ exams = [], students = [] }) {
   const [error, setError] = useState("");
   const [passingPercentage, setPassingPercentage] = useState("40");
 
-  const defaultExam =
-    exams.find((exam) => getExamMode(exam) === "ONLINE") || exams[0];
+  const defaultExam = exams.find((exam) => getExamMode(exam) === "ONLINE") || exams[0];
   const examId =
     examIdState || (defaultExam ? String(defaultExam.exam_id ?? defaultExam.id ?? "") : "");
+  const autoLoadedRef = useRef("");
 
-  async function handleApplyAnalytics() {
-    const threshold = Number(passingPercentage);
-    if (
-      passingPercentage.trim() === "" ||
-      !Number.isFinite(threshold) ||
-      threshold < 0 ||
-      threshold > 100
-    ) {
+  const loadAnalytics = useCallback(async (targetExamId, thresholdVal, targetStudentId) => {
+    const threshold = Number(thresholdVal);
+    if (!Number.isFinite(threshold) || threshold < 0 || threshold > 100) {
       setError("Enter a passing percentage between 0 and 100.");
       return;
     }
-    if (!examId || !studentId) {
-      setError("Select an examination and a student before applying the filters.");
+    if (!targetExamId) {
+      setError("Choose an examination first.");
       return;
     }
 
     setError("");
     setLoading(true);
     try {
-      const [overviewResult, examResult, studentResult] = await Promise.all([
+      const promises = [
         getAnalyticsOverview(threshold),
-        getExamPerformance(Number(examId), threshold),
-        getStudentPerformance(Number(studentId)),
-      ]);
-      setOverview(overviewResult);
-      setExamPerformance(examResult);
-      setStudentPerformance(studentResult);
-    } catch (loadError) {
-      setError(
-        loadError.message || "Unable to load performance analytics. Please try again."
-      );
+        getExamPerformance(Number(targetExamId), threshold),
+      ];
+      if (targetStudentId) promises.push(getStudentPerformance(Number(targetStudentId)));
+
+      const [overviewRes, examRes, studentRes] = await Promise.all(promises);
+      setOverview(overviewRes);
+      setExamPerformance(examRes);
+      setStudentPerformance(studentRes || null);
+    } catch (err) {
+      setError(err.message || "Unable to load performance analytics.");
     } finally {
       setLoading(false);
     }
+  }, []);
+
+  // Automatically load the latest exam once available so Analytics is never blank on arrival.
+  useEffect(() => {
+    if (!examId || autoLoadedRef.current === examId) return;
+    const timer = window.setTimeout(() => {
+      autoLoadedRef.current = examId;
+      loadAnalytics(examId, passingPercentage, studentId);
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [examId, passingPercentage, studentId, loadAnalytics]);
+
+  async function handleApply() {
+    await loadAnalytics(examId, passingPercentage, studentId);
   }
 
-  const totalOutcome = (overview?.passed_count ?? 0) + (overview?.failed_count ?? 0);
-  const passShare = totalOutcome
-    ? ((overview.passed_count / totalOutcome) * 100).toFixed(1)
-    : "0.0";
-  const failShare = totalOutcome
-    ? ((overview.failed_count / totalOutcome) * 100).toFixed(1)
-    : "0.0";
+  // Build real 5-bucket mark distribution from examPerformance.students.
+  const distributionBuckets = useMemo(() => {
+    const buckets = [
+      { label: "0–20", min: 0, max: 20, count: 0 },
+      { label: "21–40", min: 20.0001, max: 40, count: 0 },
+      { label: "41–60", min: 40.0001, max: 60, count: 0 },
+      { label: "61–80", min: 60.0001, max: 80, count: 0 },
+      { label: "81–100", min: 80.0001, max: 100, count: 0 },
+    ];
+    (examPerformance?.students || []).forEach((s) => {
+      if (s.percentage == null || s.percentage === "") return;
+      const pct = Number(s.percentage);
+      const hit = buckets.find((b) => pct >= b.min && pct <= b.max);
+      if (hit) hit.count += 1;
+    });
+    return buckets;
+  }, [examPerformance]);
+
+  const maxBucket = Math.max(1, ...distributionBuckets.map((b) => b.count));
 
   return (
     <section>
-      <div className="ledger-sheet">
+      <div className="ledger-sheet" style={{ marginBottom: 16 }}>
         <div className="sheet-header">
           <h3>Performance filters</h3>
-          <span className="sheet-meta">ONLINE EXAMINATIONS</span>
         </div>
         <div className="sheet-body">
           <div className="field-row">
-            <div className="form-group">
-              <label htmlFor="analytics-passing">Passing percentage</label>
-              <input
-                id="analytics-passing"
-                type="number"
-                min="0"
-                max="100"
-                step="1"
-                value={passingPercentage}
-                onChange={(event) => setPassingPercentage(event.target.value)}
-              />
-            </div>
-            <div className="form-group">
-              <label htmlFor="analytics-exam">Examination</label>
-              <select
-                id="analytics-exam"
-                value={examId}
-                onChange={(event) => setExamId(event.target.value)}
-              >
-                <option value="">Choose an examination</option>
-                {exams.map((exam) => (
-                  <option key={exam.exam_id ?? exam.id} value={exam.exam_id ?? exam.id}>
-                    {getExamName(exam)} (ID: {exam.exam_id ?? exam.id})
-                  </option>
-                ))}
-              </select>
-            </div>
+            <Field
+              id="analytics-passing"
+              label="Passing percentage"
+              type="number"
+              min="0"
+              max="100"
+              value={passingPercentage}
+              onChange={(e) => setPassingPercentage(e.target.value)}
+            />
+            <SelectField
+              id="analytics-exam"
+              label="Examination"
+              value={examId}
+              onChange={(e) => setExamId(e.target.value)}
+              options={[
+                { value: "", label: "Choose an examination" },
+                ...exams.map((exam) => ({
+                  value: String(exam.exam_id ?? exam.id),
+                  label: getExamName(exam),
+                })),
+              ]}
+            />
           </div>
-          <div className="form-group">
-            <label htmlFor="analytics-student">Student</label>
-            <select
-              id="analytics-student"
-              value={studentId}
-              onChange={(event) => setStudentId(event.target.value)}
-            >
-              <option value="">Choose a student</option>
-              {students.map((student) => (
-                <option
-                  key={student.student_id ?? student.id}
-                  value={student.student_id ?? student.id}
-                >
-                  {student.full_name ??
-                    student.student_name ??
-                    student.name ??
-                    `Student ${student.student_id ?? student.id}`}{" "}
-                  (ID: {student.student_id ?? student.id})
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div className="button-row">
-            <button
-              type="button"
-              className="primary-button"
-              onClick={handleApplyAnalytics}
-              disabled={loading || !examId || !studentId}
-            >
-              <Icon name="analytics" size={15} />
-              {loading ? "Applying filters..." : "Apply filters"}
-            </button>
-          </div>
-
+          <SelectField
+            id="analytics-student"
+            label="Student (optional history)"
+            value={studentId}
+            onChange={(e) => setStudentId(e.target.value)}
+            options={[
+              { value: "", label: "All students" },
+              ...students.map((s) => ({
+                value: String(s.student_id ?? s.id),
+                label: `${s.full_name || s.name || `Student ${s.student_id}`} (${s.register_number || s.student_id})`,
+              })),
+            ]}
+          />
+          <button type="button" className="primary-button" onClick={handleApply} disabled={loading || !examId}>
+            {loading ? "Loading..." : "Apply filters"}
+          </button>
           {error && <InlineAlert tone="error">{error}</InlineAlert>}
         </div>
       </div>
 
-      <div className="ledger-sheet">
-        <div className="sheet-header">
-          <h3>Overall online examination overview</h3>
-          <span className="sheet-meta">ALL SUBMITTED ATTEMPTS</span>
+      {loading ? (
+        <DelayedSkeleton rows={6} delayMs={150} label="Loading analytics" />
+      ) : !overview ? (
+        <div className="ledger-sheet">
+          <EmptyState
+            icon="analytics"
+            title="Select filters to view analytics"
+            message="Choose an examination and click Apply filters to load score summaries and mark distribution."
+          />
         </div>
-        <div className="sheet-body">
-          {loading ? (
-            <SkeletonRows rows={3} label="Loading overview analytics" />
-          ) : overview ? (
-            <>
-              <div className="stats-grid">
-                <StatCard title="Total registered" value={overview.total_registered} description="Online exam registrations" />
-                <StatCard title="Submitted" value={overview.submitted_count} description="Submitted attempts" />
-                <StatCard title="Pending" value={overview.pending_count} description="Not submitted" />
-                <StatCard title="Submission rate" value={formatPercent(overview.submission_rate)} description="Submitted / registered" />
-              </div>
-              <div className="stats-grid">
-                <StatCard title="Passed" value={overview.passed_count} description={`Pass mark: ${overview.passing_percentage}%`} />
-                <StatCard title="Failed" value={overview.failed_count} description="Among valid results" />
-                <StatCard title="Average percentage" value={formatPercent(overview.average_percentage)} description="Submitted valid results" />
-                <StatCard title="Highest / lowest" value={`${formatPercent(overview.highest_percentage)} / ${formatPercent(overview.lowest_percentage)}`} description="Best / lowest result" />
-              </div>
+      ) : (
+        <>
+          <div className="stats-grid">
+            <div className="stat-card">
+              <p>Average score</p>
+              <h2>{formatPercent(overview.average_percentage)}</h2>
+            </div>
+            <div className="stat-card">
+              <p>Pass rate</p>
+              <h2>
+                {overview.passed_count + overview.failed_count > 0
+                  ? `${((overview.passed_count / (overview.passed_count + overview.failed_count)) * 100).toFixed(1)}%`
+                  : "—"}
+              </h2>
+            </div>
+            <div className="stat-card">
+              <p>Highest score</p>
+              <h2>{formatPercent(overview.highest_percentage)}</h2>
+            </div>
+            <div className="stat-card">
+              <p>Submissions</p>
+              <h2>{overview.submitted_count}</h2>
+            </div>
+          </div>
 
-              <h4 className="analytics-subhead">Pass / fail distribution</h4>
-              <div
-                className="distribution-bar"
-                role="img"
-                aria-label={`Passed ${overview.passed_count} (${passShare}%), failed ${overview.failed_count} (${failShare}%)`}
-              >
-                <div
-                  className="distribution-pass"
-                  style={{ width: `${totalOutcome ? (overview.passed_count / totalOutcome) * 100 : 0}%` }}
-                />
-                <div
-                  className="distribution-fail"
-                  style={{ width: `${totalOutcome ? (overview.failed_count / totalOutcome) * 100 : 0}%` }}
-                />
+          <div className="ledger-sheet" style={{ marginBottom: 16 }}>
+            <div className="sheet-header">
+              <h3>Mark distribution</h3>
+              <span className="sheet-meta">{getExamName(examPerformance || {})}</span>
+            </div>
+            <div className="sheet-body">
+              <div className="bar-chart" role="img" aria-label="Mark distribution across percentage buckets">
+                {distributionBuckets.map((bucket) => (
+                  <div className="bar-col" key={bucket.label}>
+                    <span className="bar-value">{bucket.count}</span>
+                    <div
+                      className="bar-rect"
+                      style={{ height: `${Math.max(4, (bucket.count / maxBucket) * 145)}px` }}
+                    />
+                  </div>
+                ))}
               </div>
-              <div className="distribution-legend">
-                <span>
-                  <strong>Passed:</strong> {overview.passed_count} ({passShare}%)
-                </span>
-                <span>
-                  <strong>Failed:</strong> {overview.failed_count} ({failShare}%)
-                </span>
+              <div className="bar-axis">
+                {distributionBuckets.map((bucket) => (
+                  <span key={bucket.label}>{bucket.label}</span>
+                ))}
               </div>
-              <p className="progress-caption">
-                Distribution is calculated from submitted attempts with total marks greater than zero.
-              </p>
-            </>
-          ) : (
-            <InlineAlert tone="info">
-              Select filters and choose <strong>Apply filters</strong> to load performance analytics.
-            </InlineAlert>
-          )}
-        </div>
-      </div>
+            </div>
+          </div>
 
-      <div className="ledger-sheet">
-        <div className="sheet-header">
-          <h3>Exam-wise performance</h3>
-          <span className="sheet-meta">
-            {examPerformance ? `#${examPerformance.exam_id ?? examId}` : "AWAITING FILTERS"}
-          </span>
-        </div>
-        <div className="sheet-body">
-          {loading ? (
-            <SkeletonRows rows={3} label="Loading exam performance" />
-          ) : examPerformance ? (
-            <>
-              <p>
-                <strong>{examPerformance.exam_name}</strong> ·{" "}
-                {examPerformance.subject} ·{" "}
-                {formatAnalyticsDate(examPerformance.exam_date)} ·{" "}
-                {examPerformance.mode}
-              </p>
-              <div className="stats-grid">
-                <StatCard title="Registered" value={examPerformance.total_registered} />
-                <StatCard title="Submitted" value={examPerformance.submitted_count} />
-                <StatCard title="Pending" value={examPerformance.pending_count} />
-                <StatCard title="Passed" value={examPerformance.passed_count} />
-                <StatCard title="Failed" value={examPerformance.failed_count} />
-                <StatCard title="Average" value={formatPercent(examPerformance.average_percentage)} />
-                <StatCard title="Highest" value={formatPercent(examPerformance.highest_percentage)} />
-                <StatCard title="Lowest" value={formatPercent(examPerformance.lowest_percentage)} />
-              </div>
+          {examPerformance && (
+            <div style={{ marginBottom: 16 }}>
               <DataTable
-                caption="Student results for selected examination"
+                caption="Candidate performance breakdown"
                 rows={examPerformance.students || []}
-                emptyMessage="No students are registered for this examination."
+                emptyMessage="No candidates registered for this examination."
                 columns={[
-                  { key: "student_id", label: "Student ID" },
-                  { key: "register_number", label: "Register number" },
-                  { key: "student_name", label: "Student name" },
-                  { key: "score", label: "Score" },
-                  { key: "total_marks", label: "Total" },
+                  { key: "register_number", label: "Register no." },
+                  { key: "student_name", label: "Student" },
+                  { key: "score", label: "Score", render: (r) => `${r.score ?? "—"} / ${r.total_marks ?? "—"}` },
                   {
                     key: "percentage",
                     label: "Percentage",
-                    render: (row) => formatPercent(row.percentage),
+                    render: (r) => (
+                      <span>
+                        {formatPercent(r.percentage)}
+                        {r.percentage != null && (
+                          <span className="inline-bar-track" aria-hidden="true">
+                            <span
+                              className="inline-bar-fill"
+                              style={{ width: `${Math.max(0, Math.min(100, Number(r.percentage)))}%` }}
+                            />
+                          </span>
+                        )}
+                      </span>
+                    ),
                   },
-                  { key: "status", label: "Attempt status" },
                   {
                     key: "result",
                     label: "Result",
-                    render: (row) =>
-                      row.result ? (
-                        <span
-                          className={`status-badge status-badge--${
-                            String(row.result).toUpperCase().includes("PASS")
-                              ? "success"
-                              : "danger"
-                          }`}
-                        >
-                          {row.result}
-                        </span>
+                    render: (r) =>
+                      r.result ? (
+                        <StatusBadge tone={String(r.result).toUpperCase().includes("PASS") ? "success" : "danger"}>
+                          {r.result}
+                        </StatusBadge>
                       ) : (
                         "—"
                       ),
                   },
                 ]}
               />
-            </>
-          ) : (
-            <InlineAlert tone="info">
-              Select an examination to view its performance breakdown.
-            </InlineAlert>
+            </div>
           )}
-        </div>
-      </div>
 
-      <div className="ledger-sheet">
-        <div className="sheet-header">
-          <h3>Individual student performance</h3>
-          <span className="sheet-meta">STUDENT HISTORY</span>
-        </div>
-        <div className="sheet-body">
-          {loading ? (
-            <SkeletonRows rows={3} label="Loading student performance" />
-          ) : studentPerformance ? (
-            <>
-              <p>
-                <strong>{studentPerformance.student_name}</strong> ·{" "}
-                {studentPerformance.register_number} ·{" "}
-                {studentPerformance.email}
-              </p>
-              <div className="stats-grid">
-                <StatCard title="Examinations" value={studentPerformance.total_examinations} />
-                <StatCard title="Submitted" value={studentPerformance.submitted_examinations} />
-                <StatCard title="Pending" value={studentPerformance.pending_examinations} />
-                <StatCard title="Average percentage" value={formatPercent(studentPerformance.average_percentage)} />
+          {studentPerformance && (
+            <div className="ledger-sheet">
+              <div className="sheet-header">
+                <h3>{studentPerformance.student_name}</h3>
+                <span className="sheet-meta">{studentPerformance.register_number}</span>
               </div>
               <DataTable
-                caption="Examination history for selected student"
+                caption="Student examination history"
                 rows={studentPerformance.examinations || []}
-                emptyMessage="No examination registrations found for this student."
+                emptyMessage="No examinations recorded for this student."
                 columns={[
                   { key: "exam_name", label: "Exam" },
                   { key: "subject", label: "Subject" },
-                  {
-                    key: "exam_date",
-                    label: "Date",
-                    render: (row) => formatAnalyticsDate(row.exam_date),
-                  },
-                  { key: "mode", label: "Mode" },
-                  { key: "score", label: "Score" },
-                  { key: "total_marks", label: "Total" },
-                  {
-                    key: "percentage",
-                    label: "Percentage",
-                    render: (row) => formatPercent(row.percentage),
-                  },
+                  { key: "score", label: "Score", render: (r) => `${r.score ?? "—"} / ${r.total_marks ?? "—"}` },
+                  { key: "percentage", label: "Percentage", render: (r) => formatPercent(r.percentage) },
                   { key: "status", label: "Status" },
                 ]}
               />
-            </>
-          ) : (
-            <InlineAlert tone="info">
-              Select a student to view their examination history and performance.
-            </InlineAlert>
+            </div>
           )}
-        </div>
-      </div>
+        </>
+      )}
     </section>
   );
 }

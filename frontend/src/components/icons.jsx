@@ -30,6 +30,17 @@ import {
   ListChecks,
   BookOpen,
   SealCheck,
+  Sun,
+  Moon,
+  MagnifyingGlass,
+  X,
+  List,
+  SidebarSimple,
+  Warning,
+  Flag,
+  ArrowsClockwise,
+  DotsThree,
+  Camera,
 } from "@phosphor-icons/react";
 
 const ICONS = {
@@ -65,6 +76,17 @@ const ICONS = {
   checklist: ListChecks,
   book: BookOpen,
   seal: SealCheck,
+  sun: Sun,
+  moon: Moon,
+  search: MagnifyingGlass,
+  close: X,
+  menu: List,
+  sidebar: SidebarSimple,
+  warning: Warning,
+  flag: Flag,
+  refresh: ArrowsClockwise,
+  more: DotsThree,
+  camera: Camera,
 };
 
 export function Icon({ name, size = 20, weight = "regular" }) {

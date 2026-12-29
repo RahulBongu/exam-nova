@@ -3,6 +3,47 @@
 
 import { API_BASE_URL, TOKEN_KEY } from "./config";
 
+// Track slow requests (>3s) so the UI can calmly report cold starts.
+let slowRequestListeners = new Set();
+let pendingRequests = 0;
+let slowTimerId = null;
+let isSlowServer = false;
+
+function notifySlowListeners(value) {
+  if (isSlowServer === value) return;
+  isSlowServer = value;
+  slowRequestListeners.forEach((fn) => fn(value));
+}
+
+export function subscribeSlowServer(listener) {
+  slowRequestListeners.add(listener);
+  listener(isSlowServer);
+  return () => {
+    slowRequestListeners.delete(listener);
+  };
+}
+
+function beginTrackedRequest() {
+  pendingRequests += 1;
+  if (pendingRequests === 1 && !slowTimerId) {
+    slowTimerId = window.setTimeout(() => {
+      slowTimerId = null;
+      if (pendingRequests > 0) notifySlowListeners(true);
+    }, 3000);
+  }
+}
+
+function endTrackedRequest() {
+  pendingRequests = Math.max(0, pendingRequests - 1);
+  if (pendingRequests === 0) {
+    if (slowTimerId) {
+      window.clearTimeout(slowTimerId);
+      slowTimerId = null;
+    }
+    notifySlowListeners(false);
+  }
+}
+
 async function fetchData(endpoint, options = {}) {
   const token = sessionStorage.getItem(TOKEN_KEY);
 
@@ -12,10 +53,16 @@ async function fetchData(endpoint, options = {}) {
     ...(options.headers || {}),
   };
 
-  const response = await fetch(`${API_BASE_URL}${endpoint}`, {
-    ...options,
-    headers,
-  });
+  beginTrackedRequest();
+  let response;
+  try {
+    response = await fetch(`${API_BASE_URL}${endpoint}`, {
+      ...options,
+      headers,
+    });
+  } finally {
+    endTrackedRequest();
+  }
 
   const responseText = await response.text();
   let data = null;
@@ -34,11 +81,21 @@ async function fetchData(endpoint, options = {}) {
       (typeof data === "string" && data) ||
       `Request failed with status ${response.status}`;
 
-    throw new Error(message);
+    const error = new Error(message);
+    error.status = response.status;
+    throw error;
   }
 
   return data;
 }
+
+export const healthCheck = () =>
+  fetch(`${API_BASE_URL}/health`, { method: "GET" }).catch(() => null);
+
+export const getDashboardSummary = () => get("/dashboard/summary");
+
+export const getDashboardInsights = (passingPercentage = 40) =>
+  get(`/dashboard/insights?passing_percentage=${encodeURIComponent(passingPercentage)}`);
 
 const get = (endpoint) => fetchData(endpoint);
 
@@ -180,11 +237,37 @@ export const resetStudentPassword = (studentId) =>
 export const generateQrCodes = (examId) =>
   post(`/qr/generate/${Number(examId)}`);
 
-export const verifyQrToken = (token) =>
-  post("/qr/verify", { token });
+export const verifyQrToken = (token, examId = null) => {
+  const payload = { token };
+  if (examId !== null && examId !== undefined && examId !== "") {
+    payload.exam_id = Number(examId);
+  }
+  return post("/qr/verify", payload);
+};
 
 export const getQrCodes = (examId) =>
   get(`/qr/${Number(examId)}`);
+
+// --------------------------------------------------
+// FACE ID ENROLLMENT AND VERIFICATION (ADMIN ONLY)
+// --------------------------------------------------
+
+export const getFaceProfiles = () => get("/face-id/");
+
+export const enrollStudentFace = (studentId, descriptor, sampleCount = 1) =>
+  post(`/face-id/enroll/${Number(studentId)}`, {
+    descriptor,
+    sample_count: sampleCount,
+  });
+
+export const deleteStudentFace = (studentId) =>
+  del(`/face-id/${Number(studentId)}`);
+
+export const verifyFaceDescriptor = (descriptor, threshold) =>
+  post("/face-id/verify", {
+    descriptor,
+    ...(threshold !== undefined ? { threshold } : {}),
+  });
 
 // Downloads a ZIP of freshly generated QR PNGs (tokens rotate on download).
 export const downloadQrZip = async (examId) => {
@@ -260,6 +343,15 @@ export const getMyProfile = () =>
 export const getMyRegistrations = () =>
   get("/registrations/student/me");
 
+export const getMyAttendance = () =>
+  get("/attendance/student/me");
+
+export const getMyPublishedResults = () =>
+  get("/attempts/student/me/results");
+
+export const getMyExamHistory = () =>
+  get("/attempts/student/me/history");
+
 
 // --------------------------------------------------
 // ONLINE EXAMINATION
@@ -307,6 +399,17 @@ export const saveExamAnswer = (
 // Submit examination
 export const submitExamAttempt = (attemptId) =>
   post(`/attempts/${Number(attemptId)}/submit`);
+
+// Log a neutral camera/face check event during an active exam attempt
+export const recordProctoringEvent = (attemptId, eventType, detail = "") =>
+  post(`/attempts/${Number(attemptId)}/proctoring-event`, {
+    event_type: eventType,
+    detail: detail ? String(detail).slice(0, 255) : null,
+  });
+
+// Admin: view summarized camera/face check events for an exam
+export const getExamProctoringEvents = (examId) =>
+  get(`/attempts/proctoring/${Number(examId)}`);
 
 // Get published result for the logged-in student
 export const getStudentExamResult = (examId) =>

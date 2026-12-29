@@ -126,7 +126,7 @@ export function AdminManagementPage() {
         <div>
           <h3>Admin management</h3>
           <p>
-            Privilege-sensitive operations. Only SUPER_ADMIN accounts can access
+            Privilege-sensitive operations. Only Super admin accounts can access
             this register.
           </p>
         </div>
@@ -163,7 +163,7 @@ export function AdminManagementPage() {
         <div className="ledger-sheet" role="status">
           <div className="sheet-header">
             <h3>Temporary login credentials</h3>
-            <span className="sheet-meta">SHOW ONCE</span>
+            <span className="sheet-meta">Shown once</span>
           </div>
           <div className="sheet-body">
             <p>
@@ -192,7 +192,7 @@ export function AdminManagementPage() {
       <div className="ledger-sheet">
         <div className="sheet-header">
           <h3>Create administrator</h3>
-          <span className="sheet-meta">NEW ACCOUNT</span>
+          <span className="sheet-meta">New account</span>
         </div>
         <div className="sheet-body">
           <form onSubmit={handleCreateAdmin}>
@@ -239,7 +239,7 @@ export function AdminManagementPage() {
       <div className="ledger-sheet">
         <div className="sheet-header">
           <h3>Administrators</h3>
-          <span className="sheet-meta">{admins.length} ACCOUNTS</span>
+          <span className="sheet-meta">{admins.length} accounts</span>
         </div>
         {loadingAdmins ? (
           <SkeletonRows rows={3} label="Loading administrators" />
@@ -265,11 +265,11 @@ export function AdminManagementPage() {
               {
                 key: "role",
                 label: "Role",
-                render: (admin) => (
-                  <StatusBadge tone="success">
-                    {admin.role ?? "ADMIN"}
-                  </StatusBadge>
-                ),
+                render: (admin) => {
+                  const raw = String(admin.role ?? "ADMIN").toUpperCase();
+                  const label = raw === "SUPER_ADMIN" ? "Super admin" : raw === "ADMIN" ? "Admin" : raw;
+                  return <StatusBadge tone="success">{label}</StatusBadge>;
+                },
               },
               {
                 key: "actions",

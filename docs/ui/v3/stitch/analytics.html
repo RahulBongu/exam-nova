@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>ExamNova — Analytics</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600&amp;family=Manrope:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "inverse-primary": "#006686",
+            "surface-container-lowest": "#000b30",
+            "on-secondary-container": "#ff9e9b",
+            "surface-bright": "#293764",
+            "outline": "#879299",
+            "on-error-container": "#ffdad6",
+            "surface-dim": "#000f3b",
+            "on-secondary-fixed": "#410006",
+            "on-surface": "#dbe1ff",
+            "inverse-on-surface": "#1f2e5b",
+            "on-secondary-fixed-variant": "#8c1520",
+            "outline-variant": "#3e484e",
+            "on-secondary": "#68000f",
+            "tertiary-fixed-dim": "#dec660",
+            "surface-container-low": "#071845",
+            "on-primary-container": "#00536e",
+            "on-tertiary-container": "#5b4c00",
+            "on-surface-variant": "#bdc8cf",
+            "inverse-surface": "#dbe1ff",
+            "primary-fixed": "#bfe8ff",
+            "tertiary-container": "#d5bd59",
+            "on-primary-fixed": "#001f2b",
+            "surface": "#000f3b",
+            "on-background": "#dbe1ff",
+            "secondary-fixed-dim": "#ffb3b0",
+            "tertiary-fixed": "#fce279",
+            "tertiary": "#f3d971",
+            "surface-tint": "#6ed2ff",
+            "on-tertiary-fixed": "#221b00",
+            "secondary-fixed": "#ffdad8",
+            "background": "#000f3b",
+            "primary-fixed-dim": "#6ed2ff",
+            "on-primary-fixed-variant": "#004d65",
+            "surface-container": "#0c1c49",
+            "on-tertiary": "#3a3000",
+            "primary-container": "#51cbfd",
+            "secondary": "#ffb3b0",
+            "surface-container-high": "#182754",
+            "on-error": "#690005",
+            "on-primary": "#003547",
+            "primary": "#aae2ff",
+            "surface-container-highest": "#24325f",
+            "error": "#ffb4ab",
+            "secondary-container": "#901822",
+            "on-tertiary-fixed-variant": "#544600",
+            "surface-variant": "#24325f",
+            "error-container": "#93000a"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "margin": "1.5rem",
+            "space-lg": "1.5rem",
+            "space-md": "1rem",
+            "gutter": "1rem",
+            "space-xs": "0.25rem",
+            "space-sm": "0.5rem",
+            "space-xl": "2rem"
+          },
+          "fontFamily": {
+            "body-md": ["Manrope"],
+            "body-lg": ["Manrope"],
+            "label-sm": ["Manrope"],
+            "headline-lg": ["Manrope"],
+            "label-lg": ["Manrope"],
+            "body-sm": ["Manrope"],
+            "title-md": ["Manrope"],
+            "display-timer": ["Barlow Condensed"],
+            "headline-md": ["Manrope"],
+            "label-md": ["Manrope"],
+            "headline-sm": ["Manrope"]
+          },
+          "fontSize": {
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "body-lg": ["15px", { "lineHeight": "22px", "fontWeight": "400" }],
+            "label-sm": ["11px", { "lineHeight": "14px", "fontWeight": "500" }],
+            "headline-lg": ["28px", { "lineHeight": "36px", "fontWeight": "700" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "fontWeight": "600" }],
+            "body-sm": ["12px", { "lineHeight": "18px", "fontWeight": "400" }],
+            "title-md": ["16px", { "lineHeight": "22px", "fontWeight": "600" }],
+            "display-timer": ["36px", { "lineHeight": "40px", "letterSpacing": "0.02em", "fontWeight": "600" }],
+            "headline-md": ["22px", { "lineHeight": "28px", "fontWeight": "600" }],
+            "label-md": ["12px", { "lineHeight": "16px", "fontWeight": "500" }],
+            "headline-sm": ["18px", { "lineHeight": "24px", "fontWeight": "600" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    body {
+      font-family: 'Manrope', sans-serif;
+      font-variant-numeric: tabular-nums;
+      background-color: #021340;
+    }
+    .examnova-card {
+      background-color: #091C51;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 8px 24px rgba(0, 5, 25, 0.35);
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface antialiased min-h-screen flex">
+<!-- SideNavBar -->
+<aside class="fixed top-0 left-0 h-screen flex flex-col justify-between p-4 z-40 docked full-height w-64 border-r border-outline-variant dark:border-outline-variant bg-surface-container-low dark:bg-surface-container-low shadow-md dark:shadow-md">
+<div class="flex flex-col gap-6">
+<!-- Brand Header -->
+<div class="flex items-center gap-3 px-2 pt-1">
+<div class="w-10 h-10 rounded-xl bg-primary-container flex items-center justify-center text-on-primary-fixed shrink-0">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">school</span>
+</div>
+<div class="flex flex-col">
+<span class="font-headline-md text-headline-md text-on-surface dark:text-on-surface leading-tight">ExamNova</span>
+<span class="font-label-md text-label-md text-on-surface-variant">Examination Office</span>
+</div>
+</div>
+<!-- Primary Navigation -->
+<nav aria-label="Primary" class="flex flex-col gap-1.5">
+<a class="flex items-center gap-3 px-4 py-2.5 rounded-full text-on-surface-variant dark:text-on-surface-variant font-label-lg text-label-lg hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-all duration-200 active:scale-98" href="#">
+<span class="material-symbols-outlined">today</span>
+<span>Today</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-2.5 rounded-full text-on-surface-variant dark:text-on-surface-variant font-label-lg text-label-lg hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-all duration-200 active:scale-98" href="#">
+<span class="material-symbols-outlined">assignment</span>
+<span>Exams</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-2.5 rounded-full text-on-surface-variant dark:text-on-surface-variant font-label-lg text-label-lg hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-all duration-200 active:scale-98" href="#">
+<span class="material-symbols-outlined">meeting_room</span>
+<span>Halls</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-2.5 rounded-full text-on-surface-variant dark:text-on-surface-variant font-label-lg text-label-lg hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-all duration-200 active:scale-98" href="#">
+<span class="material-symbols-outlined">group</span>
+<span>Candidates</span>
+</a>
+<a aria-current="page" class="flex items-center gap-3 px-4 py-2.5 rounded-full bg-surface-container-highest dark:bg-surface-container-highest text-primary dark:text-primary font-label-lg text-label-lg transition-all duration-200 active:scale-98" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">bar_chart</span>
+<span>Results</span>
+</a>
+</nav>
+</div>
+<!-- Footer Navigation -->
+<div class="flex flex-col gap-1.5 pt-4 border-t border-outline-variant/40">
+<a class="flex items-center gap-3 px-4 py-2.5 rounded-full text-on-surface-variant dark:text-on-surface-variant font-label-lg text-label-lg hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-all duration-200 active:scale-98" href="#">
+<span class="material-symbols-outlined">settings</span>
+<span>Settings</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-2.5 rounded-full text-on-surface-variant dark:text-on-surface-variant font-label-lg text-label-lg hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-all duration-200 active:scale-98" href="#">
+<span class="material-symbols-outlined">help</span>
+<span>Help</span>
+</a>
+</div>
+</aside>
+<!-- Main Workspace -->
+<div class="flex-1 ml-64 flex flex-col min-h-screen">
+<!-- TopNavBar -->
+<header class="sticky top-0 z-30 flex items-center justify-between w-full px-6 py-3 bg-surface dark:bg-surface border-b border-outline-variant dark:border-outline-variant shadow-sm dark:shadow-sm">
+<!-- Search Bar on Left -->
+<div class="relative w-80">
+<span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-on-surface-variant text-[20px]">search</span>
+<input class="w-full pl-10 pr-4 py-2 rounded-full bg-surface-container-high border border-outline-variant/60 text-on-surface placeholder-on-surface-variant font-body-md text-body-md focus:outline-none focus:border-primary-container transition-colors" placeholder="Search exams, candidates, or halls..." type="text"/>
+</div>
+<!-- Trailing Actions & Profile -->
+<div class="flex items-center gap-4">
+<button aria-label="Notifications" class="relative p-2 rounded-full text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all duration-200 active:scale-98" type="button">
+<span class="material-symbols-outlined">notifications</span>
+<span class="absolute top-2 right-2 w-2 h-2 rounded-full bg-primary-container"></span>
+</button>
+<div class="flex items-center gap-3 pl-2 border-l border-outline-variant/50">
+<img class="w-9 h-9 rounded-full object-cover border border-outline-variant" data-alt="A clean, professional studio portrait of a university examination administrator in dark navy attire, set against a deep navy background with soft cool cyan rim lighting, modern minimalist corporate style." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCEd24goz0xjsBH6hK5n2fBh1xJdRBqBab2rYHDPKV7o3w2B8U-Bfh7xwdgFevl1FU4bBROL_tENwMyAEtaNBC44B_sRkLhduGPuqJuE-wsvjW4d2Ly-SqzIAhgglPqeuuFyHeUAcGCzBYy89yLsunpbJftMGpSETuvBHwcJHwEzy55N0rAkXB6iohdNP0xob-TngA9mcu50JKNS4O1dXgPYHEG_Jp-VOY8aSuPwbVMdovFNSjSJnGLyyorrnjweA"/>
+<div class="flex flex-col">
+<span class="font-label-lg text-label-lg text-on-surface leading-tight">Super admin</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Controller of Exams</span>
+</div>
+</div>
+</div>
+</header>
+<!-- Dashboard Content -->
+<main class="p-6 flex flex-col gap-6 max-w-[1440px] w-full mx-auto">
+<!-- Page Header -->
+<div class="flex flex-wrap items-center justify-between gap-4">
+<div class="flex flex-col gap-1">
+<h1 class="font-headline-lg text-headline-lg text-on-surface">Analytics</h1>
+<p class="font-body-md text-body-md text-on-surface-variant">Examination performance overview</p>
+</div>
+<div class="flex items-center gap-3">
+<!-- Exam Selector -->
+<div class="relative">
+<select aria-label="Exam selector" class="appearance-none bg-surface-container-high border border-outline-variant/60 text-on-surface font-label-lg text-label-lg rounded-lg pl-4 pr-10 py-2.5 focus:outline-none focus:border-primary-container cursor-pointer">
+<option>Data Structures Midterm</option>
+<option>Operating Systems Final</option>
+<option>Database Systems Midterm</option>
+<option>Computer Networks Quiz</option>
+</select>
+<span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant pointer-events-none text-[20px]">expand_more</span>
+</div>
+<!-- Pass Threshold Filter -->
+<div class="relative">
+<select aria-label="Pass threshold" class="appearance-none bg-surface-container-high border border-outline-variant/60 text-on-surface font-label-lg text-label-lg rounded-lg pl-4 pr-10 py-2.5 focus:outline-none focus:border-primary-container cursor-pointer">
+<option>Pass threshold: 40%</option>
+<option>Pass threshold: 50%</option>
+<option>Pass threshold: 35%</option>
+</select>
+<span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant pointer-events-none text-[20px]">tune</span>
+</div>
+<!-- Export PDF Button -->
+<button class="flex items-center gap-2 px-4 py-2.5 rounded-lg bg-primary-container text-on-primary-fixed font-label-lg text-label-lg hover:opacity-90 transition-all duration-200 active:scale-98" type="button">
+<span class="material-symbols-outlined text-[18px]">picture_as_pdf</span>
+<span>Export PDF</span>
+</button>
+</div>
+</div>
+<!-- Row 1: 4 KPI Cards -->
+<section aria-label="Key performance indicators" class="grid grid-cols-4 gap-4">
+<!-- KPI 1: Average score -->
+<div class="examnova-card p-5 flex flex-col justify-between gap-3">
+<div class="flex items-center justify-between">
+<span class="font-label-lg text-label-lg text-on-surface-variant">Average score</span>
+<div class="w-9 h-9 rounded-lg bg-surface-container-high flex items-center justify-center" style="color: #51CBFD;">
+<span class="material-symbols-outlined text-[20px]">analytics</span>
+</div>
+</div>
+<div class="flex items-baseline gap-2">
+<span class="font-headline-lg text-headline-lg text-on-surface" style="color: #51CBFD;">72.4%</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">+3.2% vs last term</span>
+</div>
+</div>
+<!-- KPI 2: Pass rate -->
+<div class="examnova-card p-5 flex flex-col justify-between gap-3">
+<div class="flex items-center justify-between">
+<span class="font-label-lg text-label-lg text-on-surface-variant">Pass rate</span>
+<div class="w-9 h-9 rounded-lg bg-surface-container-high flex items-center justify-center" style="color: #34D399;">
+<span class="material-symbols-outlined text-[20px]">check_circle</span>
+</div>
+</div>
+<div class="flex items-baseline gap-2">
+<span class="font-headline-lg text-headline-lg" style="color: #34D399;">88.2%</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">98 passed</span>
+</div>
+</div>
+<!-- KPI 3: Submissions -->
+<div class="examnova-card p-5 flex flex-col justify-between gap-3">
+<div class="flex items-center justify-between">
+<span class="font-label-lg text-label-lg text-on-surface-variant">Submissions</span>
+<div class="w-9 h-9 rounded-lg bg-surface-container-high flex items-center justify-center" style="color: #FEE47B;">
+<span class="material-symbols-outlined text-[20px]">assignment_turned_in</span>
+</div>
+</div>
+<div class="flex items-baseline gap-2">
+<span class="font-headline-lg text-headline-lg" style="color: #FEE47B;">98 / 112</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">87.5% turnout</span>
+</div>
+</div>
+<!-- KPI 4: At-risk candidates -->
+<div class="examnova-card p-5 flex flex-col justify-between gap-3">
+<div class="flex items-center justify-between">
+<span class="font-label-lg text-label-lg text-on-surface-variant">At-risk candidates</span>
+<div class="w-9 h-9 rounded-lg bg-surface-container-high flex items-center justify-center" style="color: #FF6B6B;">
+<span class="material-symbols-outlined text-[20px]">warning</span>
+</div>
+</div>
+<div class="flex items-baseline gap-2">
+<span class="font-headline-lg text-headline-lg" style="color: #FF6B6B;">11</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Below 40% threshold</span>
+</div>
+</div>
+</section>
+<!-- Row 2: Score Distribution -->
+<section aria-label="Score distribution" class="examnova-card p-6 flex flex-col gap-5">
+<div class="flex items-center justify-between">
+<div>
+<h2 class="font-title-md text-title-md text-on-surface">Score distribution</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Candidate count across 20-point score buckets</p>
+</div>
+<div class="flex items-center gap-4 font-label-md text-label-md text-on-surface-variant">
+<span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full" style="background-color: #FF6B6B;"></span>Fail (0–40)</span>
+<span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full" style="background-color: #FEE47B;"></span>Borderline (41–60)</span>
+<span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full" style="background-color: #51CBFD;"></span>Proficient (61–80)</span>
+<span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full" style="background-color: #34D399;"></span>Distinction (81–100)</span>
+</div>
+</div>
+<!-- Vertical Rounded Bar Chart -->
+<div class="h-56 flex items-end justify-around gap-8 pt-6 pb-2 px-6 border-b border-outline-variant/40">
+<!-- 0-20 -->
+<div class="flex-1 flex flex-col items-center gap-2 h-full justify-end">
+<span class="font-label-md text-label-md text-on-surface">4</span>
+<div class="w-16 rounded-t-xl transition-all duration-300" style="height: 16%; background-color: #FF6B6B;"></div>
+<span class="font-label-md text-label-md text-on-surface-variant pt-1">0–20</span>
+</div>
+<!-- 21-40 -->
+<div class="flex-1 flex flex-col items-center gap-2 h-full justify-end">
+<span class="font-label-md text-label-md text-on-surface">7</span>
+<div class="w-16 rounded-t-xl transition-all duration-300" style="height: 28%; background-color: #FF6B6B;"></div>
+<span class="font-label-md text-label-md text-on-surface-variant pt-1">21–40</span>
+</div>
+<!-- 41-60 -->
+<div class="flex-1 flex flex-col items-center gap-2 h-full justify-end">
+<span class="font-label-md text-label-md text-on-surface">19</span>
+<div class="w-16 rounded-t-xl transition-all duration-300" style="height: 52%; background-color: #FEE47B;"></div>
+<span class="font-label-md text-label-md text-on-surface-variant pt-1">41–60</span>
+</div>
+<!-- 61-80 -->
+<div class="flex-1 flex flex-col items-center gap-2 h-full justify-end">
+<span class="font-label-md text-label-md text-on-surface">42</span>
+<div class="w-16 rounded-t-xl transition-all duration-300" style="height: 92%; background-color: #51CBFD;"></div>
+<span class="font-label-md text-label-md text-on-surface-variant pt-1">61–80</span>
+</div>
+<!-- 81-100 -->
+<div class="flex-1 flex flex-col items-center gap-2 h-full justify-end">
+<span class="font-label-md text-label-md text-on-surface">26</span>
+<div class="w-16 rounded-t-xl transition-all duration-300" style="height: 68%; background-color: #34D399;"></div>
+<span class="font-label-md text-label-md text-on-surface-variant pt-1">81–100</span>
+</div>
+</div>
+</section>
+<!-- Row 3: 2-Column Split (Subject Comparison + 14-day Attendance Trend) -->
+<section class="grid grid-cols-2 gap-4">
+<!-- Left Card: Subject comparison -->
+<div class="examnova-card p-6 flex flex-col gap-5">
+<div class="flex items-center justify-between">
+<div>
+<h2 class="font-title-md text-title-md text-on-surface">Subject comparison</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Pass vs fail percentage by course</p>
+</div>
+<div class="flex items-center gap-3 font-label-md text-label-md text-on-surface-variant">
+<span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full" style="background-color: #51CBFD;"></span>Pass</span>
+<span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full" style="background-color: #FF6B6B;"></span>Fail</span>
+</div>
+</div>
+<div class="flex flex-col gap-4">
+<!-- Data Structures -->
+<div class="flex flex-col gap-1.5">
+<div class="flex justify-between font-label-md text-label-md">
+<span class="text-on-surface">Data Structures</span>
+<span class="text-on-surface-variant">88% / 12%</span>
+</div>
+<div class="w-full h-3 rounded-full bg-surface-container-high overflow-hidden flex">
+<div class="h-full" style="width: 88%; background-color: #51CBFD;"></div>
+<div class="h-full" style="width: 12%; background-color: #FF6B6B;"></div>
+</div>
+</div>
+<!-- Operating Systems -->
+<div class="flex flex-col gap-1.5">
+<div class="flex justify-between font-label-md text-label-md">
+<span class="text-on-surface">Operating Systems</span>
+<span class="text-on-surface-variant">82% / 18%</span>
+</div>
+<div class="w-full h-3 rounded-full bg-surface-container-high overflow-hidden flex">
+<div class="h-full" style="width: 82%; background-color: #51CBFD;"></div>
+<div class="h-full" style="width: 18%; background-color: #FF6B6B;"></div>
+</div>
+</div>
+<!-- Database Systems -->
+<div class="flex flex-col gap-1.5">
+<div class="flex justify-between font-label-md text-label-md">
+<span class="text-on-surface">Database Systems</span>
+<span class="text-on-surface-variant">91% / 9%</span>
+</div>
+<div class="w-full h-3 rounded-full bg-surface-container-high overflow-hidden flex">
+<div class="h-full" style="width: 91%; background-color: #51CBFD;"></div>
+<div class="h-full" style="width: 9%; background-color: #FF6B6B;"></div>
+</div>
+</div>
+<!-- Computer Networks -->
+<div class="flex flex-col gap-1.5">
+<div class="flex justify-between font-label-md text-label-md">
+<span class="text-on-surface">Computer Networks</span>
+<span class="text-on-surface-variant">76% / 24%</span>
+</div>
+<div class="w-full h-3 rounded-full bg-surface-container-high overflow-hidden flex">
+<div class="h-full" style="width: 76%; background-color: #51CBFD;"></div>
+<div class="h-full" style="width: 24%; background-color: #FF6B6B;"></div>
+</div>
+</div>
+<!-- Engineering Mathematics -->
+<div class="flex flex-col gap-1.5">
+<div class="flex justify-between font-label-md text-label-md">
+<span class="text-on-surface">Engineering Mathematics</span>
+<span class="text-on-surface-variant">85% / 15%</span>
+</div>
+<div class="w-full h-3 rounded-full bg-surface-container-high overflow-hidden flex">
+<div class="h-full" style="width: 85%; background-color: #51CBFD;"></div>
+<div class="h-full" style="width: 15%; background-color: #FF6B6B;"></div>
+</div>
+</div>
+</div>
+</div>
+<!-- Right Card: 14-day attendance trend -->
+<div class="examnova-card p-6 flex flex-col justify-between gap-4">
+<div class="flex items-center justify-between">
+<div>
+<h2 class="font-title-md text-title-md text-on-surface">14-day attendance trend</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Daily candidate check-in rate (%)</p>
+</div>
+<span class="font-label-lg text-label-lg px-2.5 py-1 rounded-full bg-surface-container-high" style="color: #51CBFD;">Avg 91.4%</span>
+</div>
+<div class="w-full h-52">
+<svg class="w-full h-full overflow-visible" preserveaspectratio="none" viewbox="0 0 500 180">
+<defs>
+<lineargradient id="attendanceGradient" x1="0" x2="0" y1="0" y2="1">
+<stop offset="0%" stop-color="#51CBFD" stop-opacity="0.35"></stop>
+<stop offset="100%" stop-color="#51CBFD" stop-opacity="0.0"></stop>
+</lineargradient>
+</defs>
+<!-- Subtle horizontal grid lines -->
+<line stroke="rgba(255,255,255,0.06)" stroke-dasharray="4 4" x1="0" x2="500" y1="30" y2="30"></line>
+<line stroke="rgba(255,255,255,0.06)" stroke-dasharray="4 4" x1="0" x2="500" y1="80" y2="80"></line>
+<line stroke="rgba(255,255,255,0.06)" stroke-dasharray="4 4" x1="0" x2="500" y1="130" y2="130"></line>
+<!-- Area Fill -->
+<path d="M 0,115 C 35,105 70,85 110,90 C 150,95 185,55 225,60 C 265,65 300,45 340,40 C 380,35 420,50 460,32 L 500,28 L 500,165 L 0,165 Z" fill="url(#attendanceGradient)"></path>
+<!-- Smooth Cyan Curve -->
+<path d="M 0,115 C 35,105 70,85 110,90 C 150,95 185,55 225,60 C 265,65 300,45 340,40 C 380,35 420,50 460,32 L 500,28" fill="none" stroke="#51CBFD" stroke-linecap="round" stroke-width="3"></path>
+<!-- X-axis labels -->
+<text fill="#bdc8cf" font-family="Manrope" font-size="11" x="0" y="178">Day 1</text>
+<text fill="#bdc8cf" font-family="Manrope" font-size="11" x="160" y="178">Day 5</text>
+<text fill="#bdc8cf" font-family="Manrope" font-size="11" x="320" y="178">Day 10</text>
+<text fill="#bdc8cf" font-family="Manrope" font-size="11" x="462" y="178">Day 14</text>
+</svg>
+</div>
+</div>
+</section>
+<!-- Row 4: Bottom 2-Column Split (Top students & At-risk students) -->
+<section class="grid grid-cols-2 gap-4">
+<!-- Left Card: Top students -->
+<div class="examnova-card p-6 flex flex-col gap-4">
+<div class="flex items-center justify-between">
+<h2 class="font-title-md text-title-md text-on-surface">Top students</h2>
+<span class="font-label-md text-label-md text-on-surface-variant">Highest scores</span>
+</div>
+<div class="flex flex-col divide-y divide-outline-variant/40">
+<div class="py-3 flex items-center justify-between">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded-full bg-surface-container-high flex items-center justify-center font-label-lg text-label-lg text-on-surface">AR</div>
+<div class="flex flex-col">
+<span class="font-body-md text-body-md text-on-surface font-medium">Aanya Rao</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">ID: EN-2025-014</span>
+</div>
+</div>
+<span class="px-3 py-1 rounded-full font-label-lg text-label-lg" style="background-color: rgba(52, 211, 153, 0.15); color: #34D399;">94%</span>
+</div>
+<div class="py-3 flex items-center justify-between">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded-full bg-surface-container-high flex items-center justify-center font-label-lg text-label-lg text-on-surface">MI</div>
+<div class="flex flex-col">
+<span class="font-body-md text-body-md text-on-surface font-medium">Meera Iyer</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">ID: EN-2025-039</span>
+</div>
+</div>
+<span class="px-3 py-1 rounded-full font-label-lg text-label-lg" style="background-color: rgba(52, 211, 153, 0.15); color: #34D399;">92%</span>
+</div>
+<div class="py-3 flex items-center justify-between">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded-full bg-surface-container-high flex items-center justify-center font-label-lg text-label-lg text-on-surface">SP</div>
+<div class="flex flex-col">
+<span class="font-body-md text-body-md text-on-surface font-medium">Siddharth Patel</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">ID: EN-2025-082</span>
+</div>
+</div>
+<span class="px-3 py-1 rounded-full font-label-lg text-label-lg" style="background-color: rgba(52, 211, 153, 0.15); color: #34D399;">90%</span>
+</div>
+</div>
+</div>
+<!-- Right Card: At-risk students -->
+<div class="examnova-card p-6 flex flex-col gap-4">
+<div class="flex items-center justify-between">
+<h2 class="font-title-md text-title-md text-on-surface">At-risk students</h2>
+<span class="font-label-md text-label-md text-on-surface-variant">Requires intervention</span>
+</div>
+<div class="flex flex-col divide-y divide-outline-variant/40">
+<div class="py-3 flex items-center justify-between">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded-full bg-surface-container-high flex items-center justify-center font-label-lg text-label-lg text-on-surface">DV</div>
+<div class="flex flex-col">
+<span class="font-body-md text-body-md text-on-surface font-medium">Dev Verma</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">ID: EN-2025-051</span>
+</div>
+</div>
+<span class="px-3 py-1 rounded-full font-label-lg text-label-lg" style="background-color: rgba(255, 107, 107, 0.15); color: #FF6B6B;">31%</span>
+</div>
+<div class="py-3 flex items-center justify-between">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded-full bg-surface-container-high flex items-center justify-center font-label-lg text-label-lg text-on-surface">HS</div>
+<div class="flex flex-col">
+<span class="font-body-md text-body-md text-on-surface font-medium">Harsh Saxena</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">ID: EN-2025-067</span>
+</div>
+</div>
+<span class="px-3 py-1 rounded-full font-label-lg text-label-lg" style="background-color: rgba(255, 107, 107, 0.15); color: #FF6B6B;">34%</span>
+</div>
+<div class="py-3 flex items-center justify-between">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded-full bg-surface-container-high flex items-center justify-center font-label-lg text-label-lg text-on-surface">TB</div>
+<div class="flex flex-col">
+<span class="font-body-md text-body-md text-on-surface font-medium">Tanvi Bose</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">ID: EN-2025-093</span>
+</div>
+</div>
+<span class="px-3 py-1 rounded-full font-label-lg text-label-lg" style="background-color: rgba(255, 107, 107, 0.15); color: #FF6B6B;">37%</span>
+</div>
+</div>
+</div>
+</section>
+</main>
+</div>
+</body></html>

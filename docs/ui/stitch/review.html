@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Review before submit — Data Structures — Mid-Semester | ExamNova</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&amp;family=Barlow+Condensed:wght@500;600;700&amp;family=Work+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-error": "#ffffff",
+            "on-tertiary": "#ffffff",
+            "on-background": "#1a1c1a",
+            "surface-container-low": "#f3f4f0",
+            "tertiary-container": "#bcf887",
+            "on-tertiary-fixed": "#0d2000",
+            "on-tertiary-container": "#417311",
+            "primary-fixed-dim": "#8bdc00",
+            "on-error-container": "#93000a",
+            "inverse-surface": "#2e312f",
+            "surface-container-highest": "#e2e3df",
+            "error-container": "#ffdad6",
+            "on-secondary-fixed": "#0e1f1a",
+            "surface-bright": "#f9faf6",
+            "primary-container": "#a3ff12",
+            "surface-container-lowest": "#ffffff",
+            "on-secondary-container": "#576862",
+            "tertiary-fixed-dim": "#9dd76b",
+            "surface-variant": "#e2e3df",
+            "secondary-fixed-dim": "#b8cbc3",
+            "on-surface": "#1a1c1a",
+            "primary-fixed": "#9ffb06",
+            "outline-variant": "#c0caae",
+            "primary": "#406900",
+            "on-primary-fixed": "#102000",
+            "on-primary-container": "#467300",
+            "on-surface-variant": "#414a34",
+            "surface-container-high": "#e7e9e5",
+            "surface-dim": "#d9dad7",
+            "inverse-primary": "#8bdc00",
+            "inverse-on-surface": "#f0f1ed",
+            "secondary-container": "#d4e7de",
+            "tertiary": "#396a05",
+            "surface-tint": "#406900",
+            "on-primary-fixed-variant": "#2f4f00",
+            "on-tertiary-fixed-variant": "#285000",
+            "secondary-fixed": "#d4e7de",
+            "on-secondary-fixed-variant": "#3a4a44",
+            "on-secondary": "#ffffff",
+            "outline": "#717b62",
+            "background": "#f9faf6",
+            "surface-container": "#edeeea",
+            "surface": "#f9faf6",
+            "error": "#ba1a1a",
+            "on-primary": "#ffffff",
+            "secondary": "#51625c",
+            "tertiary-fixed": "#b8f484"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
+          },
+          "spacing": {
+            "space-xs": "0.25rem",
+            "space-lg": "1.5rem",
+            "space-sm": "0.5rem",
+            "space-xl": "2rem",
+            "margin": "1.5rem",
+            "space-md": "1rem",
+            "gutter": "1rem"
+          },
+          "fontFamily": {
+            "body-lg": ["Work Sans"],
+            "body-sm": ["Work Sans"],
+            "label-sm": ["Work Sans"],
+            "headline-md": ["Barlow Condensed"],
+            "headline-lg-mobile": ["Barlow Condensed"],
+            "label-md": ["Work Sans"],
+            "headline-sm": ["Barlow Condensed"],
+            "body-md": ["Work Sans"],
+            "headline-lg": ["Barlow Condensed"],
+            "display-lg": ["Barlow Condensed"],
+            "label-lg": ["Work Sans"]
+          },
+          "fontSize": {
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "body-sm": ["12px", { "lineHeight": "16px", "fontWeight": "400" }],
+            "label-sm": ["11px", { "lineHeight": "14px", "fontWeight": "500" }],
+            "headline-md": ["24px", { "lineHeight": "28px", "fontWeight": "600" }],
+            "headline-lg-mobile": ["28px", { "lineHeight": "32px", "fontWeight": "600" }],
+            "label-md": ["12px", { "lineHeight": "16px", "fontWeight": "500" }],
+            "headline-sm": ["20px", { "lineHeight": "24px", "fontWeight": "600" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "headline-lg": ["32px", { "lineHeight": "36px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "display-lg": ["48px", { "lineHeight": "52px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "fontWeight": "500" }]
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-background text-on-background min-h-screen flex flex-col antialiased selection:bg-primary-container selection:text-on-primary-fixed">
+<!-- Minimal Top Bar -->
+<header class="w-full bg-surface-container-lowest border-b border-outline-variant sticky top-0 z-30">
+<div class="max-w-[1440px] mx-auto px-6 h-20 flex items-center justify-between">
+<div class="flex items-center">
+<h1 class="font-headline-sm text-headline-sm text-on-surface tracking-tight">
+          Data Structures — Mid-Semester
+        </h1>
+</div>
+<div class="flex items-center gap-6">
+<div aria-label="Time remaining" class="flex items-baseline gap-2">
+<span class="font-display-lg text-display-lg tabular-nums text-on-surface leading-none" id="exam-timer">
+            08:42
+          </span>
+</div>
+<button class="border border-outline-variant bg-surface-container-lowest text-on-surface hover:bg-surface-container-low transition-colors rounded-lg px-4 py-2 font-label-lg text-label-lg" onclick="returnToQuestion()" type="button">
+          Return to question
+        </button>
+</div>
+</div>
+</header>
+<!-- Main Content Canvas -->
+<main class="flex-1 w-full max-w-[1040px] mx-auto px-6 py-10 flex flex-col gap-10">
+<!-- Page Title & Context -->
+<section class="flex flex-col gap-1">
+<h2 class="font-headline-lg text-headline-lg text-on-surface">
+        Review before submit
+      </h2>
+<p class="font-body-md text-body-md text-on-surface-variant">
+        Check your responses below before final submission. Select any question tile to return to it.
+      </p>
+</section>
+<!-- Calm Horizontal Summary Band -->
+<section aria-label="Response summary" class="bg-surface-container-lowest border border-outline-variant rounded-xl">
+<div class="grid grid-cols-3 divide-x divide-outline-variant">
+<div class="px-6 py-5 flex flex-col gap-1">
+<div class="flex items-baseline gap-2">
+<span class="font-display-lg text-display-lg tabular-nums text-on-surface">16</span>
+<span class="font-body-md text-body-md text-on-surface-variant tabular-nums">out of 20</span>
+</div>
+<span class="font-body-md text-body-md text-on-surface-variant">Answered</span>
+</div>
+<div class="px-6 py-5 flex flex-col gap-1">
+<div class="flex items-baseline gap-2">
+<span class="font-display-lg text-display-lg tabular-nums text-on-surface">2</span>
+</div>
+<span class="font-body-md text-body-md text-on-surface-variant">Unanswered</span>
+</div>
+<div class="px-6 py-5 flex flex-col gap-1">
+<div class="flex items-baseline gap-2">
+<span class="font-display-lg text-display-lg tabular-nums text-on-surface">2</span>
+</div>
+<span class="font-body-md text-body-md text-on-surface-variant">Marked for review</span>
+</div>
+</div>
+</section>
+<!-- Interactive Seat-Style Question Grid -->
+<section aria-label="Question map" class="flex flex-col gap-4">
+<div class="flex items-center justify-between">
+<h3 class="font-headline-md text-headline-md text-on-surface">
+          Question map
+        </h3>
+<div class="flex items-center gap-6 font-body-sm text-body-sm text-on-surface-variant">
+<div class="flex items-center gap-2">
+<span class="inline-block w-3.5 h-3.5 rounded bg-primary-container border border-primary-container"></span>
+<span>Answered</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="inline-block w-3.5 h-3.5 rounded bg-surface-container-lowest border border-dashed border-outline"></span>
+<span>Unanswered</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="inline-flex items-center justify-center w-3.5 h-3.5 rounded bg-surface-container-lowest border border-on-surface text-[9px] font-semibold text-on-surface">M</span>
+<span>Marked for review</span>
+</div>
+</div>
+</div>
+<!-- 20-Tile Seat Grid -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-6">
+<div class="grid grid-cols-5 sm:grid-cols-10 gap-3" id="question-grid">
+<!-- Tiles rendered by script for clean state management -->
+</div>
+</div>
+<!-- Ruled List of Unanswered and Marked Items -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl divide-y divide-outline-variant mt-2">
+<div class="px-6 py-3.5 flex items-center justify-between">
+<span class="font-body-md text-body-md text-on-surface tabular-nums">
+            Question 9 — Unanswered
+          </span>
+<button class="font-label-lg text-label-lg text-tertiary hover:underline" onclick="jumpToQuestion(9)" type="button">
+            Jump
+          </button>
+</div>
+<div class="px-6 py-3.5 flex items-center justify-between">
+<span class="font-body-md text-body-md text-on-surface tabular-nums">
+            Question 14 — Unanswered
+          </span>
+<button class="font-label-lg text-label-lg text-tertiary hover:underline" onclick="jumpToQuestion(14)" type="button">
+            Jump
+          </button>
+</div>
+<div class="px-6 py-3.5 flex items-center justify-between">
+<span class="font-body-md text-body-md text-on-surface tabular-nums">
+            Question 6 — Marked for review
+          </span>
+<button class="font-label-lg text-label-lg text-tertiary hover:underline" onclick="jumpToQuestion(6)" type="button">
+            Jump
+          </button>
+</div>
+<div class="px-6 py-3.5 flex items-center justify-between">
+<span class="font-body-md text-body-md text-on-surface tabular-nums">
+            Question 12 — Marked for review
+          </span>
+<button class="font-label-lg text-label-lg text-tertiary hover:underline" onclick="jumpToQuestion(12)" type="button">
+            Jump
+          </button>
+</div>
+</div>
+</section>
+<!-- Calm Footer Action Area -->
+<footer class="border-t border-outline-variant pt-6 mt-2 flex items-center justify-between">
+<p class="font-body-md text-body-md text-on-surface-variant tabular-nums">
+        2 questions are unanswered
+      </p>
+<div class="flex items-center gap-3">
+<button class="border border-outline-variant bg-surface-container-lowest text-on-surface hover:bg-surface-container-low transition-colors rounded-lg px-5 py-2.5 font-label-lg text-label-lg" onclick="returnToQuestion()" type="button">
+          Return to exam
+        </button>
+<button class="bg-primary-container text-on-primary-fixed hover:bg-primary-fixed transition-colors rounded-lg px-6 py-2.5 font-label-lg text-label-lg font-semibold" onclick="openSubmitConfirm()" type="button">
+          Submit examination
+        </button>
+</div>
+</footer>
+</main>
+<!-- Minimal Confirmation Dialog -->
+<div aria-labelledby="modal-title" aria-modal="true" class="hidden fixed inset-0 z-50 bg-on-surface/30 flex items-center justify-center p-6" id="submit-modal" role="dialog">
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl max-w-md w-full p-6 flex flex-col gap-5">
+<div class="flex flex-col gap-2">
+<h3 class="font-headline-md text-headline-md text-on-surface" id="modal-title">
+          Submit examination?
+        </h3>
+<p class="font-body-md text-body-md text-on-surface-variant tabular-nums">
+          You have 2 unanswered questions and 2 questions marked for review. Once submitted, your answers cannot be changed.
+        </p>
+</div>
+<div class="flex items-center justify-end gap-3 pt-2 border-t border-outline-variant">
+<button class="border border-outline-variant bg-surface-container-lowest text-on-surface hover:bg-surface-container-low transition-colors rounded-lg px-4 py-2 font-label-lg text-label-lg" onclick="closeSubmitConfirm()" type="button">
+          Cancel
+        </button>
+<button class="bg-primary-container text-on-primary-fixed hover:bg-primary-fixed transition-colors rounded-lg px-5 py-2 font-label-lg text-label-lg font-semibold" onclick="confirmSubmit()" type="button">
+          Confirm submit
+        </button>
+</div>
+</div>
+</div>
+<!-- Subtle Status Toast -->
+<div class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 bg-inverse-surface text-inverse-on-surface px-4 py-2 rounded-lg font-body-sm text-body-sm z-50" id="status-toast">
+</div>
+<script>
+    const unansweredQuestions = new Set([9, 14]);
+    const markedQuestions = new Set([6, 12]);
+    const gridContainer = document.getElementById('question-grid');
+
+    for (let i = 1; i <= 20; i++) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.onclick = () => jumpToQuestion(i);
+
+      if (unansweredQuestions.has(i)) {
+        btn.className = 'relative h-12 rounded-lg bg-surface-container-lowest border border-dashed border-outline text-on-surface-variant hover:border-on-surface hover:text-on-surface transition-colors flex items-center justify-center font-headline-sm text-headline-sm tabular-nums';
+        btn.setAttribute('aria-label', `Question ${i}, Unanswered`);
+        btn.textContent = i;
+      } else if (markedQuestions.has(i)) {
+        btn.className = 'relative h-12 rounded-lg bg-surface-container-lowest border border-on-surface text-on-surface hover:bg-surface-container-low transition-colors flex items-center justify-center font-headline-sm text-headline-sm tabular-nums';
+        btn.setAttribute('aria-label', `Question ${i}, Marked for review`);
+        btn.innerHTML = `<span>${i}</span><span class="absolute top-1 right-1.5 font-label-sm text-label-sm font-semibold text-on-surface leading-none">M</span>`;
+      } else {
+        btn.className = 'relative h-12 rounded-lg bg-primary-container border border-primary-container text-on-primary-fixed hover:bg-primary-fixed transition-colors flex items-center justify-center font-headline-sm text-headline-sm tabular-nums';
+        btn.setAttribute('aria-label', `Question ${i}, Answered`);
+        btn.textContent = i;
+      }
+
+      gridContainer.appendChild(btn);
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById('status-toast');
+      toast.textContent = message;
+      toast.classList.remove('hidden');
+      clearTimeout(window.toastTimeout);
+      window.toastTimeout = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 2400);
+    }
+
+    function jumpToQuestion(num) {
+      showToast(`Jumping to Question ${num}...`);
+    }
+
+    function returnToQuestion() {
+      showToast('Returning to exam...');
+    }
+
+    function openSubmitConfirm() {
+      document.getElementById('submit-modal').classList.remove('hidden');
+    }
+
+    function closeSubmitConfirm() {
+      document.getElementById('submit-modal').classList.add('hidden');
+    }
+
+    function confirmSubmit() {
+      closeSubmitConfirm();
+      showToast('Examination submitted.');
+    }
+
+    // Live countdown timer starting at 08:42
+    let remainingSeconds = 8 * 60 + 42;
+    const timerEl = document.getElementById('exam-timer');
+    setInterval(() => {
+      if (remainingSeconds > 0) {
+        remainingSeconds--;
+        const mins = String(Math.floor(remainingSeconds / 60)).padStart(2, '0');
+        const secs = String(remainingSeconds % 60).padStart(2, '0');
+        timerEl.textContent = `${mins}:${secs}`;
+      }
+    }, 1000);
+  </script>
+</body></html>
