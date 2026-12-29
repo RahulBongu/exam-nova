@@ -1,5 +1,3 @@
-import JSZip from "jszip";
-
 export const EMPTY_DATA = {
   students: [],
   exams: [],
@@ -113,8 +111,7 @@ export function escapeHtml(value) {
 
 export function downloadQrCode(qr, students) {
   if (!qr?.image_base64) {
-    alert("QR code image is unavailable.");
-    return;
+    throw new Error("QR code image is unavailable.");
   }
 
   const student = students.find(
@@ -137,11 +134,11 @@ export async function downloadAllQrCodesAsZip(qrCodes, students, examId) {
   const availableQrCodes = (qrCodes ?? []).filter((qr) => qr?.image_base64);
 
   if (availableQrCodes.length === 0) {
-    alert("There are no QR code images available to download.");
-    return;
+    throw new Error("There are no QR code images available to download.");
   }
 
   try {
+    const { default: JSZip } = await import("jszip");
     const zip = new JSZip();
 
     availableQrCodes.forEach((qr) => {
@@ -180,21 +177,21 @@ export async function downloadAllQrCodesAsZip(qrCodes, students, examId) {
     URL.revokeObjectURL(downloadUrl);
   } catch (error) {
     console.error("Unable to create QR code ZIP file:", error);
-    alert("Could not create the ZIP file. Please try again.");
+    throw new Error("Could not create the ZIP file. Please try again.", {
+      cause: error,
+    });
   }
 }
 
 export function printQrCodes(qrCodes, students, examId) {
   if (!qrCodes?.length) {
-    alert("There are no QR codes to print.");
-    return;
+    throw new Error("There are no QR codes to print.");
   }
 
   const printWindow = window.open("", "_blank");
 
   if (!printWindow) {
-    alert("Please allow pop-ups in your browser to print QR codes.");
-    return;
+    throw new Error("Please allow pop-ups in your browser to print QR codes.");
   }
 
   const cards = qrCodes.map((qr) => {
@@ -220,15 +217,6 @@ export function printQrCodes(qrCodes, students, examId) {
     `;
   }).join("");
 
-  printWindow.addEventListener(
-    "load",
-    () => {
-      printWindow.focus();
-      printWindow.print();
-    },
-    { once: true }
-  );
-
   printWindow.document.open();
   printWindow.document.write(`
     <!DOCTYPE html>
@@ -241,19 +229,27 @@ export function printQrCodes(qrCodes, students, examId) {
           .qr-container { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
           .qr-card { text-align: center; border: 1px solid #dce1da; border-radius: 8px; padding: 14px; break-inside: avoid; }
           .qr-card img { width: 170px; height: 170px; object-fit: contain; }
+          @page { margin: 10mm; }
           @media print {
-            body { padding: 8mm; }
+            body { padding: 0; }
             .qr-container { grid-template-columns: repeat(2, 1fr); }
+          }
+          @media (max-width: 440px) {
+            .qr-container { grid-template-columns: 1fr; }
           }
         </style>
       </head>
       <body>
-        <h1>ExamNova - Student QR Codes</h1>
+        <h1>ExamNova · Student QR Codes</h1>
         <div class="qr-container">${cards}</div>
       </body>
     </html>
   `);
   printWindow.document.close();
+  setTimeout(() => {
+    printWindow.focus();
+    printWindow.print();
+  }, 150);
 }
 
 // ------------------------------------------

@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>ExamNova — Font &amp; Ink Colour Comparison Sheet</title>
+<style>
+  @font-face { font-family: "Inter Tight Local"; src: url("./fonts/inter-tight-latin.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+  @font-face { font-family: "Plus Jakarta Sans Local"; src: url("./fonts/plus-jakarta-sans-latin.woff2") format("woff2"); font-weight: 200 800; font-display: swap; }
+  @font-face { font-family: "Manrope Local"; src: url("./fonts/manrope-latin.woff2") format("woff2"); font-weight: 200 800; font-display: swap; }
+  @font-face { font-family: "Space Grotesk Local"; src: url("./fonts/space-grotesk-latin.woff2") format("woff2"); font-weight: 300 700; font-display: swap; }
+  @font-face { font-family: "DM Sans Local"; src: url("./fonts/dm-sans-latin.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+  @font-face { font-family: "Barlow Condensed Local"; src: url("./fonts/barlow-condensed-600-latin.woff2") format("woff2"); font-weight: 600; font-display: swap; }
+  @font-face { font-family: "Barlow Condensed Local"; src: url("./fonts/barlow-condensed-700-latin.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+  @font-face { font-family: "Archivo Local"; src: url("./fonts/archivo-latin.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+
+  * { box-sizing: border-box; }
+  html { background: #d7e3e4; }
+  body { margin: 0; font-family: "Inter Tight Local", system-ui, sans-serif; color: #0f1315; font-variant-numeric: tabular-nums; }
+  .backdrop {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background:
+      radial-gradient(560px 420px at 8% 10%, rgba(198, 244, 50, 0.85), transparent 64%),
+      radial-gradient(580px 460px at 94% 12%, rgba(47, 107, 255, 0.54), transparent 62%),
+      radial-gradient(520px 420px at 46% 38%, rgba(242, 118, 46, 0.42), transparent 64%),
+      radial-gradient(640px 500px at 22% 76%, rgba(20, 67, 61, 0.34), transparent 64%),
+      radial-gradient(620px 480px at 84% 80%, rgba(155, 227, 106, 0.72), transparent 64%),
+      linear-gradient(135deg, #c9dad9 0%, #d4e0e9 48%, #d2dfd1 100%);
+  }
+  .wrap { position: relative; z-index: 1; max-width: 1380px; margin: 0 auto; padding: 24px 28px 34px; }
+  .head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 16px; }
+  .head h1 { margin: 0; font-size: 28px; letter-spacing: -0.03em; }
+  .head p { margin: 0; font-size: 13.5px; color: #2b343d; font-weight: 600; }
+
+  .sec-title { margin: 14px 0 10px; font-size: 13px; font-weight: 800; letter-spacing: 0.02em; color: #172125; }
+  .font-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-bottom: 18px; }
+  .color-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+
+  .glass {
+    background: rgba(255, 255, 255, 0.52);
+    backdrop-filter: blur(22px) saturate(180%); -webkit-backdrop-filter: blur(22px) saturate(180%);
+    border: 1px solid rgba(255, 255, 255, 0.88);
+    border-radius: 20px; padding: 16px 18px;
+    box-shadow: 0 12px 30px rgba(15, 32, 34, 0.1), inset 0 1.5px 0 rgba(255, 255, 255, 0.94);
+    display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
+  }
+  .badge {
+    display: inline-flex; align-self: flex-start; padding: 3px 9px; border-radius: 999px;
+    background: #c6f432; border: 1.5px solid #0f1315; color: #0f1315; font-size: 11px; font-weight: 800;
+  }
+  .f-name { font-size: 13.5px; font-weight: 700; margin: 0; }
+  .f-hero { font-size: 40px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.02; margin: 0; }
+  .f-h2 { font-size: 17px; font-weight: 700; margin: 0; letter-spacing: -0.015em; }
+  .f-body { font-size: 12.5px; line-height: 1.4; margin: 0; color: #364149; }
+  .f-seats { display: flex; gap: 7px; }
+  .seat {
+    width: 34px; height: 34px; border-radius: 999px; display: grid; place-items: center;
+    font-size: 12px; font-weight: 800; background: #c6f432; border: 2px solid #0f1315; color: #0f1315;
+  }
+  .seat.a { background: rgba(220, 235, 255, 0.9); border: 1.5px solid #2f6bff; box-shadow: inset 0 0 0 2px #fff; }
+  .seat.e { background: rgba(255, 255, 255, 0.45); border: 1.5px dashed #4a555e; font-weight: 600; color: #4a555e; }
+
+  .c-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .c-swatches { display: flex; align-items: center; gap: 6px; }
+  .dot { width: 22px; height: 22px; border-radius: 999px; border: 1.5px solid rgba(255,255,255,0.9); box-shadow: 0 2px 6px rgba(0,0,0,0.14); }
+  .c-kpi { font-size: 36px; font-weight: 800; letter-spacing: -0.03em; line-height: 1; margin: 2px 0; }
+  .c-meta { font-size: 12.5px; font-weight: 600; margin: 0; }
+  .c-pill {
+    display: inline-flex; padding: 5px 12px; border-radius: 999px; color: #fff; font-size: 12px; font-weight: 700;
+  }
+  .c-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; border-top: 1px solid rgba(15,19,21,0.12); padding-top: 10px; }
+  .c-ratio { font-size: 11.5px; font-weight: 700; padding: 3px 8px; border-radius: 999px; background: rgba(255,255,255,0.72); border: 1px solid rgba(255,255,255,0.9); }
+
+  .f1 { font-family: "Inter Tight Local", sans-serif; }
+  .f2 { font-family: "Plus Jakarta Sans Local", sans-serif; }
+  .f3 { font-family: "Manrope Local", sans-serif; }
+  .f4d { font-family: "Space Grotesk Local", sans-serif; }
+  .f4b { font-family: "DM Sans Local", sans-serif; }
+  .f5d { font-family: "Barlow Condensed Local", sans-serif; }
+  .f5b { font-family: "Archivo Local", sans-serif; }
+</style>
+</head>
+<body>
+<div class="backdrop" aria-hidden="true"></div>
+<div class="wrap">
+  <div class="head">
+    <h1>Glassmorphism — pick a font &amp; an ink colour</h1>
+    <p>Mix freely (e.g. “F3 font + C2 Teal ink”) · All colours pass WCAG AA+/AAA over glass</p>
+  </div>
+
+  <p class="sec-title">1. Fonts (real loaded webfonts, same card &amp; content)</p>
+  <div class="font-grid">
+    <article class="glass f1">
+      <span class="badge">F1</span>
+      <p class="f-name">Inter Tight</p>
+      <p class="f-hero">86 / 104</p>
+      <p class="f-h2">Weekly attendance</p>
+      <p class="f-body">Aanya Rao · 24DM001<br/>84.6% pass rate · 142 seats</p>
+      <div class="f-seats"><span class="seat">1</span><span class="seat a">4</span><span class="seat e">17</span></div>
+    </article>
+
+    <article class="glass f2">
+      <span class="badge">F2</span>
+      <p class="f-name">Plus Jakarta Sans</p>
+      <p class="f-hero" style="font-size:36px;">86 / 104</p>
+      <p class="f-h2">Weekly attendance</p>
+      <p class="f-body">Aanya Rao · 24DM001<br/>84.6% pass rate · 142 seats</p>
+      <div class="f-seats"><span class="seat">1</span><span class="seat a">4</span><span class="seat e">17</span></div>
+    </article>
+
+    <article class="glass f3">
+      <span class="badge">F3</span>
+      <p class="f-name">Manrope</p>
+      <p class="f-hero" style="font-size:36px;">86 / 104</p>
+      <p class="f-h2">Weekly attendance</p>
+      <p class="f-body">Aanya Rao · 24DM001<br/>84.6% pass rate · 142 seats</p>
+      <div class="f-seats"><span class="seat">1</span><span class="seat a">4</span><span class="seat e">17</span></div>
+    </article>
+
+    <article class="glass f4b">
+      <span class="badge">F4</span>
+      <p class="f-name">Space Grotesk + DM Sans</p>
+      <p class="f-hero f4d" style="font-size:36px;letter-spacing:-0.04em;">86 / 104</p>
+      <p class="f-h2 f4d">Weekly attendance</p>
+      <p class="f-body">Aanya Rao · 24DM001<br/>84.6% pass rate · 142 seats</p>
+      <div class="f-seats f4d"><span class="seat">1</span><span class="seat a">4</span><span class="seat e">17</span></div>
+    </article>
+
+    <article class="glass f5b">
+      <span class="badge">F5</span>
+      <p class="f-name">Barlow Condensed + Archivo</p>
+      <p class="f-hero f5d" style="font-size:48px;letter-spacing:-0.015em;">86 / 104</p>
+      <p class="f-h2 f5d" style="font-size:21px;">Weekly attendance</p>
+      <p class="f-body">Aanya Rao · 24DM001<br/>84.6% pass rate · 142 seats</p>
+      <div class="f-seats f5d"><span class="seat" style="font-size:15px;">1</span><span class="seat a" style="font-size:15px;">4</span><span class="seat e" style="font-size:15px;">17</span></div>
+    </article>
+  </div>
+
+  <p class="sec-title">2. Font / ink colours (paired with matching dark active pills — zero purple/violet)</p>
+  <div class="color-grid">
+    <article class="glass" style="color:#0f1315;">
+      <div class="c-head">
+        <strong>C1 · Jet Charcoal</strong>
+        <div class="c-swatches"><span class="dot" style="background:#0f1315;"></span><span class="dot" style="background:#3b454d;"></span></div>
+      </div>
+      <p class="c-kpi">84.6% <span style="font-size:16px;font-weight:600;color:#3b454d;">pass rate</span></p>
+      <p class="c-meta" style="color:#3b454d;">Primary #0F1315 · Secondary #3B454D · Pure neutral contrast</p>
+      <div class="c-row"><span class="c-pill" style="background:#0f1315;">Today active pill</span><span class="c-ratio" style="color:#0f1315;">14.7 : 1</span></div>
+    </article>
+
+    <article class="glass" style="color:#0e473e;">
+      <div class="c-head">
+        <strong>C2 · Deep Hall Teal</strong>
+        <div class="c-swatches"><span class="dot" style="background:#0e473e;"></span><span class="dot" style="background:#2a5e55;"></span></div>
+      </div>
+      <p class="c-kpi">84.6% <span style="font-size:16px;font-weight:600;color:#2a5e55;">pass rate</span></p>
+      <p class="c-meta" style="color:#2a5e55;">Primary #0E473E · Secondary #2A5E55 · Matches A’s striped bars</p>
+      <div class="c-row"><span class="c-pill" style="background:#0e473e;">Today active pill</span><span class="c-ratio" style="color:#0e473e;">8.3 : 1</span></div>
+    </article>
+
+    <article class="glass" style="color:#12356b;">
+      <div class="c-head">
+        <strong>C3 · Midnight Navy</strong>
+        <div class="c-swatches"><span class="dot" style="background:#12356b;"></span><span class="dot" style="background:#2e5288;"></span></div>
+      </div>
+      <p class="c-kpi">84.6% <span style="font-size:16px;font-weight:600;color:#2e5288;">pass rate</span></p>
+      <p class="c-meta" style="color:#2e5288;">Primary #12356B · Secondary #2E5288 · Matches B’s blue accent</p>
+      <div class="c-row"><span class="c-pill" style="background:#12356b;">Today active pill</span><span class="c-ratio" style="color:#12356b;">9.4 : 1</span></div>
+    </article>
+
+    <article class="glass" style="color:#243e20;">
+      <div class="c-head">
+        <strong>C4 · Forest Olive</strong>
+        <div class="c-swatches"><span class="dot" style="background:#243e20;"></span><span class="dot" style="background:#415c3c;"></span></div>
+      </div>
+      <p class="c-kpi">84.6% <span style="font-size:16px;font-weight:600;color:#415c3c;">pass rate</span></p>
+      <p class="c-meta" style="color:#415c3c;">Primary #243E20 · Secondary #415C3C · Pairs with mono neon</p>
+      <div class="c-row"><span class="c-pill" style="background:#243e20;">Today active pill</span><span class="c-ratio" style="color:#243e20;">9.2 : 1</span></div>
+    </article>
+
+    <article class="glass" style="color:#2b3e50;">
+      <div class="c-head">
+        <strong>C5 · Slate Steel</strong>
+        <div class="c-swatches"><span class="dot" style="background:#2b3e50;"></span><span class="dot" style="background:#465b6f;"></span></div>
+      </div>
+      <p class="c-kpi">84.6% <span style="font-size:16px;font-weight:600;color:#465b6f;">pass rate</span></p>
+      <p class="c-meta" style="color:#465b6f;">Primary #2B3E50 · Secondary #465B6F · Cool calm blue-grey</p>
+      <div class="c-row"><span class="c-pill" style="background:#2b3e50;">Today active pill</span><span class="c-ratio" style="color:#2b3e50;">8.7 : 1</span></div>
+    </article>
+
+    <article class="glass" style="color:#42281d;">
+      <div class="c-head">
+        <strong>C6 · Warm Espresso</strong>
+        <div class="c-swatches"><span class="dot" style="background:#42281d;"></span><span class="dot" style="background:#644538;"></span></div>
+      </div>
+      <p class="c-kpi">84.6% <span style="font-size:16px;font-weight:600;color:#644538;">pass rate</span></p>
+      <p class="c-meta" style="color:#644538;">Primary #42281D · Secondary #644538 · Warm editorial coffee ink</p>
+      <div class="c-row"><span class="c-pill" style="background:#42281d;">Today active pill</span><span class="c-ratio" style="color:#42281d;">10.6 : 1</span></div>
+    </article>
+  </div>
+</div>
+</body>
+</html>

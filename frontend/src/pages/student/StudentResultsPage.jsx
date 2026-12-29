@@ -1,103 +1,230 @@
 import { useState } from "react";
-import { getStudentExamResult } from "../../api";
-import { StatCard } from "../../components/common";
+import { useQuery } from "@tanstack/react-query";
+import { getMyPublishedResults } from "../../api";
+import { queryKeys } from "../../lib/queryClient";
+import { formatDate } from "../../lib/utils";
+import {
+  DataTable,
+  EmptyState,
+  InlineAlert,
+  StatCard,
+  StatusBadge,
+} from "../../components/common";
+
+function formatResultTimestamp(value) {
+  if (!value) return "—";
+  const date = new Date(value);
+  return Number.isNaN(date.getTime())
+    ? String(value)
+    : date.toLocaleString("en-IN", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+      });
+}
 
 export function StudentResultsPage() {
-  const [examId, setExamId] = useState("3");
-  const [result, setResult] = useState(null);
-  const [loadingResult, setLoadingResult] = useState(false);
-  const [resultError, setResultError] = useState("");
+  const resultsQuery = useQuery({
+    queryKey: queryKeys.myResults,
+    queryFn: getMyPublishedResults,
+  });
 
-  async function loadStudentResult(event) {
-    event.preventDefault();
+  const [selectedExamId, setSelectedExamId] = useState(null);
 
-    const numericExamId = Number(examId);
-    if (!Number.isInteger(numericExamId) || numericExamId <= 0) {
-      setResultError("Enter a valid examination ID.");
-      setResult(null);
-      return;
-    }
-
-    setLoadingResult(true);
-    setResultError("");
-    setResult(null);
-
-    try {
-      const response = await getStudentExamResult(numericExamId);
-      setResult(response);
-    } catch (error) {
-      const message = error.message || "Unable to load your examination result.";
-      setResultError(
-        message.toLowerCase().includes("not been published")
-          ? "Your examination result has not been published by the administrator yet. Please check again later."
-          : message
-      );
-    } finally {
-      setLoadingResult(false);
-    }
-  }
-
-  function formatStudentResultDate(value) {
-    if (!value) return "—";
-    const date = new Date(value);
-    return Number.isNaN(date.getTime())
-      ? String(value)
-      : date.toLocaleString("en-IN");
-  }
+  const data = resultsQuery.data;
+  const results = data?.results || [];
+  const selected =
+    results.find((r) => Number(r.exam_id) === Number(selectedExamId)) ||
+    results[0] ||
+    null;
 
   return (
     <section>
-      <div className="table-container">
-        <h2>My Examination Results</h2>
-        <p>Enter the examination ID to view your own online examination result.</p>
-
-        <form
-          onSubmit={loadStudentResult}
-          style={{ display: "flex", flexWrap: "wrap", gap: "10px", marginTop: "18px" }}
-        >
-          <label htmlFor="student-result-exam-id" style={{ width: "100%", fontWeight: "600" }}>
-            Examination ID
-          </label>
-          <input
-            id="student-result-exam-id"
-            type="number"
-            min="1"
-            value={examId}
-            onChange={(event) => setExamId(event.target.value)}
-            required
-            style={{ padding: "10px", border: "1px solid var(--rule-strong)", borderRadius: "6px", maxWidth: "220px" }}
-          />
-          <button type="submit" className="primary-button" disabled={loadingResult}>
-            {loadingResult ? "Loading Result..." : "View My Result"}
-          </button>
-        </form>
-
-        {resultError && (
-          <p role="alert" style={{ color: "var(--danger-text)", marginTop: "16px" }}>
-            {resultError}
+      <div className="today-v4-kpi-grid" style={{ marginBottom: 16 }}>
+        <div className="glass-card glass-card--lime">
+          <div className="kpi-card-top">
+            <span className="kpi-card-label">Published results</span>
+          </div>
+          <p className="kpi-card-value">
+            {resultsQuery.isLoading ? "—" : data?.published_count ?? 0}
           </p>
-        )}
+          <p className="kpi-card-sub">
+            {data?.submitted_count ?? 0} submitted attempt{(data?.submitted_count ?? 0) === 1 ? "" : "s"}
+          </p>
+        </div>
+
+        <div className="glass-card glass-card--blue">
+          <div className="kpi-card-top">
+            <span className="kpi-card-label">Average percentage</span>
+          </div>
+          <p className="kpi-card-value">
+            {resultsQuery.isLoading
+              ? "—"
+              : data?.average_percentage !== null && data?.average_percentage !== undefined
+                ? `${data.average_percentage}%`
+                : "—"}
+          </p>
+          <p className="kpi-card-sub">Across published submitted exams</p>
+        </div>
+
+        <div className="glass-card glass-card--orange">
+          <div className="kpi-card-top">
+            <span className="kpi-card-label">Passed</span>
+          </div>
+          <p className="kpi-card-value">
+            {resultsQuery.isLoading ? "—" : data?.pass_count ?? 0}
+          </p>
+          <p className="kpi-card-sub">
+            Passing threshold {data?.passing_percentage ?? 40}%
+          </p>
+        </div>
       </div>
 
-      {result && (
-        <div className="table-container" style={{ marginTop: "20px" }}>
-          <h2>{result.exam_name || `Examination ${result.exam_id}`}</h2>
-          <p><strong>Exam ID:</strong> {result.exam_id}</p>
-          <p><strong>Student ID:</strong> {result.student_id}</p>
+      {resultsQuery.isError && (
+        <InlineAlert
+          tone="error"
+          action={
+            <button
+              type="button"
+              className="secondary-button small-button"
+              onClick={() => resultsQuery.refetch()}
+            >
+              Retry
+            </button>
+          }
+        >
+          {resultsQuery.error?.message || "Unable to load your published results."}
+        </InlineAlert>
+      )}
 
-          <div className="stats-grid" style={{ marginTop: "18px" }}>
-            <StatCard title="Marks Obtained" value={result.score ?? "—"} icon="🏆" description="Your score" />
-            <StatCard title="Total Marks" value={result.total_marks ?? "—"} icon="📝" description="Maximum marks" />
-            <StatCard title="Percentage" value={result.percentage == null ? "—" : `${result.percentage}%`} icon="📊" description="Your result" />
-            <StatCard title="Status" value={result.status || "—"} icon="📋" description="Attempt status" />
+      {selected && selected.status === "SUBMITTED" && (
+        <div className="ledger-sheet" style={{ marginBottom: 16 }}>
+          <div className="sheet-header">
+            <h3>{selected.exam_name}</h3>
+            <StatusBadge tone={selected.passed ? "success" : "warning"} icon={selected.passed ? "check" : "warning"}>
+              {selected.passed ? "Pass" : "Below threshold"}
+            </StatusBadge>
           </div>
-
-          <div style={{ marginTop: "18px" }}>
-            <p><strong>Started At:</strong> {formatStudentResultDate(result.started_at)}</p>
-            <p><strong>Submitted At:</strong> {formatStudentResultDate(result.submitted_at)}</p>
-            <p role="status" style={{ marginTop: "12px" }}>{result.message}</p>
+          <div className="sheet-body">
+            <p className="score-reveal" style={{ margin: "4px 0 18px" }}>
+              {selected.score ?? "—"} / {selected.total_marks ?? "—"}
+            </p>
+            <div className="stats-grid">
+              <StatCard
+                title="Marks obtained"
+                value={selected.score ?? "—"}
+                description="Your score"
+              />
+              <StatCard
+                title="Total marks"
+                value={selected.total_marks ?? "—"}
+                description="Maximum marks"
+              />
+              <StatCard
+                title="Percentage"
+                value={selected.percentage === null ? "—" : `${selected.percentage}%`}
+                description="Result percentage"
+              />
+              <StatCard
+                title="Publication"
+                value="Published"
+                description="Released by office"
+              />
+            </div>
+            <div className="hall-detail-list" style={{ marginTop: 12 }}>
+              <div className="hall-detail-row">
+                <span>Started</span>
+                <strong>{formatResultTimestamp(selected.started_at)}</strong>
+              </div>
+              <div className="hall-detail-row">
+                <span>Submitted</span>
+                <strong>{formatResultTimestamp(selected.submitted_at)}</strong>
+              </div>
+            </div>
           </div>
         </div>
+      )}
+
+      {!resultsQuery.isLoading && results.length === 0 ? (
+        <div className="ledger-sheet">
+          <EmptyState
+            icon="results"
+            title="No published results yet"
+            message="Marks appear here only after an administrator publishes results for your registered examinations."
+          />
+        </div>
+      ) : (
+        <DataTable
+          caption="Your published examination results"
+          loading={resultsQuery.isLoading}
+          rows={results}
+          emptyMessage="No published results are available yet."
+          columns={[
+            {
+              key: "exam_name",
+              label: "Examination",
+              render: (row) => (
+                <>
+                  <strong>{row.exam_name}</strong>
+                  <span className="cell-subline">{row.subject || "—"}</span>
+                </>
+              ),
+            },
+            {
+              key: "exam_date",
+              label: "Exam date",
+              render: (row) => formatDate(row.exam_date),
+            },
+            {
+              key: "marks",
+              label: "Marks",
+              render: (row) =>
+                row.status === "SUBMITTED" && row.score !== null
+                  ? `${row.score} / ${row.total_marks}`
+                  : "—",
+            },
+            {
+              key: "percentage",
+              label: "Percentage",
+              render: (row) => (row.percentage !== null ? `${row.percentage}%` : "—"),
+            },
+            {
+              key: "status",
+              label: "Status",
+              render: (row) => {
+                if (row.status !== "SUBMITTED") {
+                  return <StatusBadge tone="neutral">Not submitted</StatusBadge>;
+                }
+                return (
+                  <StatusBadge tone={row.passed ? "success" : "warning"}>
+                    {row.passed ? "Pass" : "Below threshold"}
+                  </StatusBadge>
+                );
+              },
+            },
+            {
+              key: "action",
+              label: "Action",
+              render: (row) => (
+                <div className="cell-actions">
+                  {row.status === "SUBMITTED" ? (
+                    <button
+                      type="button"
+                      className="secondary-button small-button"
+                      onClick={() => setSelectedExamId(row.exam_id)}
+                    >
+                      View details
+                    </button>
+                  ) : (
+                    "—"
+                  )}
+                </div>
+              ),
+            },
+          ]}
+        />
       )}
     </section>
   );

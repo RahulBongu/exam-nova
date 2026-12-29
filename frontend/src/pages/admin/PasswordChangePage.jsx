@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { changePassword } from "../../api";
+import { ExamNovaLogo } from "../../components/ExamNovaLogo";
+import { PasswordField } from "../../components/PasswordField";
 
 export function PasswordChangePage({ currentUser, onPasswordChanged, onLogout }) {
   const [currentPassword, setCurrentPassword] = useState("");
@@ -50,7 +52,7 @@ export function PasswordChangePage({ currentUser, onPasswordChanged, onLogout })
   return (
     <div className="login-page">
       <div className="login-card">
-        <div className="brand-logo">E</div>
+        <ExamNovaLogo size={40} label="ExamNova" />
         <h1>Set a new password</h1>
         <p className="login-description">
           Your temporary password must be replaced before you can open the
@@ -59,49 +61,50 @@ export function PasswordChangePage({ currentUser, onPasswordChanged, onLogout })
 
         <p className="login-identity">
           Signed in as <strong>{currentUser?.username || "User"}</strong>
-          {currentUser?.role ? ` · ${currentUser.role}` : ""}
+          {currentUser?.role ? ` (${currentUser.role})` : ""}
         </p>
 
         <form onSubmit={handleSubmit}>
           <div className="login-form-group">
             <label htmlFor="current-password">Temporary password</label>
-            <input
+            <PasswordField
               id="current-password"
-              type="password"
               value={currentPassword}
               onChange={(event) => setCurrentPassword(event.target.value)}
+              placeholder="Your temporary password"
               autoComplete="current-password"
-              required
             />
           </div>
 
           <div className="login-form-group">
             <label htmlFor="new-password">New password</label>
-            <input
+            <PasswordField
               id="new-password"
-              type="password"
               value={newPassword}
               onChange={(event) => setNewPassword(event.target.value)}
+              placeholder="At least 8 characters"
               autoComplete="new-password"
               minLength={8}
               maxLength={128}
-              required
             />
           </div>
 
           <div className="login-form-group">
             <label htmlFor="confirm-new-password">Confirm new password</label>
-            <input
+            <PasswordField
               id="confirm-new-password"
-              type="password"
               value={confirmPassword}
               onChange={(event) => setConfirmPassword(event.target.value)}
+              placeholder="Repeat your new password"
               autoComplete="new-password"
               minLength={8}
               maxLength={128}
-              required
             />
           </div>
+
+          <p className="login-hint">
+            Use at least 8 characters, mixing letters, numbers and symbols.
+          </p>
 
           {error && (
             <p className="login-error" role="alert">
@@ -127,7 +130,7 @@ export function PasswordChangePage({ currentUser, onPasswordChanged, onLogout })
           Logout
         </button>
 
-        <p className="login-footer">ExamNova · Examination Office</p>
+        <p className="login-footer">ExamNova examination office</p>
       </div>
     </div>
   );

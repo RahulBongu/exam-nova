@@ -1,5 +1,7 @@
 
 import traceback
+from datetime import timezone
+from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
@@ -32,9 +34,53 @@ class PublicationRequest(BaseModel):
     published: bool
 
 
+PROCTORING_EVENT_TYPES = Literal[
+    "LOOKING_AWAY",
+    "NO_FACE",
+    "MULTIPLE_FACES",
+    "CAMERA_DENIED",
+    "CAMERA_UNAVAILABLE",
+    "CAMERA_STOPPED",
+    "MONITOR_UNAVAILABLE",
+]
+
+WARNING_EVENT_TYPES = {"LOOKING_AWAY", "NO_FACE", "MULTIPLE_FACES"}
+
+
+class ProctoringEventRequest(BaseModel):
+    event_type: PROCTORING_EVENT_TYPES
+    detail: str | None = Field(default=None, max_length=255)
+
+
+def ensure_proctoring_table(connection):
+    connection.execute(
+        text("""
+            CREATE TABLE IF NOT EXISTS proctoring_events (
+                event_id BIGINT AUTO_INCREMENT PRIMARY KEY,
+                attempt_id INT NOT NULL,
+                exam_id INT NOT NULL,
+                student_id INT NOT NULL,
+                event_type VARCHAR(40) NOT NULL,
+                detail VARCHAR(255) NULL,
+                warning_number INT NOT NULL DEFAULT 0,
+                created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                INDEX idx_proctoring_exam (exam_id),
+                INDEX idx_proctoring_attempt (attempt_id)
+            )
+        """)
+    )
+
+
 # ---------------------------------------------------------
 # EXAM SCHEDULE VALIDATION
 # ---------------------------------------------------------
+
+def iso_utc(value):
+    """Serialize a naive UTC datetime from MySQL as an ISO-8601 Z string."""
+    if value is None:
+        return None
+    return value.replace(tzinfo=timezone.utc).isoformat().replace("+00:00", "Z")
+
 
 def validate_exam_schedule(exam):
 
@@ -43,8 +89,8 @@ def validate_exam_schedule(exam):
             text("""
                 SELECT
                     NOW() AS db_now,
-                    TIMESTAMP(exam_date, start_time) AS start_datetime,
-                    TIMESTAMP(exam_date, end_time) AS end_datetime
+                    (TIMESTAMP(exam_date, start_time) - INTERVAL 330 MINUTE) AS start_datetime,
+                    (TIMESTAMP(exam_date, end_time) - INTERVAL 330 MINUTE) AS end_datetime
                 FROM exams
                 WHERE exam_id = :exam_id
             """),
@@ -112,8 +158,8 @@ def start_exam_attempt(
                 text("""
                     SELECT
                         NOW() AS db_now,
-                        TIMESTAMP(exam_date, start_time) AS start_datetime,
-                        TIMESTAMP(exam_date, end_time) AS end_datetime
+                        (TIMESTAMP(exam_date, start_time) - INTERVAL 330 MINUTE) AS start_datetime,
+                        (TIMESTAMP(exam_date, end_time) - INTERVAL 330 MINUTE) AS end_datetime
                     FROM exams
                     WHERE exam_id = :exam_id
                 """),
@@ -203,7 +249,9 @@ def start_exam_attempt(
                         "message": "Resuming existing examination",
                         "attempt_id": existing_attempt["attempt_id"],
                         "exam_id": request.exam_id,
-                        "status": "IN_PROGRESS"
+                        "status": "IN_PROGRESS",
+                        "server_now": iso_utc(schedule["db_now"]),
+                        "ends_at": iso_utc(schedule["end_datetime"]),
                     }
 
                 connection.execute(
@@ -225,7 +273,9 @@ def start_exam_attempt(
                     "message": "Examination restarted successfully",
                     "attempt_id": existing_attempt["attempt_id"],
                     "exam_id": request.exam_id,
-                    "status": "IN_PROGRESS"
+                    "status": "IN_PROGRESS",
+                    "server_now": iso_utc(schedule["db_now"]),
+                    "ends_at": iso_utc(schedule["end_datetime"]),
                 }
 
             # Create new attempt
@@ -258,7 +308,9 @@ def start_exam_attempt(
             "message": "Examination started successfully",
             "attempt_id": attempt_id,
             "exam_id": request.exam_id,
-            "status": "IN_PROGRESS"
+            "status": "IN_PROGRESS",
+            "server_now": iso_utc(schedule["db_now"]),
+            "ends_at": iso_utc(schedule["end_datetime"]),
         }
 
     except SQLAlchemyError as e:
@@ -269,6 +321,458 @@ def start_exam_attempt(
         raise HTTPException(
             status_code=500,
             detail="Database error while starting examination"
+        )
+
+
+# ---------------------------------------------------------
+# STUDENT: OWN PUBLISHED RESULTS LIST
+# Must stay above GET /{attempt_id}
+# ---------------------------------------------------------
+
+@router.get("/student/me/results")
+def get_my_published_results(
+    current_user=Depends(require_role("STUDENT"))
+):
+    student_id = current_user.get("student_id")
+    if student_id is None:
+        raise HTTPException(
+            status_code=403,
+            detail="Your account is not linked to a student record"
+        )
+
+    passing_percentage = 40.0
+
+    try:
+        with engine.connect() as connection:
+            rows = connection.execute(
+                text("""
+                    SELECT
+                        e.exam_id,
+                        e.exam_name,
+                        e.subject,
+                        e.exam_date,
+                        e.start_time,
+                        e.end_time,
+                        e.mode,
+                        ea.attempt_id,
+                        ea.score,
+                        ea.total_marks,
+                        ea.started_at,
+                        ea.submitted_at,
+                        COALESCE(ea.status, 'NOT_STARTED') AS status
+                    FROM exam_registrations er
+                    JOIN exams e
+                        ON e.exam_id = er.exam_id
+                    LEFT JOIN exam_attempts ea
+                        ON ea.exam_id = er.exam_id
+                        AND ea.student_id = er.student_id
+                        AND ea.attempt_id = (
+                            SELECT MAX(ea2.attempt_id)
+                            FROM exam_attempts ea2
+                            WHERE ea2.exam_id = er.exam_id
+                              AND ea2.student_id = er.student_id
+                        )
+                    WHERE er.student_id = :student_id
+                      AND COALESCE(e.results_published, 0) = 1
+                    ORDER BY e.exam_date DESC, e.exam_id DESC
+                """),
+                {"student_id": student_id}
+            ).mappings().all()
+
+        results = []
+        percentages = []
+        pass_count = 0
+
+        for row in rows:
+            status_val = row["status"]
+            submitted = status_val == "SUBMITTED"
+            score = float(row["score"]) if submitted and row["score"] is not None else None
+            total_marks = float(row["total_marks"]) if submitted and row["total_marks"] is not None else None
+            if submitted and total_marks is not None and total_marks > 0:
+                percentage = round((score / total_marks) * 100, 2)
+                passed = percentage >= passing_percentage
+                percentages.append(percentage)
+                if passed:
+                    pass_count += 1
+            else:
+                percentage = None
+                passed = None
+
+            results.append({
+                "exam_id": row["exam_id"],
+                "exam_name": row["exam_name"],
+                "subject": row["subject"],
+                "exam_date": row["exam_date"],
+                "start_time": row["start_time"],
+                "end_time": row["end_time"],
+                "mode": row["mode"],
+                "results_published": True,
+                "attempt_id": row["attempt_id"],
+                "score": score,
+                "total_marks": total_marks,
+                "percentage": percentage,
+                "passed": passed,
+                "started_at": iso_utc(row["started_at"]),
+                "submitted_at": iso_utc(row["submitted_at"]),
+                "status": status_val,
+            })
+
+        average_percentage = (
+            round(sum(percentages) / len(percentages), 2)
+            if percentages
+            else None
+        )
+
+        return {
+            "passing_percentage": passing_percentage,
+            "published_count": len(results),
+            "submitted_count": len(percentages),
+            "pass_count": pass_count,
+            "average_percentage": average_percentage,
+            "results": results,
+        }
+    except SQLAlchemyError:
+        raise HTTPException(
+            status_code=500,
+            detail="Database error while retrieving published results"
+        )
+
+
+# ---------------------------------------------------------
+# STUDENT: OWN EXAM HISTORY (ONLINE + OFFLINE)
+# Never leaks unpublished marks
+# Must stay above GET /{attempt_id}
+# ---------------------------------------------------------
+
+@router.get("/student/me/history")
+def get_my_exam_history(
+    current_user=Depends(require_role("STUDENT"))
+):
+    student_id = current_user.get("student_id")
+    if student_id is None:
+        raise HTTPException(
+            status_code=403,
+            detail="Your account is not linked to a student record"
+        )
+
+    try:
+        with engine.connect() as connection:
+            db_now = connection.execute(text("SELECT NOW()")).scalar()
+            rows = connection.execute(
+                text("""
+                    SELECT
+                        er.registration_id,
+                        er.registered_at,
+                        e.exam_id,
+                        e.exam_name,
+                        e.subject,
+                        e.exam_date,
+                        e.start_time,
+                        e.end_time,
+                        e.mode,
+                        COALESCE(e.results_published, 0) AS results_published,
+                        (TIMESTAMP(e.exam_date, e.start_time) - INTERVAL 330 MINUTE) AS start_datetime,
+                        (TIMESTAMP(e.exam_date, e.end_time) - INTERVAL 330 MINUTE) AS end_datetime,
+                        ea.attempt_id,
+                        ea.status AS attempt_status,
+                        ea.started_at,
+                        ea.submitted_at,
+                        ea.score,
+                        ea.total_marks,
+                        r.room_name,
+                        st.seat_number,
+                        a.attendance_status,
+                        a.checked_in_at,
+                        a.verification_method
+                    FROM exam_registrations er
+                    JOIN exams e
+                        ON e.exam_id = er.exam_id
+                    LEFT JOIN exam_attempts ea
+                        ON ea.exam_id = er.exam_id
+                        AND ea.student_id = er.student_id
+                        AND ea.attempt_id = (
+                            SELECT MAX(ea2.attempt_id)
+                            FROM exam_attempts ea2
+                            WHERE ea2.exam_id = er.exam_id
+                              AND ea2.student_id = er.student_id
+                        )
+                    LEFT JOIN seating_assignments sa
+                        ON sa.exam_id = er.exam_id
+                        AND sa.student_id = er.student_id
+                    LEFT JOIN rooms r
+                        ON r.room_id = sa.room_id
+                    LEFT JOIN seats st
+                        ON st.seat_id = sa.seat_id
+                        AND st.room_id = sa.room_id
+                    LEFT JOIN attendance a
+                        ON a.exam_id = er.exam_id
+                        AND a.student_id = er.student_id
+                    WHERE er.student_id = :student_id
+                    ORDER BY e.exam_date DESC, e.start_time DESC, e.exam_id DESC
+                """),
+                {"student_id": student_id}
+            ).mappings().all()
+
+        history = []
+        for row in rows:
+            published = bool(row["results_published"])
+            mode = str(row["mode"] or "").upper()
+            attempt_status = row["attempt_status"]
+            start_dt = row["start_datetime"]
+            end_dt = row["end_datetime"]
+
+            if mode == "OFFLINE":
+                display_status = "OFFLINE"
+            elif published and attempt_status == "SUBMITTED":
+                display_status = "RESULTS_PUBLISHED"
+            elif attempt_status == "SUBMITTED":
+                display_status = "SUBMITTED"
+            elif attempt_status == "IN_PROGRESS" and end_dt is not None and db_now < end_dt:
+                display_status = "IN_PROGRESS"
+            elif start_dt is not None and db_now < start_dt:
+                display_status = "UPCOMING"
+            elif end_dt is not None and db_now < end_dt:
+                display_status = "AVAILABLE"
+            else:
+                display_status = "ENDED"
+
+            expose_score = published and attempt_status == "SUBMITTED"
+            score = float(row["score"]) if expose_score and row["score"] is not None else None
+            total_marks = float(row["total_marks"]) if expose_score and row["total_marks"] is not None else None
+            percentage = (
+                round((score / total_marks) * 100, 2)
+                if expose_score and total_marks is not None and total_marks > 0
+                else None
+            )
+
+            history.append({
+                "registration_id": row["registration_id"],
+                "registered_at": iso_utc(row["registered_at"]),
+                "exam_id": row["exam_id"],
+                "exam_name": row["exam_name"],
+                "subject": row["subject"],
+                "exam_date": row["exam_date"],
+                "start_time": row["start_time"],
+                "end_time": row["end_time"],
+                "mode": mode,
+                "results_published": published,
+                "display_status": display_status,
+                "attempt_id": row["attempt_id"],
+                "attempt_status": attempt_status,
+                "started_at": iso_utc(row["started_at"]),
+                "submitted_at": iso_utc(row["submitted_at"]),
+                "score": score,
+                "total_marks": total_marks,
+                "percentage": percentage,
+                "room_name": row["room_name"],
+                "seat_number": row["seat_number"],
+                "attendance_status": row["attendance_status"],
+                "checked_in_at": iso_utc(row["checked_in_at"]),
+                "verification_method": row["verification_method"],
+                "start_datetime": iso_utc(start_dt),
+                "end_datetime": iso_utc(end_dt),
+            })
+
+        return {
+            "server_now": iso_utc(db_now),
+            "count": len(history),
+            "history": history,
+        }
+    except SQLAlchemyError:
+        raise HTTPException(
+            status_code=500,
+            detail="Database error while retrieving examination history"
+        )
+
+
+# ---------------------------------------------------------
+# ADMIN: VIEW PROCTORING / CAMERA CHECK EVENTS FOR AN EXAM
+# Must stay above GET /{attempt_id}
+# ---------------------------------------------------------
+
+@router.get("/proctoring/{exam_id}")
+def get_exam_proctoring_events(
+    exam_id: int,
+    current_user=Depends(require_role("ADMIN"))
+):
+    try:
+        with engine.begin() as connection:
+            ensure_proctoring_table(connection)
+            rows = connection.execute(
+                text("""
+                    SELECT
+                        pe.event_id,
+                        pe.attempt_id,
+                        pe.exam_id,
+                        pe.student_id,
+                        s.register_number,
+                        s.full_name,
+                        pe.event_type,
+                        pe.detail,
+                        pe.warning_number,
+                        pe.created_at
+                    FROM proctoring_events pe
+                    JOIN students s ON s.student_id = pe.student_id
+                    WHERE pe.exam_id = :exam_id
+                    ORDER BY pe.created_at DESC, pe.event_id DESC
+                """),
+                {"exam_id": exam_id},
+            ).mappings().all()
+
+        by_student = {}
+        events = []
+        for row in rows:
+            sid = int(row["student_id"])
+            entry = by_student.setdefault(
+                sid,
+                {
+                    "student_id": sid,
+                    "register_number": row["register_number"],
+                    "full_name": row["full_name"],
+                    "total_warnings": 0,
+                    "looking_away_count": 0,
+                    "no_face_count": 0,
+                    "multiple_faces_count": 0,
+                    "camera_issue_count": 0,
+                },
+            )
+            etype = row["event_type"]
+            if etype in WARNING_EVENT_TYPES:
+                entry["total_warnings"] += 1
+            if etype == "LOOKING_AWAY":
+                entry["looking_away_count"] += 1
+            elif etype == "NO_FACE":
+                entry["no_face_count"] += 1
+            elif etype == "MULTIPLE_FACES":
+                entry["multiple_faces_count"] += 1
+            else:
+                entry["camera_issue_count"] += 1
+
+            events.append({
+                "event_id": row["event_id"],
+                "attempt_id": row["attempt_id"],
+                "student_id": sid,
+                "register_number": row["register_number"],
+                "full_name": row["full_name"],
+                "event_type": etype,
+                "detail": row["detail"],
+                "warning_number": int(row["warning_number"] or 0),
+                "created_at": iso_utc(row["created_at"]),
+            })
+
+        return {
+            "exam_id": exam_id,
+            "total_events": len(events),
+            "summaries": list(by_student.values()),
+            "events": events,
+        }
+    except SQLAlchemyError:
+        raise HTTPException(
+            status_code=500,
+            detail="Database error while retrieving camera check events",
+        )
+
+
+# ---------------------------------------------------------
+# STUDENT: LOG CAMERA / FACE CHECK EVENT DURING EXAM
+# ---------------------------------------------------------
+
+@router.post("/{attempt_id}/proctoring-event")
+def record_proctoring_event(
+    attempt_id: int,
+    request: ProctoringEventRequest,
+    current_user=Depends(require_role("STUDENT"))
+):
+    student_id = current_user.get("student_id")
+    if student_id is None:
+        raise HTTPException(
+            status_code=403,
+            detail="Your account is not linked to a student record",
+        )
+
+    try:
+        with engine.begin() as connection:
+            ensure_proctoring_table(connection)
+            attempt = connection.execute(
+                text("""
+                    SELECT attempt_id, exam_id, status
+                    FROM exam_attempts
+                    WHERE attempt_id = :attempt_id
+                      AND student_id = :student_id
+                """),
+                {"attempt_id": attempt_id, "student_id": student_id},
+            ).mappings().first()
+
+            if not attempt:
+                raise HTTPException(
+                    status_code=404,
+                    detail="Examination attempt not found",
+                )
+
+            if attempt["status"] != "IN_PROGRESS":
+                raise HTTPException(
+                    status_code=409,
+                    detail="This examination attempt is not in progress",
+                )
+
+            warning_count = int(
+                connection.execute(
+                    text("""
+                        SELECT COUNT(*)
+                        FROM proctoring_events
+                        WHERE attempt_id = :attempt_id
+                          AND event_type IN ('LOOKING_AWAY', 'NO_FACE', 'MULTIPLE_FACES')
+                    """),
+                    {"attempt_id": attempt_id},
+                ).scalar()
+                or 0
+            )
+
+            is_warning = request.event_type in WARNING_EVENT_TYPES
+            next_warning_number = warning_count + 1 if is_warning else warning_count
+            detail_clean = request.detail.strip() if request.detail else None
+
+            res = connection.execute(
+                text("""
+                    INSERT INTO proctoring_events (
+                        attempt_id,
+                        exam_id,
+                        student_id,
+                        event_type,
+                        detail,
+                        warning_number
+                    )
+                    VALUES (
+                        :attempt_id,
+                        :exam_id,
+                        :student_id,
+                        :event_type,
+                        :detail,
+                        :warning_number
+                    )
+                """),
+                {
+                    "attempt_id": attempt_id,
+                    "exam_id": attempt["exam_id"],
+                    "student_id": student_id,
+                    "event_type": request.event_type,
+                    "detail": detail_clean,
+                    "warning_number": next_warning_number if is_warning else 0,
+                },
+            )
+
+        return {
+            "event_id": res.lastrowid,
+            "attempt_id": attempt_id,
+            "event_type": request.event_type,
+            "warning_count": next_warning_number,
+        }
+    except HTTPException:
+        raise
+    except SQLAlchemyError:
+        raise HTTPException(
+            status_code=500,
+            detail="Database error while recording camera check event",
         )
 
 
@@ -321,7 +825,7 @@ def get_exam_attempt(
                 text("""
                     SELECT
                         NOW() AS db_now,
-                        TIMESTAMP(exam_date, end_time) AS end_datetime
+                        (TIMESTAMP(exam_date, end_time) - INTERVAL 330 MINUTE) AS end_datetime
                     FROM exams
                     WHERE exam_id = :exam_id
                 """),
@@ -352,6 +856,8 @@ def get_exam_attempt(
             "attempt_id": attempt["attempt_id"],
             "exam_id": attempt["exam_id"],
             "status": attempt["status"],
+            "server_now": iso_utc(schedule["db_now"]),
+            "ends_at": iso_utc(schedule["end_datetime"]),
             "saved_answers": {
                 str(answer["question_id"]): answer["answer_text"]
                 for answer in saved_answers
@@ -414,7 +920,7 @@ def save_exam_answer(
                 text("""
                     SELECT
                         NOW() AS db_now,
-                        TIMESTAMP(exam_date, end_time) AS end_datetime
+                        (TIMESTAMP(exam_date, end_time) - INTERVAL 330 MINUTE) AS end_datetime
                     FROM exams
                     WHERE exam_id = :exam_id
                 """),
@@ -505,7 +1011,9 @@ def save_exam_answer(
         return {
             "message": "Answer saved successfully",
             "attempt_id": attempt_id,
-            "question_id": question_id
+            "question_id": question_id,
+            "server_now": iso_utc(schedule["db_now"]),
+            "ends_at": iso_utc(schedule["end_datetime"]),
         }
 
     except SQLAlchemyError:
@@ -570,7 +1078,7 @@ def submit_exam_attempt(
                 text("""
                     SELECT
                         NOW() AS db_now,
-                        TIMESTAMP(exam_date, end_time) AS end_datetime
+                        (TIMESTAMP(exam_date, end_time) - INTERVAL 330 MINUTE) AS end_datetime
                     FROM exams
                     WHERE exam_id = :exam_id
                 """),

@@ -1,7 +1,11 @@
-import { useState } from "react";
-import { Eye, EyeSlash } from "@phosphor-icons/react";
+import { useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
 import { loginUser } from "./auth";
+import { ExamNovaLogo } from "./components/ExamNovaLogo";
+import { Icon } from "./components/icons";
+import { PasswordField } from "./components/PasswordField";
 import {
+  healthCheck,
   requestPasswordOtp,
   verifyPasswordOtp,
   resetPassword,
@@ -15,42 +19,37 @@ const STEPS = {
   FORGOT_RESET: "forgot-reset",
 };
 
-const REGISTER_SECTIONS = [
-  "Student register",
-  "Examinations",
-  "Seating plan",
-  "Hall tickets",
-  "Attendance",
-  "Results",
-];
+// 6 x 8 Living Hall motif echoing real exam seating on the daylight frosted surface.
+const MOTIF_LIVE = new Set([3, 9, 20, 26, 30, 39, 45]);
+const MOTIF_OCCUPIED = new Set([0, 2, 5, 6, 11, 13, 16, 18, 19, 22, 24, 28, 33, 35, 37, 41, 43, 46]);
 
-function PasswordField({ id, value, onChange, placeholder, autoComplete }) {
-  const [visible, setVisible] = useState(false);
+const PORTAL_COPY = {
+  admin: {
+    badge: "Examination office",
+    heading: "Administrator sign-in",
+    subtitle: "Manage halls, student registers, QR check-ins, and result publication.",
+    usernamePlaceholder: "Administrator username",
+    switchLabel: "Student sign-in",
+    switchTo: "/student/login",
+    switchPrefix: "Signing in as a student?",
+    footerLabel: "Administrator portal",
+  },
+  student: {
+    badge: "Student portal",
+    heading: "Student sign-in",
+    subtitle: "Open your registered exams, published results, attendance, and exam history.",
+    usernamePlaceholder: "Student username",
+    switchLabel: "Administrator sign-in",
+    switchTo: "/admin/login",
+    switchPrefix: "Examination staff?",
+    footerLabel: "Student portal",
+  },
+};
 
-  return (
-    <div className="login-password-wrap">
-      <input
-        id={id}
-        type={visible ? "text" : "password"}
-        value={value}
-        onChange={onChange}
-        placeholder={placeholder}
-        autoComplete={autoComplete}
-        required
-      />
-      <button
-        type="button"
-        className="login-reveal"
-        onClick={() => setVisible((current) => !current)}
-        aria-label={visible ? "Hide password" : "Show password"}
-      >
-        {visible ? <EyeSlash size={18} /> : <Eye size={18} />}
-      </button>
-    </div>
-  );
-}
+export default function Login({ portal = null, onLoginSuccess }) {
+  const isChooser = portal !== "admin" && portal !== "student";
+  const portalMeta = isChooser ? null : PORTAL_COPY[portal];
 
-export default function Login({ onLoginSuccess }) {
   const [step, setStep] = useState(STEPS.LOGIN);
 
   const [username, setUsername] = useState("");
@@ -65,6 +64,21 @@ export default function Login({ onLoginSuccess }) {
   const [notice, setNotice] = useState("");
   const [loading, setLoading] = useState(false);
 
+  const stepHeadingRef = useRef(null);
+  const prevStepRef = useRef(step);
+
+  // Warm the backend immediately when sign-in opens.
+  useEffect(() => {
+    healthCheck();
+  }, []);
+
+  // Move focus only on explicit step changes, never on initial mount.
+  useEffect(() => {
+    if (prevStepRef.current === step) return;
+    prevStepRef.current = step;
+    stepHeadingRef.current?.focus({ preventScroll: true });
+  }, [step]);
+
   function goToStep(nextStep) {
     setStep(nextStep);
     setError("");
@@ -76,12 +90,11 @@ export default function Login({ onLoginSuccess }) {
     setError("");
     setNotice("");
     setLoading(true);
-
     try {
-      const user = await loginUser(username, password);
+      const user = await loginUser(username, password, portal);
       onLoginSuccess(user);
     } catch (err) {
-      setError(err.message || "Unable to log in.");
+      setError(err.message || "Unable to sign in.");
     } finally {
       setLoading(false);
     }
@@ -92,16 +105,14 @@ export default function Login({ onLoginSuccess }) {
     setError("");
     setNotice("");
     setLoading(true);
-
     try {
       const result = await requestPasswordOtp(email.trim());
       setNotice(
-        result?.message ||
-          "A 6-digit verification code has been sent to your email. It is valid for 5 minutes."
+        result?.message || "A 6-digit verification code has been sent. Valid for 5 minutes."
       );
       setStep(STEPS.FORGOT_OTP);
     } catch (err) {
-      setError(err.message || "Unable to send the verification code.");
+      setError(err.message || "Unable to send verification code.");
     } finally {
       setLoading(false);
     }
@@ -111,14 +122,11 @@ export default function Login({ onLoginSuccess }) {
     event.preventDefault();
     setError("");
     setNotice("");
-
     if (!/^\d{6}$/.test(otp.trim())) {
       setError("Enter the 6-digit code sent to your email.");
       return;
     }
-
     setLoading(true);
-
     try {
       const result = await verifyPasswordOtp(email.trim(), otp.trim());
       setNotice(result?.message || "Code verified. Choose a new password.");
@@ -134,36 +142,24 @@ export default function Login({ onLoginSuccess }) {
     event.preventDefault();
     setError("");
     setNotice("");
-
     if (newPassword.length < 8) {
       setError("Your new password must be at least 8 characters long.");
       return;
     }
-
     if (newPassword !== confirmPassword) {
       setError("The new passwords do not match.");
       return;
     }
-
     setLoading(true);
-
     try {
-      const result = await resetPassword(
-        email.trim(),
-        otp.trim(),
-        newPassword
-      );
-
+      const result = await resetPassword(email.trim(), otp.trim(), newPassword);
       setUsername("");
       setPassword("");
       setOtp("");
       setNewPassword("");
       setConfirmPassword("");
       setStep(STEPS.LOGIN);
-      setNotice(
-        result?.message ||
-          "Your password has been reset. Sign in with your new password."
-      );
+      setNotice(result?.message || "Password reset. Sign in with your new password.");
     } catch (err) {
       setError(err.message || "Unable to reset your password.");
     } finally {
@@ -173,49 +169,74 @@ export default function Login({ onLoginSuccess }) {
 
   return (
     <div className="login-page">
-      <div className="login-shell">
-        <aside className="login-brand-panel">
-          <div className="login-brand-mark">
-            <span className="brand-logo">E</span>
-            <span className="login-brand-name">ExamNova</span>
+      <aside className="login-hall-panel">
+        <Link to="/login" className="login-brand" aria-label="ExamNova sign-in options">
+          <ExamNovaLogo size={38} />
+          <span className="login-brand-name">ExamNova</span>
+        </Link>
+
+        <div className="login-hero-block">
+          <h2 className="login-headline">Every seat accounted for.</h2>
+          <div className="login-seat-motif" aria-hidden="true">
+            {Array.from({ length: 48 }).map((_, index) => {
+              const cls = MOTIF_LIVE.has(index)
+                ? "motif-seat motif-seat--live"
+                : MOTIF_OCCUPIED.has(index)
+                  ? "motif-seat motif-seat--occupied"
+                  : "motif-seat";
+              return <span key={index} className={cls} />;
+            })}
           </div>
+        </div>
 
-          <div className="login-brand-body">
-            <h2 className="login-brand-heading">
-              Every examination,<br />in its proper place.
-            </h2>
-            <p className="login-brand-text">
-              One register for offline halls and online papers, from seating
-              to published results.
-            </p>
+        <div className="login-hall-foot">
+          <span>{portalMeta ? portalMeta.footerLabel : "Examination office"}</span>
+          <a href="/landing.html">Explore showcase</a>
+        </div>
+      </aside>
 
-            <div className="login-register" aria-hidden="true">
-              <div className="login-register-head">
-                <span>Section</span>
-                <span>No.</span>
-              </div>
-              {REGISTER_SECTIONS.map((section, index) => (
-                <div className="login-register-row" key={section}>
-                  <span>{section}</span>
-                  <span>{String(index + 1).padStart(2, "0")}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <div className="login-brand-foot">
-            <span>Examination Office Register</span>
-            <a href="/landing.html">3D showcase →</a>
-          </div>
-        </aside>
-
-        <main className="login-form-panel">
-          {step === STEPS.LOGIN && (
+      <main className="login-form-panel">
+        <div className="login-form-inner">
+          {isChooser ? (
             <>
               <h1>Sign in</h1>
               <p className="login-subtitle">
-                Enter your credentials to open the examination register.
+                Choose the portal matching your college account.
               </p>
+
+              <div className="login-portal-list">
+                <Link to="/admin/login" className="login-portal-card login-portal-card--primary">
+                  <span className="login-portal-icon" aria-hidden="true">
+                    <Icon name="admin" size={20} />
+                  </span>
+                  <span className="login-portal-text">
+                    <strong>Administrator sign-in</strong>
+                    <small>Halls, QR attendance, exams, and results</small>
+                  </span>
+                  <Icon name="arrowRight" size={18} />
+                </Link>
+
+                <Link to="/student/login" className="login-portal-card login-portal-card--student">
+                  <span className="login-portal-icon" aria-hidden="true">
+                    <Icon name="students" size={20} />
+                  </span>
+                  <span className="login-portal-text">
+                    <strong>Student sign-in</strong>
+                    <small>My exams, marks, attendance, and history</small>
+                  </span>
+                  <Icon name="arrowRight" size={18} />
+                </Link>
+              </div>
+
+              <p className="login-switch">
+                Accounts are provisioned by your college examination office.
+              </p>
+            </>
+          ) : step === STEPS.LOGIN ? (
+            <>
+              <span className="login-portal-tag">{portalMeta.badge}</span>
+              <h1 ref={stepHeadingRef} tabIndex={-1}>{portalMeta.heading}</h1>
+              <p className="login-subtitle">{portalMeta.subtitle}</p>
 
               {notice && (
                 <p className="login-notice" role="status">
@@ -231,7 +252,7 @@ export default function Login({ onLoginSuccess }) {
                     type="text"
                     value={username}
                     onChange={(event) => setUsername(event.target.value)}
-                    placeholder="Your username"
+                    placeholder={portalMeta.usernamePlaceholder}
                     autoComplete="username"
                     required
                   />
@@ -256,32 +277,35 @@ export default function Login({ onLoginSuccess }) {
 
                 <button
                   type="submit"
-                  className="login-button"
+                  className={`login-button${portal === "student" ? " login-button--student" : ""}`}
                   disabled={loading}
                 >
-                  {loading ? "Signing in..." : "Sign in"}
+                  {loading ? "Signing in..." : `Sign in as ${portal === "student" ? "student" : "administrator"}`}
                 </button>
               </form>
 
               <p className="login-switch">
-                Forgot your password?{" "}
                 <button
                   type="button"
                   className="login-link-button"
                   onClick={() => goToStep(STEPS.FORGOT_EMAIL)}
                 >
-                  Reset it by email
+                  Reset password by email
                 </button>
               </p>
-            </>
-          )}
 
-          {step === STEPS.FORGOT_EMAIL && (
+              <p className="login-switch login-switch--divider">
+                {portalMeta.switchPrefix}{" "}
+                <Link to={portalMeta.switchTo} className="login-link-button">
+                  {portalMeta.switchLabel}
+                </Link>
+              </p>
+            </>
+          ) : step === STEPS.FORGOT_EMAIL ? (
             <>
-              <h1>Reset password</h1>
+              <h1 ref={stepHeadingRef} tabIndex={-1}>Reset password</h1>
               <p className="login-subtitle">
-                Enter the email linked to your account. We will send a 6-digit
-                verification code.
+                Enter your registered email to receive a 6-digit verification code.
               </p>
 
               <form onSubmit={handleRequestOtp}>
@@ -292,17 +316,13 @@ export default function Login({ onLoginSuccess }) {
                     type="email"
                     value={email}
                     onChange={(event) => setEmail(event.target.value)}
-                    placeholder="you@example.com"
+                    placeholder="you@college.edu"
                     autoComplete="email"
                     required
                   />
                 </div>
 
-                {error && (
-                  <p className="login-error" role="alert">
-                    {error}
-                  </p>
-                )}
+                {error && <p className="login-error" role="alert">{error}</p>}
 
                 <button
                   type="submit"
@@ -323,21 +343,13 @@ export default function Login({ onLoginSuccess }) {
                 </button>
               </p>
             </>
-          )}
-
-          {step === STEPS.FORGOT_OTP && (
+          ) : step === STEPS.FORGOT_OTP ? (
             <>
-              <h1>Check your email</h1>
+              <h1 ref={stepHeadingRef} tabIndex={-1}>Check your email</h1>
               <p className="login-subtitle">
-                We sent a 6-digit code to <strong>{email.trim()}</strong>. It is
-                valid for 5 minutes.
+                Enter the 6-digit code sent to <strong>{email.trim()}</strong>.
               </p>
-
-              {notice && (
-                <p className="login-notice" role="status">
-                  {notice}
-                </p>
-              )}
+              {notice && <p className="login-notice" role="status">{notice}</p>}
 
               <form onSubmit={handleVerifyOtp}>
                 <div className="login-form-group">
@@ -349,20 +361,14 @@ export default function Login({ onLoginSuccess }) {
                     pattern="\d{6}"
                     maxLength={6}
                     value={otp}
-                    onChange={(event) =>
-                      setOtp(event.target.value.replace(/[^\d]/g, ""))
-                    }
+                    onChange={(event) => setOtp(event.target.value.replace(/[^\d]/g, ""))}
                     placeholder="123456"
                     autoComplete="one-time-code"
                     required
                   />
                 </div>
 
-                {error && (
-                  <p className="login-error" role="alert">
-                    {error}
-                  </p>
-                )}
+                {error && <p className="login-error" role="alert">{error}</p>}
 
                 <button
                   type="submit"
@@ -383,21 +389,13 @@ export default function Login({ onLoginSuccess }) {
                 </button>
               </p>
             </>
-          )}
-
-          {step === STEPS.FORGOT_RESET && (
+          ) : (
             <>
-              <h1>Choose a new password</h1>
+              <h1 ref={stepHeadingRef} tabIndex={-1}>New password</h1>
               <p className="login-subtitle">
-                Your code is verified. Set a new password for{" "}
-                <strong>{email.trim()}</strong>.
+                Choose a new password for <strong>{email.trim()}</strong>.
               </p>
-
-              {notice && (
-                <p className="login-notice" role="status">
-                  {notice}
-                </p>
-              )}
+              {notice && <p className="login-notice" role="status">{notice}</p>}
 
               <form onSubmit={handleResetPassword}>
                 <div className="login-form-group">
@@ -412,30 +410,20 @@ export default function Login({ onLoginSuccess }) {
                 </div>
 
                 <div className="login-form-group">
-                  <label htmlFor="confirm-password">
-                    Confirm new password
-                  </label>
+                  <label htmlFor="confirm-password">Confirm new password</label>
                   <PasswordField
                     id="confirm-password"
                     value={confirmPassword}
                     onChange={(event) => setConfirmPassword(event.target.value)}
-                    placeholder="Repeat your new password"
+                    placeholder="Repeat password"
                     autoComplete="new-password"
                   />
                 </div>
 
-                {error && (
-                  <p className="login-error" role="alert">
-                    {error}
-                  </p>
-                )}
+                {error && <p className="login-error" role="alert">{error}</p>}
 
-                <button
-                  type="submit"
-                  className="login-button"
-                  disabled={loading}
-                >
-                  {loading ? "Resetting password..." : "Set new password"}
+                <button type="submit" className="login-button" disabled={loading}>
+                  {loading ? "Saving..." : "Set new password"}
                 </button>
               </form>
 
@@ -452,11 +440,10 @@ export default function Login({ onLoginSuccess }) {
           )}
 
           <p className="login-footer">
-            ExamNova · Examination Office ·{" "}
-            <a href="/landing.html">3D showcase</a>
+            ExamNova <a href="/landing.html">Showcase</a>
           </p>
-        </main>
-      </div>
+        </div>
+      </main>
     </div>
   );
 }

@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>ExamNova — Data Structures Midterm</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600&amp;family=Manrope:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "surface-container-low": "#071845",
+            "on-error": "#690005",
+            "inverse-surface": "#dbe1ff",
+            "error": "#ffb4ab",
+            "on-primary-fixed": "#001f2b",
+            "on-primary-container": "#00536e",
+            "secondary-fixed-dim": "#ffb3b0",
+            "on-error-container": "#ffdad6",
+            "on-tertiary-fixed-variant": "#544600",
+            "on-primary": "#003547",
+            "surface-container-highest": "#24325f",
+            "tertiary": "#f3d971",
+            "surface": "#000f3b",
+            "secondary-fixed": "#ffdad8",
+            "inverse-primary": "#006686",
+            "tertiary-fixed-dim": "#dec660",
+            "on-secondary": "#68000f",
+            "outline-variant": "#3e484e",
+            "surface-bright": "#293764",
+            "on-tertiary-container": "#5b4c00",
+            "primary": "#aae2ff",
+            "tertiary-container": "#d5bd59",
+            "on-tertiary": "#3a3000",
+            "on-secondary-container": "#ff9e9b",
+            "surface-container": "#0c1c49",
+            "surface-dim": "#000f3b",
+            "secondary-container": "#901822",
+            "on-primary-fixed-variant": "#004d65",
+            "surface-tint": "#6ed2ff",
+            "primary-fixed-dim": "#6ed2ff",
+            "outline": "#879299",
+            "surface-container-high": "#182754",
+            "on-secondary-fixed": "#410006",
+            "on-background": "#dbe1ff",
+            "tertiary-fixed": "#fce279",
+            "background": "#000f3b",
+            "secondary": "#ffb3b0",
+            "error-container": "#93000a",
+            "primary-container": "#51cbfd",
+            "inverse-on-surface": "#1f2e5b",
+            "on-secondary-fixed-variant": "#8c1520",
+            "on-tertiary-fixed": "#221b00",
+            "on-surface-variant": "#bdc8cf",
+            "surface-container-lowest": "#000b30",
+            "surface-variant": "#24325f",
+            "on-surface": "#dbe1ff",
+            "primary-fixed": "#bfe8ff"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-lg": "1.5rem",
+            "space-xs": "0.25rem",
+            "space-xl": "2rem",
+            "margin": "1.5rem",
+            "space-md": "1rem",
+            "gutter": "1rem",
+            "space-sm": "0.5rem"
+          },
+          "fontFamily": {
+            "headline-sm": ["Manrope"],
+            "title-md": ["Manrope"],
+            "body-md": ["Manrope"],
+            "label-sm": ["Manrope"],
+            "headline-md": ["Manrope"],
+            "label-lg": ["Manrope"],
+            "body-lg": ["Manrope"],
+            "label-md": ["Manrope"],
+            "headline-lg": ["Manrope"],
+            "display-timer": ["Barlow Condensed"],
+            "body-sm": ["Manrope"]
+          },
+          "fontSize": {
+            "headline-sm": ["18px", { "lineHeight": "24px", "fontWeight": "600" }],
+            "title-md": ["16px", { "lineHeight": "22px", "fontWeight": "600" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "label-sm": ["11px", { "lineHeight": "14px", "fontWeight": "500" }],
+            "headline-md": ["22px", { "lineHeight": "28px", "fontWeight": "600" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "fontWeight": "600" }],
+            "body-lg": ["15px", { "lineHeight": "22px", "fontWeight": "400" }],
+            "label-md": ["12px", { "lineHeight": "16px", "fontWeight": "500" }],
+            "headline-lg": ["28px", { "lineHeight": "36px", "fontWeight": "700" }],
+            "display-timer": ["36px", { "lineHeight": "40px", "letterSpacing": "0.02em", "fontWeight": "600" }],
+            "body-sm": ["12px", { "lineHeight": "18px", "fontWeight": "400" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    body {
+      font-family: 'Manrope', sans-serif;
+      font-variant-numeric: tabular-nums;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface min-h-screen flex flex-col antialiased selection:bg-primary-container selection:text-on-primary-fixed">
+<!-- Minimal Calm Top Bar -->
+<header class="w-full bg-surface-container-low/90 border-b border-outline-variant/40 px-8 py-4 sticky top-0 z-30">
+<div class="max-w-7xl mx-auto flex items-center justify-between gap-6">
+<!-- Left: Exam Title -->
+<div class="flex items-center gap-3">
+<span aria-hidden="true" class="material-symbols-outlined text-primary text-xl">assignment</span>
+<h1 class="font-headline-sm text-headline-sm text-on-surface tracking-tight">Data Structures Midterm</h1>
+</div>
+<!-- Center: Quiet Metadata -->
+<div class="flex items-center gap-5">
+<span class="font-label-lg text-label-lg text-on-surface-variant">Question 7 of 20</span>
+<span aria-hidden="true" class="h-3.5 w-px bg-outline-variant/50"></span>
+<div class="flex items-center gap-1.5 text-primary">
+<span aria-hidden="true" class="material-symbols-outlined text-base">check_circle</span>
+<span class="font-label-md text-label-md">Saved</span>
+</div>
+</div>
+<!-- Right: Countdown Timer & Review Action -->
+<div class="flex items-center gap-6">
+<div aria-label="Time remaining" class="flex items-center gap-2.5">
+<span aria-hidden="true" class="material-symbols-outlined text-on-surface-variant text-xl">schedule</span>
+<span class="font-display-timer text-display-timer text-on-surface leading-none" id="exam-timer">41:28</span>
+</div>
+<button class="px-5 py-2.5 rounded-lg bg-surface-container-high hover:bg-surface-container-highest border border-outline-variant/60 text-on-surface font-label-lg text-label-lg transition-colors duration-150" type="button">
+          Review and submit
+        </button>
+</div>
+</div>
+</header>
+<!-- Main Two-Column Focus Layout -->
+<main class="flex-1 w-full max-w-7xl mx-auto px-8 py-10 flex items-start gap-8">
+<!-- Center-Left Focus Card -->
+<section aria-label="Current question" class="flex-1 bg-surface-container rounded-xl border border-outline-variant/40 p-8 shadow-sm flex flex-col justify-between min-h-[540px]">
+<div>
+<!-- Question Header -->
+<div class="flex items-center justify-between mb-6">
+<span class="font-label-md text-label-md text-on-surface-variant">Question 7</span>
+<span class="hidden items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-container-high border border-tertiary-fixed/60 text-tertiary-fixed font-label-sm text-label-sm" id="review-badge">
+<span aria-hidden="true" class="material-symbols-outlined text-sm">flag</span>
+            Marked for review
+          </span>
+</div>
+<!-- Question Text -->
+<h2 class="font-headline-md text-headline-md text-on-surface mb-8 leading-relaxed">
+          Which traversal uses a queue to visit every node of a binary tree level by level?
+        </h2>
+<!-- Four Wide Tactile Answer Rows -->
+<div aria-label="Answer choices" class="space-y-3.5" id="options-list" role="radiogroup">
+<button class="option-row w-full flex items-center gap-4 px-5 py-4 rounded-xl bg-surface-container-high/60 hover:bg-surface-container-high border border-outline-variant/50 text-on-surface text-left transition-colors duration-150" data-option="A" type="button">
+<span class="option-key w-8 h-8 rounded-lg bg-surface-container-highest/80 border border-outline-variant/60 flex items-center justify-center font-label-lg text-label-lg text-on-surface-variant shrink-0">A</span>
+<span class="font-body-lg text-body-lg">Preorder</span>
+</button>
+<button class="option-row w-full flex items-center gap-4 px-5 py-4 rounded-xl bg-surface-container-high/60 hover:bg-surface-container-high border border-outline-variant/50 text-on-surface text-left transition-colors duration-150" data-option="B" type="button">
+<span class="option-key w-8 h-8 rounded-lg bg-surface-container-highest/80 border border-outline-variant/60 flex items-center justify-center font-label-lg text-label-lg text-on-surface-variant shrink-0">B</span>
+<span class="font-body-lg text-body-lg">Inorder</span>
+</button>
+<button class="option-row w-full flex items-center gap-4 px-5 py-4 rounded-xl bg-surface-container-high/60 hover:bg-surface-container-high border border-outline-variant/50 text-on-surface text-left transition-colors duration-150" data-option="C" type="button">
+<span class="option-key w-8 h-8 rounded-lg bg-surface-container-highest/80 border border-outline-variant/60 flex items-center justify-center font-label-lg text-label-lg text-on-surface-variant shrink-0">C</span>
+<span class="font-body-lg text-body-lg">Postorder</span>
+</button>
+<button aria-checked="true" class="option-row w-full flex items-center gap-4 px-5 py-4 rounded-xl bg-primary-container border border-primary-container text-on-primary-fixed text-left transition-colors duration-150" data-option="D" type="button">
+<span class="option-key w-8 h-8 rounded-lg bg-on-primary-fixed/10 border border-on-primary-fixed/20 flex items-center justify-center font-label-lg text-label-lg text-on-primary-fixed shrink-0">D</span>
+<span class="font-body-lg text-body-lg font-semibold">Level order</span>
+</button>
+</div>
+</div>
+<!-- Quiet Bottom Action Row -->
+<div class="pt-8 mt-8 border-t border-outline-variant/40 flex items-center justify-between gap-4">
+<div class="flex items-center gap-3">
+<button class="flex items-center gap-2 px-4 py-2.5 rounded-lg bg-surface-container-high hover:bg-surface-container-highest border border-outline-variant/50 text-on-surface font-label-lg text-label-lg transition-colors duration-150" type="button">
+<span aria-hidden="true" class="material-symbols-outlined text-lg">arrow_back</span>
+            Previous
+          </button>
+<button class="flex items-center gap-2 px-4 py-2.5 rounded-lg bg-surface-container-high hover:bg-surface-container-highest border border-outline-variant/50 text-on-surface-variant hover:text-on-surface font-label-lg text-label-lg transition-colors duration-150" id="mark-review-btn" type="button">
+<span aria-hidden="true" class="material-symbols-outlined text-lg">flag</span>
+            Mark for review
+          </button>
+</div>
+<span class="font-label-md text-label-md text-on-surface-variant/70">A–D, arrows, M</span>
+<button class="flex items-center gap-2 px-5 py-2.5 rounded-lg bg-primary-container hover:bg-primary text-on-primary-fixed font-label-lg text-label-lg transition-colors duration-150" type="button">
+          Next
+          <span aria-hidden="true" class="material-symbols-outlined text-lg">arrow_forward</span>
+</button>
+</div>
+</section>
+<!-- Right-Hand Calm Seat-Style Question Map Card -->
+<aside aria-label="Question navigator" class="w-80 shrink-0 bg-surface-container rounded-xl border border-outline-variant/40 p-6 shadow-sm">
+<div class="flex items-center justify-between mb-5">
+<h3 class="font-title-md text-title-md text-on-surface">Question map</h3>
+<span class="font-label-md text-label-md text-on-surface-variant">7 / 20</span>
+</div>
+<!-- 4x5 Grid of 20 Numbered Tiles -->
+<div class="grid grid-cols-4 gap-2.5 mb-6">
+<!-- Answered: 1-6 -->
+<button class="h-11 rounded-lg bg-primary-container text-on-primary-fixed font-label-lg text-label-lg flex items-center justify-center transition-colors duration-150" type="button">1</button>
+<button class="h-11 rounded-lg bg-primary-container text-on-primary-fixed font-label-lg text-label-lg flex items-center justify-center transition-colors duration-150" type="button">2</button>
+<button class="h-11 rounded-lg bg-primary-container text-on-primary-fixed font-label-lg text-label-lg flex items-center justify-center transition-colors duration-150" type="button">3</button>
+<button class="h-11 rounded-lg bg-primary-container text-on-primary-fixed font-label-lg text-label-lg flex items-center justify-center transition-colors duration-150" type="button">4</button>
+<button class="h-11 rounded-lg bg-primary-container text-on-primary-fixed font-label-lg text-label-lg flex items-center justify-center transition-colors duration-150" type="button">5</button>
+<button class="h-11 rounded-lg bg-primary-container text-on-primary-fixed font-label-lg text-label-lg flex items-center justify-center transition-colors duration-150" type="button">6</button>
+<!-- Current: 7 -->
+<button aria-current="step" class="h-11 rounded-lg bg-surface-container-high border-2 border-primary-container text-primary font-label-lg text-label-lg flex items-center justify-center transition-colors duration-150" id="tile-7" type="button">7</button>
+<!-- Unanswered: 8 -->
+<button class="h-11 rounded-lg bg-surface-container-high/50 hover:bg-surface-container-high border border-outline-variant/50 text-on-surface-variant font-label-lg text-label-lg flex items-center justify-center transition-colors duration-150" type="button">8</button>
+<!-- Marked for review: 9 -->
+<button class="relative h-11 rounded-lg bg-surface-container-high/60 border border-tertiary-fixed text-tertiary-fixed font-label-lg text-label-lg flex items-center justify-center transition-colors duration-150" type="button">
+          9
+          <span class="absolute top-1 right-1.5 font-label-sm text-label-sm leading-none text-tertiary-fixed">M</span>
+</button>
+<!-- Unanswered: 10-13 -->
+<button class="h-11 rounded-lg bg-surface-container-high/50 hover:bg-surface-container-high border border-outline-variant/50 text-on-surface-variant font-label-lg text-label-lg flex items-center justify-center transition-colors duration-150" type="button">10</button>
+<button class="h-11 rounded-lg bg-surface-container-high/50 hover:bg-surface-container-high border border-outline-variant/50 text-on-surface-variant font-label-lg text-label-lg flex items-center justify-center transition-colors duration-150" type="button">11</button>
+<button class="h-11 rounded-lg bg-surface-container-high/50 hover:bg-surface-container-high border border-outline-variant/50 text-on-surface-variant font-label-lg text-label-lg flex items-center justify-center transition-colors duration-150" type="button">12</button>
+<button class="h-11 rounded-lg bg-surface-container-high/50 hover:bg-surface-container-high border border-outline-variant/50 text-on-surface-variant font-label-lg text-label-lg flex items-center justify-center transition-colors duration-150" type="button">13</button>
+<!-- Marked for review: 14 -->
+<button class="relative h-11 rounded-lg bg-surface-container-high/60 border border-tertiary-fixed text-tertiary-fixed font-label-lg text-label-lg flex items-center justify-center transition-colors duration-150" type="button">
+          14
+          <span class="absolute top-1 right-1.5 font-label-sm text-label-sm leading-none text-tertiary-fixed">M</span>
+</button>
+<!-- Unanswered: 15-20 -->
+<button class="h-11 rounded-lg bg-surface-container-high/50 hover:bg-surface-container-high border border-outline-variant/50 text-on-surface-variant font-label-lg text-label-lg flex items-center justify-center transition-colors duration-150" type="button">15</button>
+<button class="h-11 rounded-lg bg-surface-container-high/50 hover:bg-surface-container-high border border-outline-variant/50 text-on-surface-variant font-label-lg text-label-lg flex items-center justify-center transition-colors duration-150" type="button">16</button>
+<button class="h-11 rounded-lg bg-surface-container-high/50 hover:bg-surface-container-high border border-outline-variant/50 text-on-surface-variant font-label-lg text-label-lg flex items-center justify-center transition-colors duration-150" type="button">17</button>
+<button class="h-11 rounded-lg bg-surface-container-high/50 hover:bg-surface-container-high border border-outline-variant/50 text-on-surface-variant font-label-lg text-label-lg flex items-center justify-center transition-colors duration-150" type="button">18</button>
+<button class="h-11 rounded-lg bg-surface-container-high/50 hover:bg-surface-container-high border border-outline-variant/50 text-on-surface-variant font-label-lg text-label-lg flex items-center justify-center transition-colors duration-150" type="button">19</button>
+<button class="h-11 rounded-lg bg-surface-container-high/50 hover:bg-surface-container-high border border-outline-variant/50 text-on-surface-variant font-label-lg text-label-lg flex items-center justify-center transition-colors duration-150" type="button">20</button>
+</div>
+<!-- Quiet Legend -->
+<div class="pt-4 border-t border-outline-variant/40 grid grid-cols-2 gap-y-2.5 gap-x-3 font-label-md text-label-md text-on-surface-variant">
+<div class="flex items-center gap-2">
+<span class="w-3 h-3 rounded-sm bg-primary-container inline-block"></span>
+<span>Answered</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="w-3 h-3 rounded-sm border-2 border-primary-container bg-surface-container-high inline-block"></span>
+<span>Current</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="w-3 h-3 rounded-sm border border-tertiary-fixed bg-surface-container-high inline-block"></span>
+<span>Marked</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="w-3 h-3 rounded-sm border border-outline-variant/60 bg-surface-container-high/50 inline-block"></span>
+<span>Unanswered</span>
+</div>
+</div>
+</aside>
+</main>
+<script>
+    (function () {
+      const optionRows = document.querySelectorAll('.option-row');
+      const markBtn = document.getElementById('mark-review-btn');
+      const reviewBadge = document.getElementById('review-badge');
+      let isMarked = false;
+
+      function selectOption(optionKey) {
+        optionRows.forEach(row => {
+          const isTarget = row.dataset.option === optionKey;
+          const keyBadge = row.querySelector('.option-key');
+          const labelSpan = row.querySelector('span:last-child');
+
+          if (isTarget) {
+            row.className = 'option-row w-full flex items-center gap-4 px-5 py-4 rounded-xl bg-primary-container border border-primary-container text-on-primary-fixed text-left transition-colors duration-150';
+            row.setAttribute('aria-checked', 'true');
+            keyBadge.className = 'option-key w-8 h-8 rounded-lg bg-on-primary-fixed/10 border border-on-primary-fixed/20 flex items-center justify-center font-label-lg text-label-lg text-on-primary-fixed shrink-0';
+            labelSpan.className = 'font-body-lg text-body-lg font-semibold';
+          } else {
+            row.className = 'option-row w-full flex items-center gap-4 px-5 py-4 rounded-xl bg-surface-container-high/60 hover:bg-surface-container-high border border-outline-variant/50 text-on-surface text-left transition-colors duration-150';
+            row.setAttribute('aria-checked', 'false');
+            keyBadge.className = 'option-key w-8 h-8 rounded-lg bg-surface-container-highest/80 border border-outline-variant/60 flex items-center justify-center font-label-lg text-label-lg text-on-surface-variant shrink-0';
+            labelSpan.className = 'font-body-lg text-body-lg';
+          }
+        });
+      }
+
+      function toggleMark() {
+        isMarked = !isMarked;
+        if (isMarked) {
+          reviewBadge.classList.remove('hidden');
+          reviewBadge.classList.add('inline-flex');
+          markBtn.classList.add('border-tertiary-fixed', 'text-tertiary-fixed');
+          markBtn.classList.remove('border-outline-variant/50', 'text-on-surface-variant');
+        } else {
+          reviewBadge.classList.add('hidden');
+          reviewBadge.classList.remove('inline-flex');
+          markBtn.classList.remove('border-tertiary-fixed', 'text-tertiary-fixed');
+          markBtn.classList.add('border-outline-variant/50', 'text-on-surface-variant');
+        }
+      }
+
+      optionRows.forEach(row => {
+        row.addEventListener('click', () => selectOption(row.dataset.option));
+      });
+
+      markBtn.addEventListener('click', toggleMark);
+
+      document.addEventListener('keydown', (e) => {
+        const key = e.key.toUpperCase();
+        if (['A', 'B', 'C', 'D'].includes(key)) {
+          selectOption(key);
+        } else if (key === 'M') {
+          toggleMark();
+        }
+      });
+    })();
+  </script>
+</body></html>

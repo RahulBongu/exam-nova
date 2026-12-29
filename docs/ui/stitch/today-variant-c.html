@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>ExamNova — Today</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&amp;family=Barlow+Condensed:wght@600;700&amp;family=Work+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "surface-variant": "#e2e3df",
+            "inverse-primary": "#90d4be",
+            "primary-container": "#0e5a49",
+            "on-error-container": "#93000a",
+            "tertiary-fixed": "#65fdb5",
+            "secondary-fixed-dim": "#b8cbc3",
+            "surface-container-low": "#f3f4f0",
+            "secondary-fixed": "#d4e7de",
+            "on-surface-variant": "#3f4945",
+            "on-secondary-container": "#576862",
+            "outline-variant": "#bfc9c4",
+            "outline": "#6f7975",
+            "on-primary": "#ffffff",
+            "on-tertiary": "#ffffff",
+            "secondary": "#51625c",
+            "surface-container-lowest": "#ffffff",
+            "on-error": "#ffffff",
+            "primary": "#004133",
+            "surface": "#f9faf6",
+            "primary-fixed-dim": "#90d4be",
+            "on-surface": "#1a1c1a",
+            "on-tertiary-fixed-variant": "#005233",
+            "primary-fixed": "#acf0da",
+            "error": "#ba1a1a",
+            "tertiary-fixed-dim": "#42e09a",
+            "error-container": "#ffdad6",
+            "tertiary-container": "#005c3a",
+            "on-primary-fixed": "#002018",
+            "on-primary-fixed-variant": "#005141",
+            "inverse-on-surface": "#f0f1ed",
+            "surface-container": "#edeeea",
+            "surface-container-highest": "#e2e3df",
+            "background": "#f9faf6",
+            "on-tertiary-fixed": "#002112",
+            "on-secondary": "#ffffff",
+            "surface-tint": "#246958",
+            "on-background": "#1a1c1a",
+            "secondary-container": "#d4e7de",
+            "on-secondary-fixed-variant": "#3a4a44",
+            "surface-dim": "#d9dad7",
+            "tertiary": "#004229",
+            "on-primary-container": "#8bcfb9",
+            "on-tertiary-container": "#3cdb96",
+            "inverse-surface": "#2e312f",
+            "surface-container-high": "#e7e9e5",
+            "on-secondary-fixed": "#0e1f1a",
+            "surface-bright": "#f9faf6"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
+          },
+          "spacing": {},
+          "fontFamily": {
+            "headline": [
+              "Barlow Condensed"
+            ],
+            "display": [
+              "Barlow Condensed"
+            ],
+            "body": [
+              "Work Sans"
+            ],
+            "label": [
+              "Work Sans"
+            ]
+          },
+          "fontSize": {}
+        },
+      },
+    }
+  </script>
+<style>
+    body {
+      font-family: 'Archivo', 'Work Sans', sans-serif;
+      font-variant-numeric: tabular-nums;
+      background-color: #F5F6F2;
+      color: #16221E;
+    }
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 18;
+      font-size: 18px;
+      line-height: 1;
+    }
+  </style>
+</head>
+<body class="antialiased min-h-screen flex bg-[#F5F6F2] text-[#16221E]">
+<!-- Compact Collapsible Icon-Rail SideNavBar -->
+<aside class="fixed top-0 left-0 h-screen flex flex-col justify-between py-2.5 px-2 z-40 w-14 bg-primary dark:bg-inverse-surface border-r border-outline-variant dark:border-outline transition-all duration-150" id="sidebar">
+<div class="flex flex-col gap-3">
+<!-- Brand Header & Toggle -->
+<div class="flex items-center justify-between px-1.5 pt-0.5">
+<div class="sidebar-label hidden overflow-hidden whitespace-nowrap">
+<div class="text-base font-headline font-bold text-on-primary tracking-tight leading-tight">ExamNova</div>
+<div class="text-[11px] text-on-primary-container leading-tight">Examination Office</div>
+</div>
+<button aria-label="Expand sidebar" class="text-on-primary-container hover:text-on-primary p-1 rounded-lg transition-colors duration-150 mx-auto" id="collapse-btn" type="button">
+<span class="material-symbols-outlined" data-icon="chevron_right">chevron_right</span>
+</button>
+</div>
+<!-- Primary CTA -->
+<div>
+<button class="w-full flex items-center justify-center gap-1.5 bg-primary-container text-on-primary font-medium text-xs py-1.5 px-2 rounded-lg hover:bg-tertiary-container transition-colors duration-150" title="New Exam" type="button">
+<span class="material-symbols-outlined" data-icon="add">add</span>
+<span class="sidebar-label hidden whitespace-nowrap">New Exam</span>
+</button>
+</div>
+<!-- Navigation Links -->
+<nav aria-label="Primary navigation" class="flex flex-col gap-0.5">
+<a class="flex items-center justify-center gap-2.5 py-1.5 px-2 rounded-lg text-xs text-on-primary font-semibold bg-primary-container/60 border-l-2 border-tertiary-fixed-dim transition-colors duration-150" href="#" title="Today">
+<span class="material-symbols-outlined" data-icon="today">today</span>
+<span class="sidebar-label hidden whitespace-nowrap">Today</span>
+</a>
+<a class="flex items-center justify-center gap-2.5 py-1.5 px-2 rounded-lg text-xs text-on-primary-container hover:text-on-primary hover:bg-primary-container transition-colors duration-150" href="#" title="People">
+<span class="material-symbols-outlined" data-icon="group">group</span>
+<span class="sidebar-label hidden whitespace-nowrap">People</span>
+</a>
+<a class="flex items-center justify-center gap-2.5 py-1.5 px-2 rounded-lg text-xs text-on-primary-container hover:text-on-primary hover:bg-primary-container transition-colors duration-150" href="#" title="Exams">
+<span class="material-symbols-outlined" data-icon="assignment">assignment</span>
+<span class="sidebar-label hidden whitespace-nowrap">Exams</span>
+</a>
+<a class="flex items-center justify-center gap-2.5 py-1.5 px-2 rounded-lg text-xs text-on-primary-container hover:text-on-primary hover:bg-primary-container transition-colors duration-150" href="#" title="Halls">
+<span class="material-symbols-outlined" data-icon="meeting_room">meeting_room</span>
+<span class="sidebar-label hidden whitespace-nowrap">Halls</span>
+</a>
+<a class="flex items-center justify-center gap-2.5 py-1.5 px-2 rounded-lg text-xs text-on-primary-container hover:text-on-primary hover:bg-primary-container transition-colors duration-150" href="#" title="Attendance">
+<span class="material-symbols-outlined" data-icon="how_to_reg">how_to_reg</span>
+<span class="sidebar-label hidden whitespace-nowrap">Attendance</span>
+</a>
+<a class="flex items-center justify-center gap-2.5 py-1.5 px-2 rounded-lg text-xs text-on-primary-container hover:text-on-primary hover:bg-primary-container transition-colors duration-150" href="#" title="Online">
+<span class="material-symbols-outlined" data-icon="computer">computer</span>
+<span class="sidebar-label hidden whitespace-nowrap">Online</span>
+</a>
+<a class="flex items-center justify-center gap-2.5 py-1.5 px-2 rounded-lg text-xs text-on-primary-container hover:text-on-primary hover:bg-primary-container transition-colors duration-150" href="#" title="Results">
+<span class="material-symbols-outlined" data-icon="analytics">analytics</span>
+<span class="sidebar-label hidden whitespace-nowrap">Results</span>
+</a>
+<a class="flex items-center justify-center gap-2.5 py-1.5 px-2 rounded-lg text-xs text-on-primary-container hover:text-on-primary hover:bg-primary-container transition-colors duration-150" href="#" title="Admin">
+<span class="material-symbols-outlined" data-icon="admin_panel_settings">admin_panel_settings</span>
+<span class="sidebar-label hidden whitespace-nowrap">Admin</span>
+</a>
+</nav>
+</div>
+<!-- Footer Navigation -->
+<div class="flex flex-col gap-0.5 border-t border-primary-container pt-2">
+<a class="flex items-center justify-center gap-2.5 py-1.5 px-2 rounded-lg text-xs text-on-primary-container hover:text-on-primary hover:bg-primary-container transition-colors duration-150" href="#" title="Settings">
+<span class="material-symbols-outlined" data-icon="settings">settings</span>
+<span class="sidebar-label hidden whitespace-nowrap">Settings</span>
+</a>
+<a class="flex items-center justify-center gap-2.5 py-1.5 px-2 rounded-lg text-xs text-on-primary-container hover:text-on-primary hover:bg-primary-container transition-colors duration-150" href="#" title="Sign out">
+<span class="material-symbols-outlined" data-icon="logout">logout</span>
+<span class="sidebar-label hidden whitespace-nowrap">Sign out</span>
+</a>
+</div>
+</aside>
+<!-- Main Workspace Wrapper -->
+<div class="flex-1 ml-14 flex flex-col min-h-screen transition-all duration-150" id="main-wrapper">
+<!-- Slim TopNavBar -->
+<header class="sticky top-0 z-30 flex items-center justify-between w-full px-4 h-11 bg-surface-container-lowest border-b border-outline-variant">
+<div class="flex items-center gap-4">
+<span class="text-base font-headline font-bold text-on-surface tracking-tight">ExamNova</span>
+<span class="text-xs text-on-surface-variant border-l border-outline-variant pl-3">Today — Examination Office</span>
+<div class="relative w-64 ml-2">
+<span class="material-symbols-outlined absolute left-2.5 top-1/2 -translate-y-1/2 text-on-surface-variant" data-icon="search">search</span>
+<input class="w-full pl-8 pr-2.5 py-1 text-xs bg-surface-container-low border border-outline-variant rounded text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:border-primary-container" placeholder="Search students, halls, or exams" type="text"/>
+</div>
+</div>
+<div class="flex items-center gap-2.5">
+<button class="flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium text-primary border border-outline-variant rounded hover:bg-surface-container-low transition-colors duration-150" type="button">
+<span class="w-1.5 h-1.5 rounded-full bg-tertiary-fixed-dim"></span>
+<span>Live Hall</span>
+</button>
+<button aria-label="Notifications" class="p-1 text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low rounded transition-colors duration-150" type="button">
+<span class="material-symbols-outlined" data-icon="notifications">notifications</span>
+</button>
+<button aria-label="Help" class="p-1 text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low rounded transition-colors duration-150" type="button">
+<span class="material-symbols-outlined" data-icon="help">help</span>
+</button>
+<img alt="Examination Controller avatar" class="w-7 h-7 rounded object-cover border border-outline-variant" data-alt="A composed studio portrait of an Indian university examination controller in formal academic attire, wearing glasses, against a clean, neutral off-white background. Soft, even lighting creates a calm, authoritative, and modern light-mode aesthetic matching a deep forest-green and paper-white interface." src="https://lh3.googleusercontent.com/aida-public/AB6AXuC-U6eywspQbHvnULLZPW9Px0ziCejOzZDINgw9xH-id821dxCrK1yhjSY00an9cnXqZVoVW5eDY7rGvWixhg7nUzPeECq7nm22sziHROL41l8WKuwYkDBO9kiRuDNcqFVVQ6pqyIIYUw94QR9TKsnLR06vJv4XUcC82qTeeybCE7H-sg1MLoirquiQUO5-sqSpzQT7AYB2pwpEqcu94O09SQbYJPj2HlUz_7pM5xcVnzRoKpt9gZoQY1PF0t-23fc"/>
+</div>
+</header>
+<!-- Dense Control Ledger Content -->
+<main class="flex-1 px-4 py-3 max-w-[1360px] w-full mx-auto flex flex-col gap-3">
+<!-- Slim Top Countdown Bar -->
+<section class="bg-surface-container-lowest border border-outline-variant rounded-lg px-4 py-2 flex items-center justify-between gap-4">
+<div class="flex items-center gap-5">
+<div class="flex items-baseline gap-2.5 pr-5 border-r border-outline-variant">
+<span class="text-xs text-on-surface-variant">Starts in</span>
+<span class="text-3xl font-headline font-bold text-on-surface tabular-nums tracking-tight leading-none" id="countdown-clock">00:42:18</span>
+</div>
+<div class="flex items-baseline gap-4">
+<h1 class="text-base font-headline font-semibold text-on-surface tracking-tight">Data Structures — Mid-Semester</h1>
+<span class="text-xs text-on-surface-variant">CS301</span>
+<span class="text-xs text-on-surface-variant">Today, 10:00 AM</span>
+<span class="text-xs font-medium text-on-surface">Hall A-101</span>
+</div>
+</div>
+<div>
+<button class="px-3.5 py-1.5 bg-primary-container text-on-primary text-xs font-medium rounded hover:bg-primary transition-colors duration-150" type="button">
+          Open Hall A-101
+        </button>
+</div>
+</section>
+<!-- Multi-Hall Quick-Switch Strip -->
+<section aria-label="Multi-hall quick switch" class="bg-surface-container-lowest border border-outline-variant rounded-lg px-3 py-1.5 flex items-center justify-between gap-3">
+<div class="flex items-center gap-2">
+<span class="text-xs text-on-surface-variant pr-2 border-r border-outline-variant">Halls</span>
+<div class="flex items-center gap-1.5">
+<button class="flex items-center gap-2 px-2.5 py-1 rounded text-xs font-medium bg-primary-container text-on-primary border border-primary-container" type="button">
+<span>Hall A-101</span>
+<span class="tabular-nums text-on-primary-container">24/30</span>
+</button>
+<button class="flex items-center gap-2 px-2.5 py-1 rounded text-xs font-medium bg-surface-container-low text-on-surface border border-outline-variant hover:bg-surface-container transition-colors duration-150" type="button">
+<span>Hall B-204</span>
+<span class="tabular-nums text-on-surface-variant">28/30</span>
+</button>
+<button class="flex items-center gap-2 px-2.5 py-1 rounded text-xs font-medium bg-surface-container-low text-on-surface border border-outline-variant hover:bg-surface-container transition-colors duration-150" type="button">
+<span>Hall C-102</span>
+<span class="tabular-nums text-on-surface-variant">19/25</span>
+</button>
+<button class="flex items-center gap-2 px-2.5 py-1 rounded text-xs font-medium bg-surface-container-low text-on-surface border border-outline-variant hover:bg-surface-container transition-colors duration-150" type="button">
+<span>Lab 3</span>
+<span class="tabular-nums text-on-surface-variant">15/18</span>
+</button>
+</div>
+</div>
+<div class="text-xs text-on-surface-variant tabular-nums">Total present: 86 of 103</div>
+</section>
+<!-- High-Density Main Grid: Compact Hall Matrix (Left) + Dense Ledger Tables (Right) -->
+<div class="grid grid-cols-12 gap-3 items-start">
+<!-- Left Side: Compact Hall A-101 6x5 Seat Matrix (6 cols) -->
+<section class="col-span-12 lg:col-span-6 bg-surface-container-lowest border border-outline-variant rounded-lg p-3.5 flex flex-col gap-2.5">
+<div class="flex items-baseline justify-between border-b border-outline-variant pb-2">
+<div class="flex items-baseline gap-2.5">
+<h2 class="text-base font-headline font-semibold text-on-surface tracking-tight">Hall A-101</h2>
+<span class="text-xs text-on-surface-variant">Live attendance map</span>
+</div>
+<div class="text-lg font-headline font-bold text-on-surface tabular-nums" id="attendance-count">24 of 30 present</div>
+</div>
+<!-- Front of Hall Indicator -->
+<div class="flex justify-center">
+<div class="w-36 text-center py-0.5 text-[11px] text-on-surface-variant border-b border-outline-variant">Invigilator desk</div>
+</div>
+<!-- 6 Rows x 5 Columns Seat Grid -->
+<div aria-label="Hall A-101 seat grid" class="grid grid-cols-5 gap-1.5 py-1" id="seat-grid" role="grid">
+<!-- Seats populated by JS -->
+</div>
+<!-- Compact Legend -->
+<div class="flex items-center justify-between pt-2 border-t border-outline-variant text-[11px] text-on-surface-variant">
+<div class="flex items-center gap-4">
+<div class="flex items-center gap-1.5">
+<span class="w-2.5 h-2.5 rounded-sm bg-primary-container inline-block"></span>
+<span>Present</span>
+</div>
+<div class="flex items-center gap-1.5">
+<span class="w-2.5 h-2.5 rounded-sm bg-secondary-container border border-outline-variant inline-block"></span>
+<span>Assigned</span>
+</div>
+<div class="flex items-center gap-1.5">
+<span class="w-2.5 h-2.5 rounded-sm bg-surface-container-lowest border border-outline-variant inline-block"></span>
+<span>Empty</span>
+</div>
+</div>
+<span class="text-on-surface-variant" id="seat-status-hint">Click seat to toggle</span>
+</div>
+</section>
+<!-- Right Side: High-Density Hairline-Ruled Tables (6 cols) -->
+<div class="col-span-12 lg:col-span-6 flex flex-col gap-3">
+<!-- Online attempts in progress -->
+<section class="bg-surface-container-lowest border border-outline-variant rounded-lg overflow-hidden">
+<div class="px-3.5 py-2 border-b border-outline-variant flex items-baseline justify-between">
+<h2 class="text-base font-headline font-semibold text-on-surface tracking-tight">Online attempts in progress</h2>
+<span class="text-xs text-on-surface-variant tabular-nums">3 active</span>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="border-b border-outline-variant bg-surface-container-low text-[11px] text-on-surface-variant font-medium">
+<th class="py-1.5 px-3.5 font-medium">Student</th>
+<th class="py-1.5 px-2 font-medium">ID</th>
+<th class="py-1.5 px-2 font-medium">Course</th>
+<th class="py-1.5 px-2 font-medium text-right">Progress</th>
+<th class="py-1.5 px-3.5 font-medium text-right">Remaining</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant text-xs">
+<tr class="hover:bg-surface-container-low transition-colors duration-150">
+<td class="py-2 px-3.5 font-medium text-on-surface">Aanya Rao</td>
+<td class="py-2 px-2 text-on-surface-variant tabular-nums">22CS041</td>
+<td class="py-2 px-2 text-on-surface-variant">Operating Systems</td>
+<td class="py-2 px-2 text-right font-medium text-on-surface tabular-nums">22 / 30</td>
+<td class="py-2 px-3.5 text-right text-on-surface-variant tabular-nums">18m</td>
+</tr>
+<tr class="hover:bg-surface-container-low transition-colors duration-150">
+<td class="py-2 px-3.5 font-medium text-on-surface">Rohan Kulkarni</td>
+<td class="py-2 px-2 text-on-surface-variant tabular-nums">22CS018</td>
+<td class="py-2 px-2 text-on-surface-variant">Engineering Mathematics</td>
+<td class="py-2 px-2 text-right font-medium text-on-surface tabular-nums">14 / 25</td>
+<td class="py-2 px-3.5 text-right text-on-surface-variant tabular-nums">31m</td>
+</tr>
+<tr class="hover:bg-surface-container-low transition-colors duration-150">
+<td class="py-2 px-3.5 font-medium text-on-surface">Kavya Nair</td>
+<td class="py-2 px-2 text-on-surface-variant tabular-nums">22CS029</td>
+<td class="py-2 px-2 text-on-surface-variant">Data Structures</td>
+<td class="py-2 px-2 text-right font-medium text-on-surface tabular-nums">19 / 30</td>
+<td class="py-2 px-3.5 text-right text-on-surface-variant tabular-nums">24m</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<!-- Needs your attention -->
+<section class="bg-surface-container-lowest border border-outline-variant rounded-lg overflow-hidden">
+<div class="px-3.5 py-2 border-b border-outline-variant flex items-baseline justify-between">
+<h2 class="text-base font-headline font-semibold text-on-surface tracking-tight">Needs your attention</h2>
+<span class="text-xs text-on-surface-variant tabular-nums">2 items</span>
+</div>
+<table class="w-full text-left border-collapse">
+<tbody class="divide-y divide-outline-variant text-xs">
+<tr class="hover:bg-surface-container-low transition-colors duration-150">
+<td class="py-2 px-3.5 text-on-surface">Unpublished results</td>
+<td class="py-2 px-2 text-on-surface-variant tabular-nums">2 exams</td>
+<td class="py-2 px-3.5 text-right">
+<a class="text-primary font-medium hover:underline" href="#">Review</a>
+</td>
+</tr>
+<tr class="hover:bg-surface-container-low transition-colors duration-150">
+<td class="py-2 px-3.5 text-on-surface">Students without assigned seats</td>
+<td class="py-2 px-2 text-on-surface-variant tabular-nums">5 students</td>
+<td class="py-2 px-3.5 text-right">
+<a class="text-primary font-medium hover:underline" href="#">Assign</a>
+</td>
+</tr>
+</tbody>
+</table>
+</section>
+</div>
+</div>
+</main>
+</div>
+<script>
+    // Collapsible Icon-Rail Sidebar (starts collapsed as w-14)
+    const sidebar = document.getElementById('sidebar');
+    const mainWrapper = document.getElementById('main-wrapper');
+    const collapseBtn = document.getElementById('collapse-btn');
+    const sidebarLabels = document.querySelectorAll('.sidebar-label');
+    const navLinks = sidebar.querySelectorAll('nav a, div.border-t a');
+    let isCollapsed = true;
+
+    collapseBtn.addEventListener('click', () => {
+      isCollapsed = !isCollapsed;
+      if (isCollapsed) {
+        sidebar.classList.remove('w-52');
+        sidebar.classList.add('w-14');
+        mainWrapper.classList.remove('ml-52');
+        mainWrapper.classList.add('ml-14');
+        sidebarLabels.forEach(el => el.classList.add('hidden'));
+        navLinks.forEach(el => {
+          el.classList.add('justify-center');
+          el.classList.remove('justify-start');
+        });
+        collapseBtn.classList.add('mx-auto');
+        collapseBtn.setAttribute('aria-label', 'Expand sidebar');
+        collapseBtn.querySelector('span').textContent = 'chevron_right';
+      } else {
+        sidebar.classList.remove('w-14');
+        sidebar.classList.add('w-52');
+        mainWrapper.classList.remove('ml-14');
+        mainWrapper.classList.add('ml-52');
+        sidebarLabels.forEach(el => el.classList.remove('hidden'));
+        navLinks.forEach(el => {
+          el.classList.remove('justify-center');
+          el.classList.add('justify-start');
+        });
+        collapseBtn.classList.remove('mx-auto');
+        collapseBtn.setAttribute('aria-label', 'Collapse sidebar');
+        collapseBtn.querySelector('span').textContent = 'chevron_left';
+      }
+    });
+
+    // Living Hall Seat Grid (6 rows x 5 columns = 30 seats)
+    const seatGrid = document.getElementById('seat-grid');
+    const attendanceCountEl = document.getElementById('attendance-count');
+    const rows = ['A', 'B', 'C', 'D', 'E', 'F'];
+    const cols = [1, 2, 3, 4, 5];
+
+    const initialStates = [
+      'present', 'present', 'present', 'present', 'present',
+      'present', 'present', 'assigned', 'present', 'present',
+      'present', 'present', 'present', 'present', 'assigned',
+      'present', 'present', 'present', 'present', 'present',
+      'present', 'assigned', 'present', 'present', 'present',
+      'present', 'present', 'assigned', 'empty', 'empty'
+    ];
+
+    function renderSeats() {
+      seatGrid.innerHTML = '';
+      let presentCount = 0;
+
+      initialStates.forEach((state, idx) => {
+        const row = rows[Math.floor(idx / 5)];
+        const col = cols[idx % 5];
+        const seatCode = `${row}${col}`;
+        if (state === 'present') presentCount++;
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.setAttribute('aria-label', `Seat ${seatCode}, ${state}`);
+
+        let stateClasses = '';
+        if (state === 'present') {
+          stateClasses = 'bg-primary-container text-on-primary border border-primary-container';
+        } else if (state === 'assigned') {
+          stateClasses = 'bg-secondary-container text-on-secondary-fixed border border-outline-variant';
+        } else {
+          stateClasses = 'bg-surface-container-lowest text-on-surface-variant border border-outline-variant';
+        }
+
+        btn.className = `h-9 rounded font-headline font-semibold text-sm tabular-nums flex items-center justify-center transition-colors duration-150 hover:opacity-90 ${stateClasses}`;
+        btn.textContent = seatCode;
+
+        btn.addEventListener('click', () => {
+          if (initialStates[idx] === 'present') {
+            initialStates[idx] = 'assigned';
+          } else if (initialStates[idx] === 'assigned') {
+            initialStates[idx] = 'present';
+          }
+          renderSeats();
+        });
+
+        seatGrid.appendChild(btn);
+      });
+
+      attendanceCountEl.textContent = `${presentCount} of 30 present`;
+    }
+
+    renderSeats();
+  </script>
+</body></html>

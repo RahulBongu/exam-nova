@@ -23,7 +23,7 @@ def auto_submit_expired_attempts():
                     ON ea.exam_id = e.exam_id
                 WHERE ea.status = 'IN_PROGRESS'
                   AND e.mode = 'ONLINE'
-                  AND TIMESTAMP(e.exam_date, e.end_time) <= NOW()
+                  AND (TIMESTAMP(e.exam_date, e.end_time) - INTERVAL 330 MINUTE) <= NOW()
             """)
         )
 
@@ -46,7 +46,7 @@ def auto_submit_expired_attempts():
                     WHERE ea.attempt_id = :attempt_id
                       AND ea.status = 'IN_PROGRESS'
                       AND e.mode = 'ONLINE'
-                      AND TIMESTAMP(e.exam_date, e.end_time) <= NOW()
+                      AND (TIMESTAMP(e.exam_date, e.end_time) - INTERVAL 330 MINUTE) <= NOW()
                     FOR UPDATE
                 """),
                 {"attempt_id": attempt_id},

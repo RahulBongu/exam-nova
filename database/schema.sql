@@ -223,6 +223,7 @@ CREATE TABLE IF NOT EXISTS exam_attempts (
     submitted_at DATETIME NULL DEFAULT NULL,
     status       VARCHAR(20) NOT NULL DEFAULT 'IN_PROGRESS',
     score        DECIMAL(10, 2) NULL DEFAULT NULL,
+    total_marks  DECIMAL(10, 2) NULL DEFAULT NULL,
     PRIMARY KEY (attempt_id),
     KEY idx_attempts_exam_student (exam_id, student_id),
     CONSTRAINT fk_attempts_exam

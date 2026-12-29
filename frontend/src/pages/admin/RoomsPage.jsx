@@ -1,7 +1,12 @@
 import { useState } from "react";
 import { createRoom, updateRoom, deleteRoom } from "../../api";
 import { getRoomName, getRecordId } from "../../lib/utils";
-import { DataTable } from "../../components/common";
+import {
+  ConfirmDialog,
+  DataTable,
+  InlineAlert,
+} from "../../components/common";
+import { Icon } from "../../components/icons";
 
 export function RoomsPage({ rooms, onRoomsChanged }) {
   const [showForm, setShowForm] = useState(false);
@@ -9,7 +14,8 @@ export function RoomsPage({ rooms, onRoomsChanged }) {
   const [roomName, setRoomName] = useState("");
   const [capacity, setCapacity] = useState("");
   const [saving, setSaving] = useState(false);
-  const [deletingRoomId, setDeletingRoomId] = useState(null);
+  const [deleteTarget, setDeleteTarget] = useState(null);
+  const [deleting, setDeleting] = useState(false);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
 
@@ -40,23 +46,13 @@ export function RoomsPage({ rooms, onRoomsChanged }) {
     event.preventDefault();
     setError("");
     setMessage("");
-
-    const roomData = {
-      room_name: roomName.trim(),
-      capacity: Number(capacity),
-    };
-
+    const roomData = { room_name: roomName.trim(), capacity: Number(capacity) };
     try {
       setSaving(true);
-
       const result = editingRoomId
         ? await updateRoom(editingRoomId, roomData)
         : await createRoom(roomData);
-
-      if (onRoomsChanged) {
-        await onRoomsChanged();
-      }
-
+      await onRoomsChanged?.();
       setMessage(
         result?.message ||
           (editingRoomId ? "Room updated successfully." : "Room created successfully.")
@@ -69,125 +65,113 @@ export function RoomsPage({ rooms, onRoomsChanged }) {
     }
   }
 
-  async function handleDeleteRoom(room) {
-    const roomId = getRecordId(room);
+  async function performDelete() {
+    const roomId = getRecordId(deleteTarget);
     if (!roomId) return;
-
-    const name = getRoomName(room) ?? `Room ${roomId}`;
-    const confirmed = window.confirm(
-      `Delete ${name} (Room ID: ${roomId})? This cannot be undone.`
-    );
-
-    if (!confirmed) return;
-
     setError("");
     setMessage("");
-    setDeletingRoomId(roomId);
-
+    setDeleting(true);
     try {
       const result = await deleteRoom(roomId);
-
-      if (Number(editingRoomId) === Number(roomId)) {
-        resetForm();
-      }
-
-      if (onRoomsChanged) {
-        await onRoomsChanged();
-      }
-
+      if (Number(editingRoomId) === Number(roomId)) resetForm();
+      await onRoomsChanged?.();
       setMessage(result?.message || "Room deleted successfully.");
+      setDeleteTarget(null);
     } catch (requestError) {
       setError(requestError.message || "Unable to delete the room.");
     } finally {
-      setDeletingRoomId(null);
+      setDeleting(false);
     }
   }
 
+  const totalCapacity = rooms.reduce(
+    (sum, room) => sum + Number(room.capacity ?? room.total_seats ?? 0),
+    0
+  );
+
   return (
     <section>
-      <div className="page-heading-row">
+      <div className="sheet-toolbar">
         <div>
-          <h2>Examination Rooms</h2>
-          <p>View room capacities and availability.</p>
+          <h3>Examination rooms</h3>
+          <p>
+            {rooms.length} {rooms.length === 1 ? "room" : "rooms"} ·{" "}
+            {totalCapacity} seats total
+          </p>
         </div>
-
         <button
           type="button"
           className="primary-button"
-          onClick={() => (showForm ? resetForm() : openCreate())}
+          onClick={showForm ? resetForm : openCreate}
         >
-          {showForm ? "Cancel" : "+ Add Room"}
+          <Icon name={showForm ? "arrowLeft" : "plus"} size={15} />
+          {showForm ? "Cancel" : "Add room"}
         </button>
       </div>
 
-      {message && (
-        <p role="status" className="success-message">
-          {message}
-        </p>
-      )}
-
-      {error && (
-        <p role="alert" className="error-message">
-          {error}
-        </p>
-      )}
+      {message && <InlineAlert tone="success">{message}</InlineAlert>}
+      {error && <InlineAlert tone="error">{error}</InlineAlert>}
 
       {showForm && (
-        <div className="table-container" style={{ marginBottom: "24px" }}>
-          <h3>{editingRoomId ? "Edit Room" : "Add New Room"}</h3>
-
-          <form onSubmit={handleSubmit}>
-            <div className="form-group">
-              <label htmlFor="room-name">Room Name *</label>
-              <input
-                id="room-name"
-                type="text"
-                value={roomName}
-                onChange={(event) => setRoomName(event.target.value)}
-                placeholder="Enter room name"
-                maxLength={100}
-                required
-              />
-            </div>
-
-            <div className="form-group">
-              <label htmlFor="room-capacity">Capacity *</label>
-              <input
-                id="room-capacity"
-                type="number"
-                min="1"
-                max="10000"
-                value={capacity}
-                onChange={(event) => setCapacity(event.target.value)}
-                placeholder="Enter capacity"
-                required
-              />
-            </div>
-
-            <button type="submit" className="primary-button" disabled={saving}>
-              {saving
-                ? "Saving Room..."
-                : editingRoomId
-                  ? "Save Changes"
-                  : "Add Room"}
-            </button>
-          </form>
+        <div className="ledger-sheet">
+          <div className="sheet-header">
+            <h3>{editingRoomId ? "Edit room" : "Add room"}</h3>
+            <span className="sheet-meta">
+              {editingRoomId ? `ID ${editingRoomId}` : "NEW RECORD"}
+            </span>
+          </div>
+          <div className="sheet-body">
+            <form onSubmit={handleSubmit}>
+              <div className="field-row">
+                <div className="form-group">
+                  <label htmlFor="room-name">Room name</label>
+                  <input
+                    id="room-name"
+                    type="text"
+                    value={roomName}
+                    onChange={(event) => setRoomName(event.target.value)}
+                    placeholder="e.g. Room A"
+                    maxLength={100}
+                    required
+                  />
+                </div>
+                <div className="form-group">
+                  <label htmlFor="room-capacity">Seat capacity</label>
+                  <input
+                    id="room-capacity"
+                    type="number"
+                    min="1"
+                    max="10000"
+                    value={capacity}
+                    onChange={(event) => setCapacity(event.target.value)}
+                    placeholder="Number of seats"
+                    required
+                  />
+                </div>
+              </div>
+              <button type="submit" className="primary-button" disabled={saving}>
+                <Icon name="check" size={15} />
+                {saving ? "Saving..." : editingRoomId ? "Save changes" : "Add room"}
+              </button>
+            </form>
+          </div>
         </div>
       )}
 
       <DataTable
+        caption="Examination rooms and capacities"
         rows={rooms}
-        emptyMessage="No rooms found."
+        emptyMessage="No rooms found. Add a room to enable seating allocation."
         columns={[
           {
             key: "room_id",
-            label: "Room ID",
+            label: "ID",
             render: (room) => getRecordId(room) ?? "—",
           },
           {
             key: "room_name",
-            label: "Room Name",
-            render: (room) => getRoomName(room),
+            label: "Room",
+            render: (room) => <strong>{getRoomName(room)}</strong>,
           },
           {
             key: "capacity",
@@ -195,40 +179,42 @@ export function RoomsPage({ rooms, onRoomsChanged }) {
             render: (room) => room.capacity ?? room.total_seats ?? "—",
           },
           {
-            key: "available_seats",
-            label: "Seats in System",
-            render: (room) => room.available_seats ?? "—",
-          },
-          {
             key: "actions",
             label: "Actions",
-            render: (room) => {
-              const roomId = getRecordId(room);
-              const isDeleting = Number(deletingRoomId) === Number(roomId);
-
-              return (
-                <div className="button-row">
-                  <button
-                    type="button"
-                    className="secondary-button small-button"
-                    onClick={() => openEdit(room)}
-                    disabled={deletingRoomId !== null}
-                  >
-                    Edit
-                  </button>
-                  <button
-                    type="button"
-                    className="danger-button small-button"
-                    onClick={() => handleDeleteRoom(room)}
-                    disabled={deletingRoomId !== null}
-                  >
-                    {isDeleting ? "Deleting..." : "Delete"}
-                  </button>
-                </div>
-              );
-            },
+            render: (room) => (
+              <div className="table-actions">
+                <button
+                  type="button"
+                  className="secondary-button small-button"
+                  onClick={() => openEdit(room)}
+                  disabled={deleting}
+                >
+                  Edit
+                </button>
+                <button
+                  type="button"
+                  className="danger-button small-button"
+                  onClick={() => setDeleteTarget(room)}
+                  disabled={deleting}
+                >
+                  Delete
+                </button>
+              </div>
+            ),
           },
         ]}
+      />
+
+      <ConfirmDialog
+        open={Boolean(deleteTarget)}
+        title="Delete room?"
+        message={`Delete ${getRoomName(deleteTarget)} (ID: ${getRecordId(
+          deleteTarget
+        )})? Seats belonging to this room will also be removed. This cannot be undone.`}
+        confirmLabel="Delete room"
+        busy={deleting}
+        onConfirm={performDelete}
+        onCancel={() => setDeleteTarget(null)}
       />
     </section>
   );
