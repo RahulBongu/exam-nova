@@ -1,5 +1,9 @@
 /* ExamNova v4 Sign-in — Daylight frosted glassmorphism (F4 Space Grotesk + DM Sans, C1 Jet Charcoal, circular mono neon seat motif) */
 
+.login-unauth-shell {
+  display: contents;
+}
+
 .login-page {
   position: relative;
   min-height: 100dvh;
@@ -489,10 +493,27 @@
 }
 
 @media (max-width: 860px) {
+  .login-unauth-shell {
+    display: flex;
+    flex-direction: column;
+    min-height: 100dvh;
+    padding-top: 14px;
+    background:
+      radial-gradient(620px 460px at 8% 10%, rgba(198, 244, 50, 0.85), transparent 64%),
+      radial-gradient(620px 480px at 92% 12%, rgba(47, 107, 255, 0.54), transparent 62%),
+      radial-gradient(540px 440px at 46% 42%, rgba(242, 118, 46, 0.38), transparent 64%),
+      radial-gradient(620px 500px at 20% 80%, rgba(20, 67, 61, 0.30), transparent 64%),
+      radial-gradient(620px 480px at 86% 84%, rgba(155, 227, 106, 0.72), transparent 64%),
+      linear-gradient(135deg, #c9dad9 0%, #d4e0e9 48%, #d2dfd1 100%);
+  }
+
   .login-page {
+    min-height: auto;
+    flex: 1;
+    background: transparent;
     grid-template-columns: 1fr;
     gap: 16px;
-    padding: 16px 14px 28px;
+    padding: 14px 14px 28px;
   }
 
   .login-hall-panel {

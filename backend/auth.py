@@ -108,16 +108,18 @@ def login(request: LoginRequest):
             user = connection.execute(
                 text("""
                     SELECT
-                        user_id,
-                        username,
-                        password_hash,
-                        role,
-                        student_id,
-                        must_change_password,
-                        temporary_password_expires_at,
-                        token_version
-                    FROM users
-                    WHERE username = :username
+                        u.user_id,
+                        u.username,
+                        u.password_hash,
+                        u.role,
+                        u.student_id,
+                        COALESCE(u.full_name, s.full_name) AS full_name,
+                        u.must_change_password,
+                        u.temporary_password_expires_at,
+                        u.token_version
+                    FROM users u
+                    LEFT JOIN students s ON s.student_id = u.student_id
+                    WHERE u.username = :username
                 """),
                 {"username": request.username.strip()}
             ).mappings().first()
@@ -198,6 +200,7 @@ def login(request: LoginRequest):
         "user": {
             "user_id": user["user_id"],
             "username": user["username"],
+            "full_name": user["full_name"],
             "role": user["role"],
             "student_id": user["student_id"],
             "must_change_password": must_change_password
@@ -253,15 +256,17 @@ def get_current_user(
             user = connection.execute(
                 text("""
                     SELECT
-                        user_id,
-                        username,
-                        role,
-                        student_id,
-                        must_change_password,
-                        temporary_password_expires_at,
-                        token_version
-                    FROM users
-                    WHERE user_id = :user_id
+                        u.user_id,
+                        u.username,
+                        u.role,
+                        u.student_id,
+                        COALESCE(u.full_name, s.full_name) AS full_name,
+                        u.must_change_password,
+                        u.temporary_password_expires_at,
+                        u.token_version
+                    FROM users u
+                    LEFT JOIN students s ON s.student_id = u.student_id
+                    WHERE u.user_id = :user_id
                 """),
                 {"user_id": user_id}
             ).mappings().first()
@@ -307,6 +312,7 @@ def get_current_user(
     return {
         "user_id": user["user_id"],
         "username": user["username"],
+        "full_name": user["full_name"],
         "role": user["role"],
         "student_id": user["student_id"],
         "must_change_password": must_change

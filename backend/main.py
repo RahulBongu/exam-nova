@@ -152,7 +152,7 @@ app = FastAPI(
 # defaults to the Vite dev server; in production set ALLOWED_ORIGINS to
 # your deployed frontend URL(s), e.g. https://examnova.vercel.app
 allowed_origins = [
-    origin.strip()
+    origin.strip().rstrip("/")
     for origin in os.getenv(
         "ALLOWED_ORIGINS",
         "http://localhost:5173,http://127.0.0.1:5173",

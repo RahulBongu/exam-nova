@@ -121,9 +121,34 @@ export function LoginIntro() {
     }
   }, [isMuted]);
 
+  const tryUnmute = useCallback(() => {
+    const video = videoRef.current;
+    if (!video) return;
+    video.muted = false;
+    const playPromise = video.play();
+    if (playPromise && typeof playPromise.then === "function") {
+      playPromise
+        .then(() => {
+          setIsMuted(false);
+          setAutoplayMutedFallback(false);
+        })
+        .catch(() => {
+          // If the browser still blocks unmuted playback, stay muted and keep playing
+          // so tapping never pauses or freezes the video.
+          video.muted = true;
+          setIsMuted(true);
+          setAutoplayMutedFallback(true);
+          video.play().catch(() => {});
+        });
+    } else {
+      setIsMuted(false);
+      setAutoplayMutedFallback(false);
+    }
+  }, []);
+
   // Attempt unmuted playback by default; if the browser blocks cold unmuted autoplay
   // before the first user gesture, play muted so frames never freeze and unlock audio
-  // on the first click/tap anywhere.
+  // on the first real click/tap (never pointerdown, which pauses on mobile Safari/Chrome).
   useEffect(() => {
     if (stage === "done" || expanded) return undefined;
     const video = videoRef.current;
@@ -131,6 +156,50 @@ export function LoginIntro() {
     if (stage === "splash" && reducedMotion) return undefined;
 
     let cancelled = false;
+    let listening = false;
+
+    const unlockSound = (event) => {
+      if (event.target?.closest?.(".intro-mini-btn, .intro-skip-btn, .intro-sound-note")) {
+        return;
+      }
+      const activeVideo = videoRef.current;
+      if (!activeVideo) return;
+      if (!activeVideo.muted && !activeVideo.paused) {
+        cleanupClick();
+        return;
+      }
+      activeVideo.muted = false;
+      activeVideo
+        .play()
+        .then(() => {
+          if (!cancelled) {
+            setIsMuted(false);
+            setAutoplayMutedFallback(false);
+            cleanupClick();
+          }
+        })
+        .catch(() => {
+          if (cancelled) return;
+          activeVideo.muted = true;
+          setIsMuted(true);
+          setAutoplayMutedFallback(true);
+          activeVideo.play().catch(() => {});
+        });
+    };
+
+    const cleanupClick = () => {
+      if (listening) {
+        window.removeEventListener("click", unlockSound);
+        listening = false;
+      }
+    };
+
+    const attachClick = () => {
+      if (!listening && !cancelled) {
+        window.addEventListener("click", unlockSound);
+        listening = true;
+      }
+    };
 
     async function startVideo() {
       video.muted = false;
@@ -150,24 +219,15 @@ export function LoginIntro() {
         } catch {
           // Poster remains visible if playback itself is blocked.
         }
+        attachClick();
       }
     }
 
     startVideo();
 
-    const unlockSound = (event) => {
-      if (event.target?.closest?.(".intro-mini-mute")) return;
-      if (!videoRef.current) return;
-      videoRef.current.muted = false;
-      setIsMuted(false);
-      setAutoplayMutedFallback(false);
-      videoRef.current.play().catch(() => {});
-    };
-    window.addEventListener("pointerdown", unlockSound, { once: true });
-
     return () => {
       cancelled = true;
-      window.removeEventListener("pointerdown", unlockSound);
+      cleanupClick();
     };
   }, [stage, expanded, reducedMotion]);
 
@@ -221,7 +281,13 @@ export function LoginIntro() {
               <span>ExamNova</span>
             </div>
             {autoplayMutedFallback && (
-              <span className="intro-sound-note">Tap anywhere for sound</span>
+              <button
+                type="button"
+                className="intro-sound-note"
+                onClick={tryUnmute}
+              >
+                Tap for sound
+              </button>
             )}
           </div>
 

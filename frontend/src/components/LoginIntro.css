@@ -68,13 +68,18 @@
 }
 
 .intro-sound-note {
-  padding: 6px 12px;
+  padding: 7px 14px;
   border-radius: 999px;
-  background: rgba(15, 19, 21, 0.72);
-  border: 1px solid rgba(255, 255, 255, 0.24);
+  background: rgba(15, 19, 21, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.34);
   color: #f3f6f4;
-  font-size: 12px;
-  font-weight: 600;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.intro-sound-note:hover {
+  background: rgba(15, 19, 21, 0.92);
 }
 
 .intro-splash-bottom {
@@ -270,6 +275,6 @@
     right: auto;
     bottom: auto;
     width: min(360px, calc(100vw - 28px));
-    margin: 0 auto 24px;
+    margin: 0 auto 2px;
   }
 }

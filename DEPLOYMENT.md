@@ -28,10 +28,10 @@ MySQL-compatible service (TiDB Cloud Serverless free tier below).
 > service is awake; expired attempts are submitted as soon as it wakes
 > and processes them. On a paid plan the service stays awake 24/7.
 
-> Before deploying, push this project to a GitHub repository (both
-> Vercel and Render deploy from GitHub). `backend/.env`, `.venv/` and
-> `node_modules/` are gitignored — secrets are set as environment
-> variables on each platform instead.
+> Before deploying, push your target branch (`ui-v4`, or merge it
+> into `main` first) to GitHub — both Vercel and Render deploy from
+> GitHub. `backend/.env`, `.venv/` and `node_modules/` are gitignored
+> — secrets are set as environment variables on each platform instead.
 
 ---
 
@@ -185,10 +185,14 @@ Deploy latest commit**) so browser calls are not blocked by CORS.
   your local `backend/.env` — never commit `.env`.
 - **QR codes rotated** on regeneration/download stop working for
   previously printed cards (by design).
-- **Mail OTP password reset** needs `MAIL_*` variables on the Render
-  service (Gmail App Password recommended) — optional; without them
-  the "Reset it by email" flow on the login page will error, while
-  admin password resets in Admin Management still work.
+- **Email OTP password reset** needs `SMTP_*` variables on the Render
+  service (`SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`,
+  `SMTP_FROM_EMAIL`, `SMTP_USE_SSL` — read by
+  `backend/password_reset.py`; Gmail App Password recommended, with
+  `SMTP_FROM_EMAIL` matching `SMTP_USER`, port `465` + `true` or
+  port `587` + `false`). This is optional; without them the "Reset it
+  by email" flow on the login page will error, while admin password
+  resets in Admin Management still work.
 - **Railway alternative:** if you later prefer Railway for the
   backend, `backend/railway.json` is already configured
   (start command + `/health` healthcheck). The database steps above
