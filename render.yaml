@@ -36,3 +36,11 @@ services:
         value: "true"
       - key: ALLOWED_ORIGINS
         sync: false
+      # Optional — add these in the Render dashboard only if you want email
+      # OTP password resets (read by backend/password_reset.py):
+      # - key: SMTP_HOST        # default: smtp.gmail.com
+      # - key: SMTP_PORT        # default: 465 (SSL) or 587 (STARTTLS)
+      # - key: SMTP_USER        # Gmail address
+      # - key: SMTP_PASSWORD    # Gmail App Password
+      # - key: SMTP_FROM_EMAIL  # must match SMTP_USER for Gmail
+      # - key: SMTP_USE_SSL     # "true" for 465, "false" for 587

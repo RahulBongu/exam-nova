@@ -5,7 +5,7 @@
   "outputDirectory": "dist",
   "rewrites": [
     {
-      "source": "/((?!landing\\.html|landing\\.css|landing\\.js|fonts/|vendor/|favicon\\.svg).*)",
+      "source": "/((?!landing\\.html|landing\\.css|landing\\.js|fonts/|vendor/|media/|favicon\\.svg).*)",
       "destination": "/index.html"
     }
   ]
