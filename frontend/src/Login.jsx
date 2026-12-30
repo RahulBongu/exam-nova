@@ -254,6 +254,9 @@ export default function Login({ portal = null, onLoginSuccess }) {
                     onChange={(event) => setUsername(event.target.value)}
                     placeholder={portalMeta.usernamePlaceholder}
                     autoComplete="username"
+                    autoCapitalize="none"
+                    autoCorrect="off"
+                    spellCheck={false}
                     required
                   />
                 </div>
