@@ -68,7 +68,7 @@ logger = logging.getLogger(__name__)
 
 async def automatic_submission_loop():
     """
-    Checks for expired online examinations every 15 seconds.
+    Checks for expired online examinations every 60 seconds.
     """
 
     while True:
@@ -85,7 +85,7 @@ async def automatic_submission_loop():
                 "Automatic examination submission failed"
             )
 
-        await asyncio.sleep(15)
+        await asyncio.sleep(60)
 
 
 # ==================================================

@@ -10,6 +10,7 @@ from fastapi.security import APIKeyHeader
 from jose import JWTError, jwt
 from pydantic import BaseModel, Field
 from pwdlib import PasswordHash
+from pwdlib.hashers.argon2 import Argon2Hasher
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 
@@ -40,7 +41,12 @@ TEMPORARY_PASSWORD_VALIDITY_DAYS = 7
 
 router = APIRouter(tags=["Authentication"])
 
-password_hash = PasswordHash.recommended()
+# OWASP Argon2id profile (19 MiB, 2 passes, 1 thread): keeps strong
+# resistance while avoiding heavy CPU throttling on constrained hosts.
+# Existing stronger hashes verify cleanly and rehash transparently on login.
+password_hash = PasswordHash(
+    (Argon2Hasher(time_cost=2, memory_cost=19456, parallelism=1),)
+)
 
 token_header = APIKeyHeader(
     name="X-ExamNova-Token",
@@ -137,12 +143,13 @@ def login(request: LoginRequest):
         )
 
     try:
-        password_valid = password_hash.verify(
+        password_valid, updated_hash = password_hash.verify_and_update(
             request.password,
             user["password_hash"]
         )
     except Exception:
         password_valid = False
+        updated_hash = None
 
     if not password_valid:
         raise HTTPException(
@@ -180,6 +187,24 @@ def login(request: LoginRequest):
                 "Please contact an administrator to generate a new one."
             )
         )
+
+    if updated_hash:
+        try:
+            with engine.begin() as connection:
+                connection.execute(
+                    text("""
+                        UPDATE users
+                        SET password_hash = :password_hash
+                        WHERE user_id = :user_id
+                    """),
+                    {
+                        "password_hash": updated_hash,
+                        "user_id": user["user_id"],
+                    }
+                )
+        except SQLAlchemyError:
+            # Never block a valid sign-in if the opportunistic rehash fails.
+            pass
 
     access_token = create_access_token(
         data={
