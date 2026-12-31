@@ -270,9 +270,10 @@
   font-family: var(--font-mono);
   font-size: 9.5px;
   font-weight: 700;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.04em;
   color: #0f1315;
   margin-bottom: 8px;
+  white-space: nowrap;
 }
 
 .login-form-panel h1 {

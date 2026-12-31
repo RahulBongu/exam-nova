@@ -455,7 +455,7 @@ export default function Login({ portal = null, onLoginSuccess }) {
             <path fill="none" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.6" d="M244 41 C238 45, 238 53, 245 53 C252 53, 256 45, 253 40 C249 36, 243 38, 241 42 M259 49 C261 43, 264 38, 267 38 C270 38, 270 49, 274 49 C279 49, 285 38, 289 37 C282 40, 281 48, 286 50 C291 51, 297 43, 299 38 C297 46, 295 57, 288 61 C282 64, 283 54, 294 49 C300 46, 306 40, 308 38 C306 45, 309 50, 315 47" />
             <path fill="none" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.6" opacity="0.55" d="M14 59 C96 53, 210 54, 312 52" />
           </svg>
-          <span>&apos;26</span>
+          <span>31/12/26</span>
         </div>
       </main>
     </div>
