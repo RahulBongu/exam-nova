@@ -448,14 +448,35 @@ export default function Login({ portal = null, onLoginSuccess }) {
         </div>
 
         <div className="login-signature-etch" aria-hidden="true">
-          <svg viewBox="0 0 320 68" fill="none" stroke="#0f1315">
-            <path fill="none" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.6" d="M16 54 C21 36, 26 16, 30 10 C42 6, 56 10, 52 21 C49 29, 34 32, 24 31 C34 33, 44 45, 56 52 C60 54, 65 50, 68 45" />
-            <path fill="none" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.6" d="M79 38 C72 34, 64 41, 66 48 C68 54, 78 51, 82 42 C82 47, 83 51, 88 49 C93 47, 98 30, 102 15 C99 28, 96 42, 96 49 C100 41, 106 34, 110 38 C113 42, 111 49, 116 49 C121 49, 125 41, 127 36 C126 44, 128 50, 134 49 C139 48, 143 41, 145 36 C144 44, 147 50, 152 48 C158 45, 165 25, 168 12 C164 29, 160 46, 165 50 C170 53, 178 46, 183 39" />
-            <path fill="none" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.6" d="M196 53 C202 35, 206 16, 211 9 C225 5, 237 11, 233 21 C229 29, 215 30, 207 30 C223 29, 238 35, 234 45 C230 53, 211 55, 198 52" />
-            <path fill="none" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.6" d="M244 41 C238 45, 238 53, 245 53 C252 53, 256 45, 253 40 C249 36, 243 38, 241 42 M259 49 C261 43, 264 38, 267 38 C270 38, 270 49, 274 49 C279 49, 285 38, 289 37 C282 40, 281 48, 286 50 C291 51, 297 43, 299 38 C297 46, 295 57, 288 61 C282 64, 283 54, 294 49 C300 46, 306 40, 308 38 C306 45, 309 50, 315 47" />
-            <path fill="none" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.6" opacity="0.55" d="M14 59 C96 53, 210 54, 312 52" />
+          <svg viewBox="0 -8 360 89" fill="none" stroke="#0f1315">
+            <text
+              x="6"
+              y="50"
+              fill="#0f1315"
+              stroke="none"
+              fontFamily="'Great Vibes R', cursive"
+              fontSize="68"
+            >
+              R
+            </text>
+            <path
+              fill="none"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth="2.6"
+              d="M79 38 C72 34, 64 41, 66 48 C68 54, 78 51, 82 42 C82 47, 83 51, 88 49 C93 47, 98 30, 102 15 C99 28, 96 42, 96 49 C100 41, 106 34, 110 38 C113 42, 111 49, 116 49 C121 49, 125 41, 127 36 C126 44, 128 50, 134 49 C139 48, 143 41, 145 36 C144 44, 147 50, 152 48 C158 45, 165 25, 168 12 C164 29, 160 46, 165 50 C170 53, 178 46, 183 39 M196 53 C202 35, 206 16, 211 9 C225 5, 237 11, 233 21 C229 29, 215 30, 207 30 C223 29, 238 35, 234 45 C230 53, 211 55, 198 52 M251 39 C247 35, 239 38, 238 45 C237 51, 244 53, 249 48 C252 45, 253 41, 251 39 C255 41, 260 41, 264 38 C263 42, 262 46, 262 49 C264 43, 269 37, 272 38 C274 39, 273 46, 273 49 C278 49, 282 44, 286 40 C289 36, 295 36, 299 39 C295 36, 287 37, 285 44 C283 50, 291 52, 297 46 C298 44, 299 41, 299 39 C298 48, 296 57, 292 63 C289 67, 283 67, 283 61 C283 55, 292 50, 301 48 C304 46, 306 41, 307 38 C306 44, 306 50, 311 50 C315 50, 319 43, 321 38 C320 44, 321 50, 326 49 C328 48, 331 46, 333 43"
+            />
+            <path
+              fill="none"
+              strokeLinecap="round"
+              strokeWidth="1.85"
+              opacity="0.70"
+              d="M8 74 L331 62"
+            />
+            <circle cx="341" cy="61" r="2.5" fill="#0f1315" stroke="none" />
+            <circle cx="351" cy="60" r="1.9" fill="#0f1315" stroke="none" />
           </svg>
-          <span>&apos;26</span>
+          <span>31/12/26</span>
         </div>
       </main>
     </div>

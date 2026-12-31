@@ -1,5 +1,13 @@
 /* ExamNova v4 Sign-in — Daylight frosted glassmorphism (F4 Space Grotesk + DM Sans, C1 Jet Charcoal, circular mono neon seat motif) */
 
+@font-face {
+  font-family: "Great Vibes R";
+  src: url("/fonts/great-vibes-r.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: block;
+}
+
 .login-unauth-shell {
   display: contents;
 }
@@ -226,7 +234,7 @@
   display: flex;
   flex-direction: column;
   justify-content: center;
-  padding: 40px 38px 62px;
+  padding: 36px 38px 74px;
   background: rgba(255, 255, 255, 0.56);
   backdrop-filter: blur(26px) saturate(180%);
   -webkit-backdrop-filter: blur(26px) saturate(180%);
@@ -249,11 +257,12 @@
 .login-signature-etch {
   position: absolute;
   right: 22px;
-  bottom: 10px;
+  bottom: 8px;
   z-index: 1;
   display: flex;
+  flex-direction: column;
   align-items: flex-end;
-  gap: 5px;
+  gap: 0;
   transform: rotate(-6deg);
   opacity: 0.28;
   pointer-events: none;
@@ -268,11 +277,13 @@
 
 .login-signature-etch span {
   font-family: var(--font-mono);
-  font-size: 9.5px;
+  font-size: 9px;
   font-weight: 700;
   letter-spacing: 0.08em;
   color: #0f1315;
-  margin-bottom: 8px;
+  margin-top: -2px;
+  margin-right: 6px;
+  white-space: nowrap;
 }
 
 .login-form-panel h1 {
@@ -569,14 +580,14 @@
   }
 
   .login-form-panel {
-    padding: 28px 20px 58px;
+    padding: 28px 20px 76px;
     border-radius: 22px;
     max-width: none;
   }
 
   .login-signature-etch {
     right: 16px;
-    bottom: 8px;
+    bottom: 9px;
   }
 
   .login-signature-etch svg {
