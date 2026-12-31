@@ -28,6 +28,21 @@ CREATE DATABASE IF NOT EXISTS examnova
 USE examnova;
 
 -- ---------------------------------------------------------------------
+-- Students: academic record, linked 1:1 to a STUDENT user account
+-- (created before users so the foreign key stays inline and re-runnable)
+-- ---------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS students (
+    student_id      BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    register_number VARCHAR(30) NOT NULL,
+    full_name       VARCHAR(100) NOT NULL,
+    email           VARCHAR(150) NULL DEFAULT NULL,
+    created_at      DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (student_id),
+    UNIQUE KEY uq_students_register_number (register_number),
+    UNIQUE KEY uq_students_email (email)
+) ENGINE = InnoDB;
+
+-- ---------------------------------------------------------------------
 -- Users: every login account (admins and students)
 -- ---------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS users (
@@ -45,27 +60,11 @@ CREATE TABLE IF NOT EXISTS users (
     PRIMARY KEY (user_id),
     UNIQUE KEY uq_users_username (username),
     UNIQUE KEY uq_users_email (email),
-    KEY idx_users_student_id (student_id)
-) ENGINE = InnoDB;
-
--- ---------------------------------------------------------------------
--- Students: academic record, linked 1:1 to a STUDENT user account
--- ---------------------------------------------------------------------
-CREATE TABLE IF NOT EXISTS students (
-    student_id      BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
-    register_number VARCHAR(30) NOT NULL,
-    full_name       VARCHAR(100) NOT NULL,
-    email           VARCHAR(150) NULL DEFAULT NULL,
-    created_at      DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    PRIMARY KEY (student_id),
-    UNIQUE KEY uq_students_register_number (register_number),
-    UNIQUE KEY uq_students_email (email)
-) ENGINE = InnoDB;
-
-ALTER TABLE users
-    ADD CONSTRAINT fk_users_student
+    KEY idx_users_student_id (student_id),
+    CONSTRAINT fk_users_student
         FOREIGN KEY (student_id) REFERENCES students (student_id)
-        ON DELETE CASCADE ON UPDATE CASCADE;
+        ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE = InnoDB;
 
 -- ---------------------------------------------------------------------
 -- Exams: OFFLINE (hall) or ONLINE (MCQ in browser)
@@ -266,4 +265,33 @@ CREATE TABLE IF NOT EXISTS password_reset_otps (
     CONSTRAINT fk_otps_user
         FOREIGN KEY (user_id) REFERENCES users (user_id)
         ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE = InnoDB;
+
+-- ---------------------------------------------------------------------
+-- Online exam camera flags (matches backend/exam_attempts.py)
+-- ---------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS proctoring_events (
+    event_id       BIGINT AUTO_INCREMENT PRIMARY KEY,
+    attempt_id     INT NOT NULL,
+    exam_id        INT NOT NULL,
+    student_id     INT NOT NULL,
+    event_type     VARCHAR(40) NOT NULL,
+    detail         VARCHAR(255) NULL,
+    warning_number INT NOT NULL DEFAULT 0,
+    created_at     TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_proctoring_exam (exam_id),
+    INDEX idx_proctoring_attempt (attempt_id)
+) ENGINE = InnoDB;
+
+-- ---------------------------------------------------------------------
+-- Face ID normalized 48-float landmark vectors (matches backend/face_id.py)
+-- ---------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS student_face_profiles (
+    face_id         INT AUTO_INCREMENT PRIMARY KEY,
+    student_id      INT NOT NULL UNIQUE,
+    descriptor_json TEXT NOT NULL,
+    sample_count    INT NOT NULL DEFAULT 1,
+    enrolled_at     TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at      TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    INDEX idx_face_student (student_id)
 ) ENGINE = InnoDB;

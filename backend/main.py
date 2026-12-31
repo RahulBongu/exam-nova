@@ -68,7 +68,7 @@ logger = logging.getLogger(__name__)
 
 async def automatic_submission_loop():
     """
-    Checks for expired online examinations every 15 seconds.
+    Checks for expired online examinations every 60 seconds.
     """
 
     while True:
@@ -85,7 +85,7 @@ async def automatic_submission_loop():
                 "Automatic examination submission failed"
             )
 
-        await asyncio.sleep(15)
+        await asyncio.sleep(60)
 
 
 # ==================================================
@@ -152,7 +152,7 @@ app = FastAPI(
 # defaults to the Vite dev server; in production set ALLOWED_ORIGINS to
 # your deployed frontend URL(s), e.g. https://examnova.vercel.app
 allowed_origins = [
-    origin.strip()
+    origin.strip().rstrip("/")
     for origin in os.getenv(
         "ALLOWED_ORIGINS",
         "http://localhost:5173,http://127.0.0.1:5173",
