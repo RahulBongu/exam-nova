@@ -13,6 +13,9 @@ export function PasswordField({ id, value, onChange, placeholder, autoComplete, 
         onChange={onChange}
         placeholder={placeholder}
         autoComplete={autoComplete}
+        autoCapitalize="none"
+        autoCorrect="off"
+        spellCheck={false}
         minLength={minLength}
         maxLength={maxLength}
         required={required}
