@@ -62,13 +62,16 @@ export function StudentDashboardPage({ currentUser }) {
   const hasError = historyQuery.isError || attendanceQuery.isError || resultsQuery.isError;
   const attendancePct = attendanceSummary.attendance_percentage;
   const recordedSessions = Number(attendanceSummary.recorded_sessions || 0);
+  const displayFullName =
+    currentUser?.full_name || attendanceQuery.data?.student?.full_name || "";
+  const firstName = displayFullName.trim().split(/\s+/)[0] || currentUser?.username || "";
 
   return (
     <section>
       <div className="page-head-block">
         <div>
           <h1 className="page-title-xl">
-            Welcome{currentUser?.username ? `, ${currentUser.username}` : ""}
+            Welcome{firstName ? `, ${firstName}` : ""}
           </h1>
           <p className="page-subtitle">
             Your upcoming exams, published results, and verified attendance.
