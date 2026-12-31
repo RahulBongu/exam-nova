@@ -1,5 +1,13 @@
 /* ExamNova v4 Sign-in — Daylight frosted glassmorphism (F4 Space Grotesk + DM Sans, C1 Jet Charcoal, circular mono neon seat motif) */
 
+@font-face {
+  font-family: "Great Vibes R";
+  src: url("/fonts/great-vibes-r.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: block;
+}
+
 .login-unauth-shell {
   display: contents;
 }
