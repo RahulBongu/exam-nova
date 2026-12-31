@@ -1,0 +1,628 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ExamNova — Mini-Player Style Samples (A–F)</title>
+    <style>
+      @font-face {
+        font-family: "Space Grotesk";
+        font-style: normal;
+        font-weight: 300 700;
+        font-display: swap;
+        src: url("../../../frontend/public/fonts/space-grotesk-latin.woff2") format("woff2");
+      }
+      @font-face {
+        font-family: "DM Sans";
+        font-style: normal;
+        font-weight: 100 900;
+        font-display: swap;
+        src: url("../../../frontend/public/fonts/dm-sans-latin.woff2") format("woff2");
+      }
+
+      :root {
+        --ink: #0f1315;
+        --muted: #3b454d;
+        --neon: #c6f432;
+        --neon-hover: #b8e624;
+        --blue-fill: rgba(220, 235, 255, 0.88);
+        --blue-border: #2f6bff;
+        --display: "Space Grotesk", system-ui, sans-serif;
+        --sans: "DM Sans", system-ui, sans-serif;
+      }
+
+      *, *::before, *::after { box-sizing: border-box; }
+      body {
+        margin: 0;
+        min-height: 100dvh;
+        font-family: var(--sans);
+        color: var(--ink);
+        overflow: hidden;
+        background:
+          radial-gradient(620px 460px at 8% 10%, rgba(198, 244, 50, 0.85), transparent 64%),
+          radial-gradient(620px 480px at 92% 12%, rgba(47, 107, 255, 0.54), transparent 62%),
+          radial-gradient(540px 440px at 46% 42%, rgba(242, 118, 46, 0.38), transparent 64%),
+          radial-gradient(620px 500px at 20% 80%, rgba(20, 67, 61, 0.30), transparent 64%),
+          radial-gradient(620px 480px at 86% 84%, rgba(155, 227, 106, 0.72), transparent 64%),
+          linear-gradient(135deg, #c9dad9 0%, #d4e0e9 48%, #d2dfd1 100%);
+      }
+
+      /* Switcher bar */
+      .switcher {
+        position: fixed;
+        top: 14px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 200;
+        display: flex;
+        gap: 4px;
+        padding: 5px;
+        border-radius: 999px;
+        background: rgba(15, 19, 21, 0.92);
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        box-shadow: 0 14px 32px rgba(0, 0, 0, 0.25);
+      }
+      .switcher button {
+        border: none;
+        background: transparent;
+        color: #d6e0dc;
+        padding: 7px 14px;
+        border-radius: 999px;
+        font: 700 12.5px var(--sans);
+        white-space: nowrap;
+        cursor: pointer;
+      }
+      .switcher button.active { background: var(--neon); color: var(--ink); }
+
+      /* Simulated Sign-in page backdrop */
+      .login-grid {
+        min-height: 100dvh;
+        display: grid;
+        grid-template-columns: minmax(0, 1.15fr) minmax(360px, 1fr);
+        align-items: center;
+        gap: 28px;
+        padding: 72px clamp(18px, 4vw, 56px) 32px;
+      }
+      .hall-panel {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        min-height: 600px;
+        padding: 32px 36px;
+        border-radius: 28px;
+        background: rgba(255, 255, 255, 0.42);
+        backdrop-filter: blur(24px) saturate(180%);
+        border: 1px solid rgba(255, 255, 255, 0.86);
+        box-shadow: 0 18px 44px rgba(15, 32, 34, 0.12), inset 0 1.5px 0 rgba(255, 255, 255, 0.94);
+      }
+      .brand-row { display: inline-flex; align-items: center; gap: 10px; font: 700 24px var(--display); letter-spacing: -0.03em; }
+      .hall-panel h2 { margin: 20px 0 24px; font: 700 clamp(40px, 4.4vw, 58px)/0.98 var(--display); letter-spacing: -0.04em; }
+      .motif { display: grid; grid-template-columns: repeat(8, 1fr); gap: 10px; max-width: 440px; }
+      .dot { aspect-ratio: 1; border-radius: 999px; border: 1.5px dashed #47525c; background: rgba(255,255,255,0.36); }
+      .dot.b { background: rgba(220,235,255,0.85); border: 1.5px solid #2f6bff; box-shadow: inset 0 0 0 2.5px #fff; }
+      .dot.g { background: #c6f432; border: 2px solid #0f1315; }
+      .hall-foot { display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; color: var(--muted); }
+
+      .signin-card {
+        width: 100%;
+        max-width: 440px;
+        justify-self: center;
+        padding: 36px 34px;
+        border-radius: 28px;
+        background: rgba(255, 255, 255, 0.56);
+        backdrop-filter: blur(26px) saturate(180%);
+        border: 1px solid rgba(255, 255, 255, 0.88);
+        box-shadow: 0 18px 44px rgba(15, 32, 34, 0.12), inset 0 1.5px 0 rgba(255, 255, 255, 0.95);
+      }
+      .signin-card h1 { margin: 0 0 6px; font: 700 38px/1.02 var(--display); letter-spacing: -0.04em; }
+      .signin-sub { margin: 0 0 22px; font-size: 13.5px; color: var(--muted); }
+      .portal-list { display: flex; flex-direction: column; gap: 12px; }
+      .portal-btn { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; border-radius: 18px; border: 1.5px solid var(--ink); background: var(--neon); color: var(--ink); text-decoration: none; }
+      .portal-btn--student { background: var(--blue-fill); border-color: var(--blue-border); box-shadow: inset 0 0 0 2.5px rgba(255,255,255,0.88); }
+      .portal-btn strong { display: block; font: 700 16px var(--display); }
+      .portal-btn small { display: block; font-size: 12px; color: #21292e; }
+      .portal-note { margin: 18px 0 0; font-size: 12.5px; color: var(--muted); text-align: center; }
+
+      /* Shared icons inside mini-player buttons */
+      .icon-btn {
+        width: 30px;
+        height: 30px;
+        border-radius: 999px;
+        display: grid;
+        place-items: center;
+        cursor: pointer;
+        border: 1px solid transparent;
+        font-size: 13px;
+        font-weight: 700;
+        transition: transform 120ms ease, background-color 140ms ease;
+      }
+      .icon-btn:active { transform: scale(0.94); }
+      .icon-btn svg { width: 14px; height: 14px; display: block; }
+
+      .mini-slot {
+        position: fixed;
+        right: 24px;
+        bottom: 20px;
+        z-index: 60;
+        display: none;
+      }
+      .mini-slot.active { display: block; }
+
+      .vid-el {
+        width: 100%;
+        aspect-ratio: 16 / 9;
+        object-fit: cover;
+        display: block;
+        background: #0f1315;
+      }
+
+      /* ============ STYLE A: Frosted Neon Rim ============ */
+      .mini-a {
+        width: 300px;
+        border-radius: 22px;
+        overflow: hidden;
+        background: rgba(255, 255, 255, 0.44);
+        backdrop-filter: blur(22px) saturate(180%);
+        -webkit-backdrop-filter: blur(22px) saturate(180%);
+        border: 1.5px solid #0f1315;
+        box-shadow: 0 20px 44px rgba(15, 32, 34, 0.18), inset 0 1px 0 rgba(255,255,255,0.9);
+      }
+      .mini-a-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 9px 12px;
+        border-top: 1px solid rgba(15, 19, 21, 0.14);
+        background: rgba(255, 255, 255, 0.48);
+      }
+      .mini-a-title { font: 700 12.5px var(--display); color: #0f1315; }
+      .mini-a-actions { display: flex; gap: 6px; }
+      .mini-a .icon-btn { background: rgba(255,255,255,0.82); border-color: rgba(15,19,21,0.22); color: #0f1315; }
+      .mini-a .icon-btn.expand { background: #c6f432; border-color: #0f1315; }
+
+      /* ============ STYLE B: Jet Charcoal Dark Glass Dock ============ */
+      .mini-b {
+        width: 304px;
+        border-radius: 22px;
+        overflow: hidden;
+        background: rgba(15, 19, 21, 0.90);
+        backdrop-filter: blur(20px) saturate(160%);
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        box-shadow: 0 22px 48px rgba(0, 0, 0, 0.34);
+        color: #f3f6f4;
+      }
+      .mini-b-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 9px 12px;
+        border-top: 1px solid rgba(255, 255, 255, 0.12);
+      }
+      .mini-b-title { display: inline-flex; align-items: center; gap: 7px; font: 700 12.5px var(--display); color: #fff; }
+      .mini-b-dot { width: 8px; height: 8px; border-radius: 999px; background: #c6f432; }
+      .mini-b-actions { display: flex; gap: 6px; }
+      .mini-b .icon-btn { background: rgba(255,255,255,0.12); border-color: rgba(255,255,255,0.2); color: #fff; }
+      .mini-b .icon-btn.expand { background: #c6f432; border-color: #c6f432; color: #0f1315; }
+
+      /* ============ STYLE C: Frameless Floating Overlay (NO bottom bar!) ============ */
+      .mini-c {
+        position: relative;
+        width: 312px;
+        border-radius: 22px;
+        overflow: hidden;
+        border: 2px solid rgba(255, 255, 255, 0.92);
+        box-shadow: 0 22px 48px rgba(15, 32, 34, 0.28);
+      }
+      .mini-c-top, .mini-c-bottom {
+        position: absolute;
+        left: 10px;
+        right: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        z-index: 2;
+      }
+      .mini-c-top { top: 10px; }
+      .mini-c-bottom { bottom: 10px; }
+      .mini-c-pill {
+        padding: 4px 10px;
+        border-radius: 999px;
+        background: rgba(15, 19, 21, 0.68);
+        backdrop-filter: blur(12px);
+        border: 1px solid rgba(255, 255, 255, 0.22);
+        color: #fff;
+        font: 700 11.5px var(--display);
+      }
+      .mini-c .icon-btn {
+        background: rgba(15, 19, 21, 0.68);
+        backdrop-filter: blur(12px);
+        border-color: rgba(255, 255, 255, 0.26);
+        color: #fff;
+      }
+      .mini-c .icon-btn.expand {
+        background: #c6f432;
+        border-color: #0f1315;
+        color: #0f1315;
+        width: auto;
+        padding: 0 11px;
+        gap: 5px;
+        display: inline-flex;
+        font: 700 11.5px var(--display);
+      }
+
+      /* ============ STYLE D: Lime + Blue Brand Tint Glass ============ */
+      .mini-d {
+        width: 304px;
+        border-radius: 22px;
+        padding: 6px;
+        background: linear-gradient(135deg, rgba(198, 244, 50, 0.62), rgba(168, 208, 255, 0.72));
+        backdrop-filter: blur(22px) saturate(180%);
+        border: 1.5px solid #2f6bff;
+        box-shadow: 0 20px 44px rgba(47, 107, 255, 0.22), inset 0 1.5px 0 rgba(255, 255, 255, 0.9);
+      }
+      .mini-d .vid-el { border-radius: 16px; }
+      .mini-d-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 8px 6px 3px;
+      }
+      .mini-d-title { font: 700 12.5px var(--display); color: #0f1315; }
+      .mini-d-actions { display: flex; gap: 6px; }
+      .mini-d .icon-btn { background: rgba(255,255,255,0.88); border-color: rgba(15,19,21,0.18); color: #0f1315; }
+      .mini-d .icon-btn.expand { background: #c6f432; border-color: #0f1315; }
+
+      /* ============ STYLE D2: Pure Blue Glass (matching left blue circle & Student sign-in) ============ */
+      .mini-d2 {
+        width: 304px;
+        border-radius: 22px;
+        padding: 6px;
+        background: linear-gradient(135deg, rgba(220, 235, 255, 0.90), rgba(190, 218, 255, 0.78));
+        backdrop-filter: blur(22px) saturate(180%);
+        -webkit-backdrop-filter: blur(22px) saturate(180%);
+        border: 1.5px solid #2f6bff;
+        box-shadow: 0 20px 44px rgba(47, 107, 255, 0.22), inset 0 0 0 2px rgba(255, 255, 255, 0.86);
+      }
+      .mini-d2 .vid-el { border-radius: 16px; }
+      .mini-d2-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 8px 6px 3px;
+      }
+      .mini-d2-title { font: 700 12.5px var(--display); color: #0f1315; }
+      .mini-d2-actions { display: flex; gap: 6px; }
+      .mini-d2 .icon-btn {
+        background: rgba(255, 255, 255, 0.90);
+        border-color: rgba(47, 107, 255, 0.45);
+        color: #0f1315;
+      }
+      .mini-d2 .icon-btn.expand {
+        background: rgba(220, 235, 255, 0.96);
+        border-color: #2f6bff;
+        color: #0f1315;
+        box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.9);
+      }
+      .mini-d2 .icon-btn:hover { background: #cfe3ff; border-color: #1f56d9; }
+
+      /* ============ STYLE E: Neon Ring Broadcast Frame ============ */
+      .mini-e {
+        width: 308px;
+        border-radius: 24px;
+        padding: 5px;
+        background: #0f1315;
+        border: 2.5px solid #c6f432;
+        box-shadow: 0 0 0 4px rgba(198, 244, 50, 0.22), 0 22px 48px rgba(0, 0, 0, 0.34);
+      }
+      .mini-e .vid-el { border-radius: 17px; }
+      .mini-e-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 8px 6px 4px;
+        color: #fff;
+      }
+      .mini-e-actions { display: flex; gap: 6px; }
+      .mini-e .icon-btn { background: rgba(255,255,255,0.12); border-color: rgba(255,255,255,0.2); color: #fff; }
+      .mini-e .icon-btn.expand { background: #c6f432; border-color: #0f1315; color: #0f1315; width: auto; padding: 0 11px; display: inline-flex; gap: 4px; font: 700 11.5px var(--display); }
+
+      /* ============ STYLE F: Stacked Paper-Glass Deck ============ */
+      .mini-f-wrap {
+        position: relative;
+        width: 304px;
+      }
+      .mini-f-back {
+        position: absolute;
+        inset: -7px -7px 7px 7px;
+        border-radius: 22px;
+        background: #c6f432;
+        border: 1.5px solid #0f1315;
+        z-index: 0;
+      }
+      .mini-f {
+        position: relative;
+        z-index: 1;
+        border-radius: 20px;
+        overflow: hidden;
+        background: rgba(15, 19, 21, 0.88);
+        backdrop-filter: blur(20px);
+        border: 1.5px solid #0f1315;
+        box-shadow: 0 20px 40px rgba(15, 32, 34, 0.24);
+      }
+      .mini-f-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 9px 12px;
+        background: linear-gradient(90deg, rgba(220, 235, 255, 0.92), rgba(238, 251, 176, 0.92));
+        border-top: 1.5px solid #0f1315;
+      }
+      .mini-f-title { font: 700 12.5px var(--display); color: #0f1315; }
+      .mini-f-actions { display: flex; gap: 6px; }
+      .mini-f .icon-btn { background: #fff; border-color: #0f1315; color: #0f1315; }
+      .mini-f .icon-btn.expand { background: #0f1315; color: #c6f432; }
+
+      /* Caption pill bottom-left */
+      .caption {
+        position: fixed;
+        left: 24px;
+        bottom: 20px;
+        z-index: 120;
+        padding: 9px 16px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.86);
+        backdrop-filter: blur(16px);
+        border: 1px solid rgba(15, 19, 21, 0.14);
+        font-size: 12.5px;
+        box-shadow: 0 10px 24px rgba(15, 32, 34, 0.12);
+      }
+      .caption strong { font-family: var(--display); margin-right: 6px; }
+
+      /* Expanded Modal */
+      .modal {
+        position: fixed;
+        inset: 0;
+        z-index: 250;
+        background: rgba(15, 19, 21, 0.76);
+        backdrop-filter: blur(12px);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+      }
+      .modal.open { display: flex; }
+      .modal-card {
+        width: min(880px, 94vw);
+        border-radius: 24px;
+        overflow: hidden;
+        background: #0f1315;
+        border: 1.5px solid rgba(198, 244, 50, 0.65);
+        box-shadow: 0 28px 64px rgba(0, 0, 0, 0.5);
+      }
+      .modal-card video { width: 100%; aspect-ratio: 16 / 9; display: block; background: #000; }
+      .modal-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 10px 16px;
+        color: #fff;
+        font: 700 13.5px var(--display);
+      }
+      .modal-close {
+        padding: 6px 14px;
+        border-radius: 999px;
+        border: 1.5px solid #0f1315;
+        background: #c6f432;
+        color: #0f1315;
+        font: 700 12.5px var(--display);
+        cursor: pointer;
+      }
+    </style>
+  </head>
+  <body>
+    <nav class="switcher" aria-label="Mini-player style selector">
+      <button type="button" data-k="a" class="active">A · Frosted neon rim</button>
+      <button type="button" data-k="b">B · Jet charcoal dock</button>
+      <button type="button" data-k="c">C · Frameless overlay</button>
+      <button type="button" data-k="d">D · Lime + blue glass</button>
+      <button type="button" data-k="d2">D2 · Blue glass</button>
+      <button type="button" data-k="e">E · Neon ring frame</button>
+      <button type="button" data-k="f">F · Stacked deck</button>
+    </nav>
+
+    <div class="login-grid">
+      <aside class="hall-panel">
+        <div class="brand-row">
+          <svg width="38" height="38" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+            <rect x="1.5" y="1.5" width="37" height="37" rx="10.5" fill="#C6F432" stroke="#0F1315" stroke-width="2.5"/>
+            <rect x="9.5" y="10" width="16.5" height="3.8" rx="1.9" fill="#0F1315"/>
+            <rect x="9.5" y="17.8" width="11" height="3.8" rx="1.9" fill="#0F1315"/>
+            <rect x="9.5" y="25.6" width="7.2" height="3.8" rx="1.9" fill="#0F1315"/>
+            <path d="M20.4 25.2L24.5 29.4L31.4 18" stroke="#0F1315" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span>ExamNova</span>
+        </div>
+        <div>
+          <h2>Every seat<br />accounted for.</h2>
+          <div class="motif" id="motif"></div>
+        </div>
+        <div class="hall-foot"><span>Examination office</span><span>Explore showcase</span></div>
+      </aside>
+
+      <div class="signin-card">
+        <h1>Sign in</h1>
+        <p class="signin-sub">Choose the portal matching your college account.</p>
+        <div class="portal-list">
+          <a href="#admin" class="portal-btn" onclick="return false">
+            <div><strong>Administrator sign-in</strong><small>Halls, QR, Face ID, exams, and results</small></div>
+            <span>→</span>
+          </a>
+          <a href="#student" class="portal-btn portal-btn--student" onclick="return false">
+            <div><strong>Student sign-in</strong><small>My exams, marks, attendance, and history</small></div>
+            <span>→</span>
+          </a>
+        </div>
+        <p class="portal-note">Accounts are provisioned by your college examination office.</p>
+      </div>
+    </div>
+
+    <!-- A: Frosted Neon Rim -->
+    <div class="mini-slot active" id="slot-a">
+      <div class="mini-a">
+        <video class="vid-el" src="../intro-samples/intro.mp4" poster="../intro-samples/poster.jpg" muted autoplay loop playsinline></video>
+        <div class="mini-a-bar">
+          <span class="mini-a-title">ExamNova intro</span>
+          <div class="mini-a-actions" data-btns="a"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- B: Jet Charcoal Dark Glass Dock -->
+    <div class="mini-slot" id="slot-b">
+      <div class="mini-b">
+        <video class="vid-el" src="../intro-samples/intro.mp4" poster="../intro-samples/poster.jpg" muted autoplay loop playsinline></video>
+        <div class="mini-b-bar">
+          <span class="mini-b-title"><span class="mini-b-dot"></span>ExamNova intro</span>
+          <div class="mini-b-actions" data-btns="b"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- C: Frameless Overlay (zero bottom bar!) -->
+    <div class="mini-slot" id="slot-c">
+      <div class="mini-c">
+        <video class="vid-el" src="../intro-samples/intro.mp4" poster="../intro-samples/poster.jpg" muted autoplay loop playsinline></video>
+        <div class="mini-c-top">
+          <span class="mini-c-pill">Intro</span>
+          <button type="button" class="icon-btn" title="Close" aria-label="Close">✕</button>
+        </div>
+        <div class="mini-c-bottom">
+          <button type="button" class="icon-btn mute-btn" title="Unmute" aria-label="Unmute" onclick="toggleMute(this)"></button>
+          <button type="button" class="icon-btn expand" onclick="openModal()">⤢ Expand</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- D: Lime + Blue Brand Tint Glass -->
+    <div class="mini-slot" id="slot-d">
+      <div class="mini-d">
+        <video class="vid-el" src="../intro-samples/intro.mp4" poster="../intro-samples/poster.jpg" muted autoplay loop playsinline></video>
+        <div class="mini-d-bar">
+          <span class="mini-d-title">ExamNova intro</span>
+          <div class="mini-d-actions" data-btns="d"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- D2: Pure Blue Glass -->
+    <div class="mini-slot" id="slot-d2">
+      <div class="mini-d2">
+        <video class="vid-el" src="../intro-samples/intro.mp4" poster="../intro-samples/poster.jpg" muted autoplay loop playsinline></video>
+        <div class="mini-d2-bar">
+          <span class="mini-d2-title">ExamNova intro</span>
+          <div class="mini-d2-actions" data-btns="d2"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- E: Neon Ring Broadcast Frame -->
+    <div class="mini-slot" id="slot-e">
+      <div class="mini-e">
+        <video class="vid-el" src="../intro-samples/intro.mp4" poster="../intro-samples/poster.jpg" muted autoplay loop playsinline></video>
+        <div class="mini-e-bar">
+          <span class="mini-b-title"><span class="mini-b-dot"></span>Intro</span>
+          <div class="mini-e-actions">
+            <button type="button" class="icon-btn mute-btn" title="Unmute" aria-label="Unmute" onclick="toggleMute(this)"></button>
+            <button type="button" class="icon-btn expand" onclick="openModal()">⤢ Expand</button>
+            <button type="button" class="icon-btn" title="Close" aria-label="Close">✕</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- F: Stacked Paper-Glass Deck -->
+    <div class="mini-slot" id="slot-f">
+      <div class="mini-f-wrap">
+        <div class="mini-f-back" aria-hidden="true"></div>
+        <div class="mini-f">
+          <video class="vid-el" src="../intro-samples/intro.mp4" poster="../intro-samples/poster.jpg" muted autoplay loop playsinline></video>
+          <div class="mini-f-bar">
+            <span class="mini-f-title">ExamNova intro</span>
+            <div class="mini-f-actions" data-btns="f"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="caption"><strong id="cap-k">A · Frosted neon rim</strong><span id="cap-d">Crisp ink outline, frosted translucent strip, neon Expand button.</span></div>
+
+    <div class="modal" id="modal" onclick="if(event.target===this)closeModal()">
+      <div class="modal-card">
+        <video id="modal-vid" src="../intro-samples/intro.mp4" poster="../intro-samples/poster.jpg" controls playsinline></video>
+        <div class="modal-bar"><span>ExamNova intro</span><button type="button" class="modal-close" onclick="closeModal()">Close</button></div>
+      </div>
+    </div>
+
+    <script>
+      const ICON_MUTE = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4V5z"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>`;
+      const ICON_SOUND = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 010 7"/><path d="M19 5a10 10 0 010 14"/></svg>`;
+      const ICON_EXPAND = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>`;
+
+      document.querySelectorAll("[data-btns]").forEach((el) => {
+        el.innerHTML = `
+          <button type="button" class="icon-btn mute-btn" title="Unmute" aria-label="Unmute" onclick="toggleMute(this)">${ICON_MUTE}</button>
+          <button type="button" class="icon-btn expand" title="Expand" aria-label="Expand" onclick="openModal()">${ICON_EXPAND}</button>
+          <button type="button" class="icon-btn" title="Close" aria-label="Close">✕</button>`;
+      });
+      document.querySelectorAll(".mute-btn").forEach((b) => { if (!b.innerHTML) b.innerHTML = ICON_MUTE; });
+
+      const LIVE = new Set([3, 9, 20, 26, 30, 39, 45]);
+      const BLUE = new Set([0, 2, 5, 6, 11, 13, 16, 18, 19, 22, 24, 28, 33, 35, 37, 41, 43, 46]);
+      document.getElementById("motif").innerHTML = Array.from({ length: 48 }).map((_, i) =>
+        `<span class="dot${LIVE.has(i) ? " g" : BLUE.has(i) ? " b" : ""}"></span>`
+      ).join("");
+
+      const META = {
+        a: ["A · Frosted neon rim", "Crisp ink outline, frosted translucent strip, neon Expand button."],
+        b: ["B · Jet charcoal dock", "Matches the dark floating sidebar & active nav pills with neon live dot."],
+        c: ["C · Frameless overlay", "Zero bottom bar — frosted pills float directly inside the video corners."],
+        d: ["D · Lime + blue glass", "Gradient glass bezel blending Admin neon lime and Student blue."],
+        d2: ["D2 · Blue glass", "Uses only ExamNova's Student blue (#2F6BFF + soft #DCEBFF glass)."],
+        e: ["E · Neon ring frame", "Matches ExamNova's circular neon seat rings with crisp dark dock."],
+        f: ["F · Stacked deck", "Offset neon backing sheet echoes the ledger deck with lime-blue strip."],
+      };
+
+      function show(k) {
+        document.querySelectorAll(".mini-slot").forEach((s) => s.classList.remove("active"));
+        document.getElementById("slot-" + k).classList.add("active");
+        document.querySelectorAll(".switcher button").forEach((b) => b.classList.toggle("active", b.dataset.k === k));
+        document.getElementById("cap-k").textContent = META[k][0];
+        document.getElementById("cap-d").textContent = META[k][1];
+      }
+
+      document.querySelectorAll(".switcher button").forEach((b) => b.addEventListener("click", () => show(b.dataset.k)));
+
+      function toggleMute(btn) {
+        const v = btn.closest(".mini-slot").querySelector("video");
+        v.muted = !v.muted;
+        if (!v.muted) v.play().catch(() => {});
+        btn.innerHTML = v.muted ? ICON_MUTE : ICON_SOUND;
+        btn.title = v.muted ? "Unmute" : "Mute";
+      }
+
+      function openModal() {
+        document.getElementById("modal").classList.add("open");
+        const mv = document.getElementById("modal-vid");
+        mv.muted = false;
+        mv.play().catch(() => {});
+      }
+      function closeModal() {
+        document.getElementById("modal").classList.remove("open");
+        document.getElementById("modal-vid").pause();
+      }
+
+      const param = new URLSearchParams(location.search).get("s");
+      if (param && META[param]) show(param);
+    </script>
+  </body>
+</html>

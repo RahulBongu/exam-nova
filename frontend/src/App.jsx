@@ -38,6 +38,7 @@ import {
   useToast,
 } from "./components/ui";
 import { StatusBanners } from "./components/StatusBanners";
+import { LoginIntro } from "./components/LoginIntro";
 import { NotFoundPage } from "./pages/NotFoundPage";
 import Login from "./Login";
 
@@ -1019,12 +1020,13 @@ export default function App() {
           </div>
         </div>
       ) : !currentUser ? (
-        <>
+        <div className="login-unauth-shell">
           {sessionError && (
             <div className="global-banner global-banner--error" role="alert">
               {sessionError}
             </div>
           )}
+          <LoginIntro />
           <Routes>
             <Route path="/" element={<Login key="chooser" portal={null} onLoginSuccess={handleLoginSuccess} />} />
             <Route path="/login" element={<Login key="chooser" portal={null} onLoginSuccess={handleLoginSuccess} />} />
@@ -1033,7 +1035,7 @@ export default function App() {
             <Route path="/student/*" element={<Navigate to="/student/login" replace />} />
             <Route path="*" element={<Navigate to="/admin/login" replace />} />
           </Routes>
-        </>
+        </div>
       ) : passwordChangeRequired(currentUser) ? (
         <Suspense fallback={<DelayedSkeleton rows={4} delayMs={150} label="Opening account" />}>
           <PasswordChangePage

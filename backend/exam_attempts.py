@@ -363,15 +363,19 @@ def get_my_published_results(
                     FROM exam_registrations er
                     JOIN exams e
                         ON e.exam_id = er.exam_id
-                    LEFT JOIN exam_attempts ea
+                    LEFT JOIN (
+                        SELECT ea1.*
+                        FROM exam_attempts ea1
+                        INNER JOIN (
+                            SELECT exam_id, student_id, MAX(attempt_id) AS latest_attempt_id
+                            FROM exam_attempts
+                            WHERE student_id = :student_id
+                            GROUP BY exam_id, student_id
+                        ) latest
+                            ON latest.latest_attempt_id = ea1.attempt_id
+                    ) ea
                         ON ea.exam_id = er.exam_id
                         AND ea.student_id = er.student_id
-                        AND ea.attempt_id = (
-                            SELECT MAX(ea2.attempt_id)
-                            FROM exam_attempts ea2
-                            WHERE ea2.exam_id = er.exam_id
-                              AND ea2.student_id = er.student_id
-                        )
                     WHERE er.student_id = :student_id
                       AND COALESCE(e.results_published, 0) = 1
                     ORDER BY e.exam_date DESC, e.exam_id DESC
@@ -487,15 +491,19 @@ def get_my_exam_history(
                     FROM exam_registrations er
                     JOIN exams e
                         ON e.exam_id = er.exam_id
-                    LEFT JOIN exam_attempts ea
+                    LEFT JOIN (
+                        SELECT ea1.*
+                        FROM exam_attempts ea1
+                        INNER JOIN (
+                            SELECT exam_id, student_id, MAX(attempt_id) AS latest_attempt_id
+                            FROM exam_attempts
+                            WHERE student_id = :student_id
+                            GROUP BY exam_id, student_id
+                        ) latest
+                            ON latest.latest_attempt_id = ea1.attempt_id
+                    ) ea
                         ON ea.exam_id = er.exam_id
                         AND ea.student_id = er.student_id
-                        AND ea.attempt_id = (
-                            SELECT MAX(ea2.attempt_id)
-                            FROM exam_attempts ea2
-                            WHERE ea2.exam_id = er.exam_id
-                              AND ea2.student_id = er.student_id
-                        )
                     LEFT JOIN seating_assignments sa
                         ON sa.exam_id = er.exam_id
                         AND sa.student_id = er.student_id
@@ -1327,19 +1335,20 @@ def get_exam_results(
                     FROM exam_registrations er
                     JOIN students s
                         ON s.student_id = er.student_id
-                    LEFT JOIN exam_attempts ea
+                    LEFT JOIN (
+                        SELECT ea1.*
+                        FROM exam_attempts ea1
+                        INNER JOIN (
+                            SELECT exam_id, student_id, MAX(attempt_id) AS latest_attempt_id
+                            FROM exam_attempts
+                            WHERE exam_id = :exam_id
+                            GROUP BY exam_id, student_id
+                        ) latest
+                            ON latest.latest_attempt_id = ea1.attempt_id
+                    ) ea
                         ON ea.exam_id = er.exam_id
                         AND ea.student_id = er.student_id
                     WHERE er.exam_id = :exam_id
-                    AND (
-                        ea.attempt_id IS NULL
-                        OR ea.attempt_id = (
-                            SELECT MAX(ea2.attempt_id)
-                            FROM exam_attempts ea2
-                            WHERE ea2.exam_id = er.exam_id
-                            AND ea2.student_id = er.student_id
-                        )
-                    )
                     ORDER BY s.student_id
                 """),
                 {"exam_id": exam_id}

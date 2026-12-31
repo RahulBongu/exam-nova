@@ -1,0 +1,1366 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ExamNova — 6 Intro Video Style Samples</title>
+    <style>
+      @font-face {
+        font-family: "Space Grotesk";
+        font-style: normal;
+        font-weight: 300 700;
+        font-display: swap;
+        src: url("../../../frontend/public/fonts/space-grotesk-latin.woff2") format("woff2");
+      }
+      @font-face {
+        font-family: "DM Sans";
+        font-style: normal;
+        font-weight: 100 900;
+        font-display: swap;
+        src: url("../../../frontend/public/fonts/dm-sans-latin.woff2") format("woff2");
+      }
+
+      :root {
+        --ink: #0f1315;
+        --muted: #3b454d;
+        --neon: #c6f432;
+        --neon-hover: #b8e624;
+        --blue-fill: rgba(220, 235, 255, 0.88);
+        --blue-border: #2f6bff;
+        --glass: rgba(255, 255, 255, 0.54);
+        --glass-strong: rgba(255, 255, 255, 0.82);
+        --glass-border: rgba(255, 255, 255, 0.9);
+        --shadow: 0 18px 44px rgba(15, 32, 34, 0.14), inset 0 1.5px 0 rgba(255, 255, 255, 0.94);
+        --display: "Space Grotesk", system-ui, sans-serif;
+        --sans: "DM Sans", system-ui, sans-serif;
+      }
+
+      *, *::before, *::after { box-sizing: border-box; }
+
+      html, body {
+        margin: 0;
+        min-height: 100%;
+        font-family: var(--sans);
+        color: var(--ink);
+        background: #d7e3e4;
+      }
+
+      /* Floating sample switcher bar */
+      .switcher {
+        position: fixed;
+        top: 12px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 200;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        padding: 5px;
+        max-width: calc(100vw - 24px);
+        overflow-x: auto;
+        border-radius: 999px;
+        background: rgba(15, 19, 21, 0.9);
+        backdrop-filter: blur(18px);
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        box-shadow: 0 14px 32px rgba(0, 0, 0, 0.25);
+      }
+
+      .switcher button {
+        border: none;
+        background: transparent;
+        color: #d6e0dc;
+        padding: 6px 10px;
+        border-radius: 999px;
+        font-family: var(--sans);
+        font-size: 11.5px;
+        font-weight: 700;
+        white-space: nowrap;
+        cursor: pointer;
+        transition: background-color 140ms ease, color 140ms ease;
+      }
+
+      .switcher button:hover {
+        background: rgba(255, 255, 255, 0.14);
+        color: #fff;
+      }
+
+      .switcher button.active {
+        background: var(--neon);
+        color: var(--ink);
+      }
+
+      .caption-bar {
+        position: fixed;
+        bottom: 14px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 200;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 8px 16px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.88);
+        backdrop-filter: blur(18px);
+        border: 1px solid rgba(15, 19, 21, 0.14);
+        box-shadow: 0 10px 26px rgba(15, 32, 34, 0.16);
+        font-size: 12.5px;
+        max-width: calc(100vw - 24px);
+      }
+
+      .caption-bar strong { font-family: var(--display); }
+
+      .mini-btn {
+        border: 1px solid rgba(15, 19, 21, 0.22);
+        background: #fff;
+        color: var(--ink);
+        border-radius: 999px;
+        padding: 4px 10px;
+        font-size: 12px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+
+      .mini-btn:hover { background: var(--neon); border-color: var(--ink); }
+
+      /* Shared daylight mesh background */
+      .mesh-bg {
+        background:
+          radial-gradient(620px 460px at 8% 10%, rgba(198, 244, 50, 0.85), transparent 64%),
+          radial-gradient(620px 480px at 92% 12%, rgba(47, 107, 255, 0.54), transparent 62%),
+          radial-gradient(540px 440px at 46% 42%, rgba(242, 118, 46, 0.38), transparent 64%),
+          radial-gradient(620px 500px at 20% 80%, rgba(20, 67, 61, 0.30), transparent 64%),
+          radial-gradient(620px 480px at 86% 84%, rgba(155, 227, 106, 0.72), transparent 64%),
+          linear-gradient(135deg, #c9dad9 0%, #d4e0e9 48%, #d2dfd1 100%);
+      }
+
+      .sample {
+        display: none;
+        min-height: 100dvh;
+        width: 100%;
+        position: relative;
+      }
+
+      .sample.active { display: block; }
+
+      /* Reusable ExamNova Logo + Portal Cards */
+      .brand-row {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        font-family: var(--display);
+        font-size: 22px;
+        font-weight: 700;
+        color: var(--ink);
+        letter-spacing: -0.03em;
+      }
+
+      .signin-card {
+        width: 100%;
+        max-width: 440px;
+        padding: 36px 34px;
+        border-radius: 28px;
+        background: rgba(255, 255, 255, 0.62);
+        backdrop-filter: blur(26px) saturate(180%);
+        -webkit-backdrop-filter: blur(26px) saturate(180%);
+        border: 1px solid var(--glass-border);
+        box-shadow: var(--shadow);
+      }
+
+      .signin-card h1 {
+        margin: 0 0 6px;
+        font-family: var(--display);
+        font-size: 38px;
+        font-weight: 700;
+        letter-spacing: -0.04em;
+        line-height: 1.02;
+      }
+
+      .signin-sub {
+        margin: 0 0 22px;
+        font-size: 13.5px;
+        color: var(--muted);
+      }
+
+      .portal-list { display: flex; flex-direction: column; gap: 12px; }
+
+      .portal-btn {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 14px 16px;
+        border-radius: 18px;
+        text-decoration: none;
+        color: var(--ink);
+        border: 1.5px solid var(--ink);
+        background: var(--neon);
+        box-shadow: 0 8px 20px rgba(15, 32, 34, 0.08);
+      }
+
+      .portal-btn--student {
+        background: var(--blue-fill);
+        border-color: var(--blue-border);
+        box-shadow: inset 0 0 0 2.5px rgba(255, 255, 255, 0.88), 0 8px 20px rgba(47, 107, 255, 0.14);
+      }
+
+      .portal-btn strong { display: block; font-family: var(--display); font-size: 16px; }
+      .portal-btn small { display: block; font-size: 12px; color: #21292e; }
+
+      .portal-note {
+        margin: 18px 0 0;
+        font-size: 12.5px;
+        color: var(--muted);
+        text-align: center;
+      }
+
+      .login-grid {
+        min-height: 100dvh;
+        display: grid;
+        grid-template-columns: minmax(0, 1.15fr) minmax(360px, 1fr);
+        align-items: center;
+        gap: 28px;
+        padding: 72px clamp(18px, 4vw, 56px) 76px;
+      }
+
+      .hall-panel {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 18px;
+        min-height: 580px;
+        padding: 32px 36px;
+        border-radius: 28px;
+        background: rgba(255, 255, 255, 0.46);
+        backdrop-filter: blur(24px) saturate(180%);
+        border: 1px solid var(--glass-border);
+        box-shadow: var(--shadow);
+      }
+
+      .hall-panel h2 {
+        margin: 0;
+        font-family: var(--display);
+        font-size: clamp(34px, 3.8vw, 52px);
+        line-height: 0.98;
+        letter-spacing: -0.04em;
+      }
+
+      .motif {
+        display: grid;
+        grid-template-columns: repeat(8, minmax(0, 1fr));
+        gap: 10px;
+        max-width: 420px;
+      }
+
+      .dot { aspect-ratio: 1; border-radius: 999px; border: 1.5px dashed #47525c; background: rgba(255,255,255,0.35); }
+      .dot.b { background: rgba(220,235,255,0.88); border: 1.5px solid #2f6bff; box-shadow: inset 0 0 0 2.5px #fff; }
+      .dot.g { background: #c6f432; border: 2px solid #0f1315; }
+
+      .vid-ctrl {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 14px;
+        border-radius: 999px;
+        border: 1.5px solid var(--ink);
+        background: var(--neon);
+        color: var(--ink);
+        font-family: var(--display);
+        font-size: 13px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+
+      .vid-ctrl.dark {
+        background: rgba(15, 19, 21, 0.8);
+        color: #fff;
+        border-color: rgba(255, 255, 255, 0.3);
+      }
+
+      /* STYLE 1: Fullscreen One-time Splash */
+      .s1-splash {
+        position: absolute;
+        inset: 0;
+        z-index: 20;
+        background: #0b1012;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: opacity 420ms ease;
+      }
+      .s1-splash.hidden { opacity: 0; pointer-events: none; }
+      .s1-splash video {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+      .s1-vignette {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(180deg, rgba(15,19,21,0.35) 0%, rgba(15,19,21,0.12) 45%, rgba(15,19,21,0.68) 100%);
+      }
+      .s1-overlay {
+        position: relative;
+        z-index: 2;
+        width: 100%;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        padding: 74px 40px 80px;
+        color: #fff;
+      }
+      .s1-bottom {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 20px;
+        flex-wrap: wrap;
+      }
+      .s1-title {
+        font-family: var(--display);
+        font-size: clamp(32px, 4.4vw, 56px);
+        line-height: 0.98;
+        margin: 0;
+        letter-spacing: -0.04em;
+      }
+      .s1-progress {
+        width: 220px;
+        height: 4px;
+        background: rgba(255,255,255,0.28);
+        border-radius: 999px;
+        overflow: hidden;
+        margin-top: 10px;
+      }
+      .s1-progress > span { display: block; height: 100%; width: 22%; background: var(--neon); }
+
+      /* STYLE 2: Ferrari-style full-bleed looping background behind Sign-in */
+      .s2-wrap {
+        position: relative;
+        min-height: 100dvh;
+        overflow: hidden;
+        display: grid;
+        grid-template-columns: minmax(0, 1.15fr) minmax(360px, 1fr);
+        align-items: center;
+        gap: 28px;
+        padding: 72px clamp(18px, 4vw, 56px) 76px;
+      }
+      .s2-bg-video {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        z-index: 0;
+      }
+      .s2-scrim {
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+        background:
+          linear-gradient(110deg, rgba(15, 19, 21, 0.62) 0%, rgba(15, 19, 21, 0.25) 55%, rgba(215, 227, 228, 0.68) 100%);
+      }
+      .s2-left {
+        position: relative;
+        z-index: 2;
+        color: #fff;
+        max-width: 560px;
+      }
+      .s2-left h2 {
+        font-family: var(--display);
+        font-size: clamp(44px, 5vw, 72px);
+        line-height: 0.94;
+        letter-spacing: -0.04em;
+        margin: 18px 0 12px;
+      }
+      .s2-left p { margin: 0 0 18px; color: rgba(255,255,255,0.88); font-size: 16px; }
+      .s2-card-slot { position: relative; z-index: 2; justify-self: center; width: 100%; max-width: 440px; }
+
+      /* STYLE 3: Left panel embedded 16:9 video */
+      .s3-video-box {
+        position: relative;
+        border-radius: 20px;
+        overflow: hidden;
+        aspect-ratio: 16 / 9;
+        background: #0f1315;
+        border: 1.5px solid rgba(15, 19, 21, 0.14);
+        box-shadow: 0 12px 28px rgba(15, 32, 34, 0.14);
+      }
+      .s3-video-box video { width: 100%; height: 100%; object-fit: cover; display: block; }
+      .s3-video-badge {
+        position: absolute;
+        bottom: 10px;
+        right: 10px;
+        display: flex;
+        gap: 6px;
+      }
+
+      /* STYLE 4: Rounded floating window / curtain reveal */
+      .s4-curtain {
+        position: absolute;
+        inset: 0;
+        z-index: 20;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 18px;
+        padding: 72px 24px 80px;
+        transition: opacity 420ms ease, transform 420ms ease;
+      }
+      .s4-curtain.hidden { opacity: 0; transform: scale(1.06); pointer-events: none; }
+      .s4-window {
+        position: relative;
+        width: min(860px, 92vw);
+        aspect-ratio: 16 / 9;
+        border-radius: 28px;
+        overflow: hidden;
+        border: 2px solid rgba(255, 255, 255, 0.92);
+        box-shadow: 0 28px 64px rgba(15, 32, 34, 0.26);
+        background: #0f1315;
+      }
+      .s4-window video { width: 100%; height: 100%; object-fit: cover; display: block; }
+      .s4-bar {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 10px 18px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.72);
+        backdrop-filter: blur(18px);
+        border: 1px solid #fff;
+        box-shadow: var(--shadow);
+      }
+
+      /* STYLE 5: Landing page hero showcase */
+      .s5-wrap {
+        max-width: 1240px;
+        margin: 0 auto;
+        padding: 74px clamp(16px, 4vw, 40px) 84px;
+      }
+      .s5-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 10px 16px;
+        border-radius: 999px;
+        background: var(--glass);
+        backdrop-filter: blur(22px);
+        border: 1px solid var(--glass-border);
+        box-shadow: var(--shadow);
+        margin-bottom: 22px;
+      }
+      .s5-hero {
+        display: grid;
+        grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.15fr);
+        align-items: center;
+        gap: 26px;
+        padding: 32px;
+        border-radius: 28px;
+        background: var(--glass);
+        backdrop-filter: blur(24px);
+        border: 1px solid var(--glass-border);
+        box-shadow: var(--shadow);
+        margin-bottom: 18px;
+      }
+      .s5-hero h1 { font-family: var(--display); font-size: clamp(38px, 4.4vw, 58px); line-height: 0.96; margin: 0 0 12px; letter-spacing: -0.04em; }
+      .s5-hero p { margin: 0 0 20px; color: var(--muted); font-size: 15px; max-width: 40ch; }
+      .s5-stage {
+        position: relative;
+        border-radius: 20px;
+        overflow: hidden;
+        aspect-ratio: 16 / 9;
+        background: #0f1315;
+        border: 1.5px solid rgba(15, 19, 21, 0.14);
+        box-shadow: 0 14px 32px rgba(15, 32, 34, 0.14);
+      }
+      .s5-stage video { width: 100%; height: 100%; object-fit: cover; display: block; }
+      .s5-cards {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 14px;
+      }
+      .s5-card {
+        padding: 20px;
+        border-radius: 20px;
+        backdrop-filter: blur(20px);
+        border: 1px solid var(--glass-border);
+        box-shadow: var(--shadow);
+      }
+      .s5-card.l { background: rgba(217, 249, 75, 0.44); }
+      .s5-card.o { background: rgba(255, 206, 130, 0.46); }
+      .s5-card.b { background: rgba(168, 208, 255, 0.48); }
+      .s5-card h3 { margin: 0 0 6px; font-family: var(--display); font-size: 20px; }
+      .s5-card p { margin: 0; font-size: 13.5px; color: #21292e; }
+
+      /* STYLE 6: Scroll-scrubbed / click-to-play */
+      .s6-wrap {
+        height: 100dvh;
+        overflow-y: auto;
+        padding: 72px 24px 80px;
+      }
+      .s6-track {
+        height: 220vh;
+        position: relative;
+        max-width: 1040px;
+        margin: 0 auto;
+      }
+      .s6-sticky {
+        position: sticky;
+        top: 86px;
+        display: grid;
+        grid-template-columns: minmax(0, 1.35fr) minmax(260px, 0.7fr);
+        align-items: center;
+        gap: 24px;
+        padding: 28px;
+        border-radius: 28px;
+        background: var(--glass);
+        backdrop-filter: blur(24px);
+        border: 1px solid var(--glass-border);
+        box-shadow: var(--shadow);
+      }
+      .s6-video-box {
+        position: relative;
+        border-radius: 20px;
+        overflow: hidden;
+        aspect-ratio: 16 / 9;
+        background: #0f1315;
+        cursor: pointer;
+      }
+      .s6-video-box video { width: 100%; height: 100%; object-fit: cover; display: block; }
+      .s6-play-center {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        background: rgba(15, 19, 21, 0.25);
+      }
+      .s6-play-center.playing { opacity: 0; pointer-events: none; }
+      .s6-meter {
+        height: 6px;
+        background: rgba(15, 19, 21, 0.14);
+        border-radius: 999px;
+        overflow: hidden;
+        margin: 12px 0;
+      }
+      .s6-meter > span { display: block; height: 100%; width: 0%; background: #2f6bff; }
+
+      /* STYLE 7: Split-screen 50/50 edge-to-edge */
+      .s7-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        min-height: 100dvh;
+      }
+      .s7-left {
+        position: relative;
+        background: #0f1315;
+        overflow: hidden;
+      }
+      .s7-left video {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+      .s7-left-scrim {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(180deg, rgba(15,19,21,0.45) 0%, transparent 40%, rgba(15,19,21,0.68) 100%);
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        padding: 74px 36px 76px;
+        color: #fff;
+      }
+      .s7-right {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 74px 36px 76px;
+      }
+
+      /* STYLE 8: Ambient twin-layer blur + sharp 16:9 frame */
+      .s8-wrap {
+        position: relative;
+        min-height: 100dvh;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 18px;
+        padding: 74px 24px 78px;
+      }
+      .s8-ambient {
+        position: absolute;
+        inset: -30px;
+        width: calc(100% + 60px);
+        height: calc(100% + 60px);
+        object-fit: cover;
+        filter: blur(28px) brightness(0.55) saturate(1.15);
+        z-index: 0;
+      }
+      .s8-sharp-box {
+        position: relative;
+        z-index: 2;
+        width: min(860px, 92vw);
+        aspect-ratio: 16 / 9;
+        border-radius: 26px;
+        overflow: hidden;
+        border: 2px solid rgba(255, 255, 255, 0.9);
+        box-shadow: 0 28px 64px rgba(0, 0, 0, 0.45);
+        background: #0f1315;
+      }
+      .s8-sharp-box video { width: 100%; height: 100%; object-fit: cover; display: block; }
+      .s8-bar {
+        position: relative;
+        z-index: 2;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 10px 18px;
+        border-radius: 999px;
+        background: rgba(15, 19, 21, 0.72);
+        backdrop-filter: blur(16px);
+        border: 1px solid rgba(255, 255, 255, 0.22);
+        color: #fff;
+      }
+
+      /* STYLE 9: Text-mask title intro (EXAMNOVA letters revealing video) */
+      .s9-wrap {
+        position: relative;
+        min-height: 100dvh;
+        overflow: hidden;
+        background: #0b0e10;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .s9-video {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+      /* Solid white mask with black bold text + mix-blend-mode: screen makes video shine ONLY inside the letters */
+      .s9-mask-layer {
+        position: absolute;
+        inset: 0;
+        background: #0b0e10;
+        mix-blend-mode: multiply;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        transition: opacity 420ms ease, transform 520ms ease;
+      }
+      .s9-mask-word {
+        font-family: var(--display);
+        font-weight: 700;
+        font-size: clamp(72px, 16vw, 220px);
+        line-height: 0.9;
+        letter-spacing: -0.055em;
+        color: #ffffff;
+        user-select: none;
+        text-align: center;
+      }
+      .s9-controls {
+        position: absolute;
+        bottom: 72px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 5;
+        display: flex;
+        gap: 10px;
+      }
+
+      /* STYLE 10: Non-blocking floating mini-player */
+      .s10-mini {
+        position: fixed;
+        left: 24px;
+        bottom: 66px;
+        z-index: 40;
+        width: 310px;
+        border-radius: 20px;
+        overflow: hidden;
+        background: rgba(255, 255, 255, 0.82);
+        backdrop-filter: blur(22px);
+        border: 1.5px solid #fff;
+        box-shadow: 0 18px 44px rgba(15, 32, 34, 0.22);
+      }
+      .s10-mini video { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block; }
+      .s10-mini-foot {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 8px 12px;
+        font-size: 12px;
+        font-weight: 700;
+      }
+
+      /* STYLE 11: Circular iris wipe reveal (neon seat motif) */
+      .s11-iris {
+        position: absolute;
+        inset: 0;
+        z-index: 20;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(15, 19, 21, 0.42);
+        backdrop-filter: blur(8px);
+        transition: opacity 420ms ease;
+      }
+      .s11-iris.hidden { opacity: 0; pointer-events: none; }
+      .s11-circle {
+        position: relative;
+        width: min(500px, 84vw);
+        aspect-ratio: 1 / 1;
+        border-radius: 999px;
+        overflow: hidden;
+        border: 6px solid var(--neon);
+        box-shadow: 0 0 0 12px rgba(198, 244, 50, 0.22), 0 28px 64px rgba(0, 0, 0, 0.35);
+        transition: transform 560ms cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      .s11-iris.hidden .s11-circle { transform: scale(2.8); }
+      .s11-circle video { width: 100%; height: 100%; object-fit: cover; display: block; }
+      .s11-controls {
+        position: absolute;
+        bottom: 72px;
+        z-index: 22;
+        display: flex;
+        gap: 10px;
+      }
+
+      /* STYLE 12: 5s muted teaser loop + full-audio modal */
+      .s12-teaser {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 10px 14px 10px 10px;
+        border-radius: 18px;
+        background: rgba(255, 255, 255, 0.72);
+        border: 1px solid rgba(15, 19, 21, 0.14);
+        box-shadow: 0 10px 24px rgba(15, 32, 34, 0.08);
+        cursor: pointer;
+        max-width: 420px;
+      }
+      .s12-teaser video {
+        width: 112px;
+        aspect-ratio: 16 / 9;
+        border-radius: 11px;
+        object-fit: cover;
+        flex-shrink: 0;
+      }
+      .s12-teaser strong { display: block; font-family: var(--display); font-size: 14.5px; }
+      .s12-teaser small { display: block; font-size: 12px; color: var(--muted); }
+      .s12-modal {
+        position: fixed;
+        inset: 0;
+        z-index: 160;
+        background: rgba(15, 19, 21, 0.72);
+        backdrop-filter: blur(10px);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+      }
+      .s12-modal.open { display: flex; }
+      .s12-modal-box {
+        width: min(860px, 94vw);
+        background: #0f1315;
+        border-radius: 24px;
+        overflow: hidden;
+        border: 1.5px solid rgba(255, 255, 255, 0.25);
+        box-shadow: 0 28px 64px rgba(0, 0, 0, 0.5);
+      }
+      .s12-modal-box video { width: 100%; aspect-ratio: 16 / 9; display: block; background: #000; }
+
+      /* STYLE 13: Hover-to-preview panel */
+      .s13-panel { position: relative; overflow: hidden; }
+      .s13-hover-vid {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        opacity: 0;
+        transition: opacity 320ms ease;
+        z-index: 1;
+      }
+      .s13-panel:hover .s13-hover-vid,
+      .s13-panel.previewing .s13-hover-vid { opacity: 1; }
+      .s13-scrim {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(180deg, rgba(15,19,21,0.48), rgba(15,19,21,0.18), rgba(15,19,21,0.62));
+        opacity: 0;
+        transition: opacity 320ms ease;
+        z-index: 2;
+      }
+      .s13-panel:hover .s13-scrim,
+      .s13-panel.previewing .s13-scrim { opacity: 1; }
+      .s13-content { position: relative; z-index: 3; display: flex; flex-direction: column; justify-content: space-between; height: 100%; gap: 22px; }
+      .s13-panel:hover .s13-content,
+      .s13-panel.previewing .s13-content { color: #fff; }
+      .s13-panel:hover .s13-content .brand-row,
+      .s13-panel.previewing .s13-content .brand-row { color: #fff; }
+      .s13-panel:hover .s13-motif,
+      .s13-panel.previewing .s13-motif { opacity: 0.25; }
+
+      /* STYLE 14: Cinema header strip */
+      .s14-banner {
+        position: relative;
+        width: 100%;
+        height: 410px;
+        overflow: hidden;
+        background: #0f1315;
+      }
+      .s14-banner video { width: 100%; height: 100%; object-fit: cover; object-position: center 22%; }
+      .s14-scrim {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(180deg, rgba(15,19,21,0.52) 0%, rgba(15,19,21,0.22) 45%, rgba(15,19,21,0.82) 100%);
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+        padding: 36px clamp(20px, 5vw, 72px) 68px;
+        color: #fff;
+      }
+      .s14-below {
+        max-width: 1080px;
+        margin: -34px auto 0;
+        padding: 0 24px 86px;
+        position: relative;
+        z-index: 5;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 18px;
+      }
+      .s14-card {
+        padding: 26px 28px;
+        border-radius: 24px;
+        background: rgba(255, 255, 255, 0.78);
+        backdrop-filter: blur(22px);
+        border: 1.5px solid #fff;
+        box-shadow: var(--shadow);
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 16px;
+      }
+      .s14-card--admin { background: rgba(198, 244, 50, 0.9); border-color: var(--ink); }
+      .s14-card--student { background: rgba(220, 235, 255, 0.92); border-color: var(--blue-border); }
+      .s14-card h3 { margin: 0 0 6px; font-family: var(--display); font-size: 24px; }
+      .s14-card p { margin: 0; font-size: 13.5px; color: #21292e; }
+
+      @media (max-width: 900px) {
+        .login-grid, .s2-wrap, .s5-hero, .s6-sticky, .s7-grid, .s14-below { grid-template-columns: 1fr; }
+        .s5-cards { grid-template-columns: 1fr; }
+      }
+    </style>
+  </head>
+  <body>
+    <nav class="switcher" aria-label="Intro video style selector">
+      <button type="button" data-style="1" class="active">1 · Splash</button>
+      <button type="button" data-style="2">2 · Ferrari BG</button>
+      <button type="button" data-style="3">3 · Panel card</button>
+      <button type="button" data-style="4">4 · Window</button>
+      <button type="button" data-style="5">5 · Landing</button>
+      <button type="button" data-style="6">6 · Scroll</button>
+      <button type="button" data-style="7">7 · Split 50/50</button>
+      <button type="button" data-style="8">8 · Blur + sharp</button>
+      <button type="button" data-style="9">9 · Text mask</button>
+      <button type="button" data-style="10">10 · Mini-player</button>
+      <button type="button" data-style="11">11 · Iris wipe</button>
+      <button type="button" data-style="12">12 · Teaser + modal</button>
+      <button type="button" data-style="13">13 · Hover preview</button>
+      <button type="button" data-style="14">14 · Cinema strip</button>
+    </nav>
+
+    <!-- STYLE 1: One-time fullscreen splash before /login -->
+    <section id="style-1" class="sample active mesh-bg">
+      <div class="login-grid">
+        <aside class="hall-panel">
+          <div class="brand-row" data-logo></div>
+          <h2>Every seat<br />accounted for.</h2>
+          <div class="motif" data-motif></div>
+        </aside>
+        <div class="signin-card" data-signin style="justify-self:center"></div>
+      </div>
+
+      <div class="s1-splash" id="s1-splash">
+        <video id="v1" src="./intro.mp4" poster="./poster.jpg" muted autoplay playsinline></video>
+        <div class="s1-vignette"></div>
+        <div class="s1-overlay">
+          <div style="display:flex;align-items:center;justify-content:space-between">
+            <div class="brand-row" style="color:#fff" data-logo></div>
+            <button type="button" class="vid-ctrl dark" onclick="toggleMute('v1', this)">Unmute</button>
+          </div>
+          <div class="s1-bottom">
+            <div>
+              <h2 class="s1-title">Welcome to ExamNova.</h2>
+              <div class="s1-progress"><span id="s1-bar"></span></div>
+            </div>
+            <button type="button" class="vid-ctrl" onclick="document.getElementById('s1-splash').classList.add('hidden')">
+              Skip intro →
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STYLE 2: Ferrari-style full-bleed looping background behind Sign-in -->
+    <section id="style-2" class="sample">
+      <div class="s2-wrap">
+        <video id="v2" class="s2-bg-video" src="./intro.mp4" poster="./poster.jpg" muted autoplay loop playsinline></video>
+        <div class="s2-scrim"></div>
+        <div class="s2-left">
+          <div class="brand-row" style="color:#fff" data-logo></div>
+          <h2>Every seat accounted for.</h2>
+          <p>Offline halls, QR check-ins, Face ID, and live online examinations in one calm register.</p>
+          <button type="button" class="vid-ctrl dark" onclick="toggleMute('v2', this)">Unmute background</button>
+        </div>
+        <div class="s2-card-slot">
+          <div class="signin-card" data-signin style="background:rgba(255,255,255,0.74)"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STYLE 3: Embedded 16:9 card inside the left frosted panel -->
+    <section id="style-3" class="sample mesh-bg">
+      <div class="login-grid">
+        <aside class="hall-panel">
+          <div class="brand-row" data-logo></div>
+          <h2>Every seat accounted for.</h2>
+          <div class="s3-video-box">
+            <video id="v3" src="./intro.mp4" poster="./poster.jpg" muted autoplay loop playsinline></video>
+            <div class="s3-video-badge">
+              <button type="button" class="vid-ctrl dark" onclick="toggleMute('v3', this)">Unmute</button>
+              <button type="button" class="vid-ctrl dark" onclick="togglePlay('v3', this)">Pause</button>
+            </div>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:600;color:#3b454d">
+            <span>Examination office</span>
+            <span>848 × 478 · 16:9 loop</span>
+          </div>
+        </aside>
+        <div class="signin-card" data-signin style="justify-self:center"></div>
+      </div>
+    </section>
+
+    <!-- STYLE 4: Rounded window / curtain reveal -->
+    <section id="style-4" class="sample mesh-bg">
+      <div class="login-grid">
+        <aside class="hall-panel">
+          <div class="brand-row" data-logo></div>
+          <h2>Every seat<br />accounted for.</h2>
+          <div class="motif" data-motif></div>
+        </aside>
+        <div class="signin-card" data-signin style="justify-self:center"></div>
+      </div>
+
+      <div class="s4-curtain mesh-bg" id="s4-curtain">
+        <div class="s4-window">
+          <video id="v4" src="./intro.mp4" poster="./poster.jpg" muted autoplay playsinline></video>
+        </div>
+        <div class="s4-bar">
+          <div class="brand-row" style="font-size:18px" data-logo></div>
+          <button type="button" class="vid-ctrl dark" onclick="toggleMute('v4', this)">Unmute</button>
+          <button type="button" class="vid-ctrl" onclick="document.getElementById('s4-curtain').classList.add('hidden')">
+            Enter ExamNova →
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- STYLE 5: Landing page hero showcase only (/landing.html) -->
+    <section id="style-5" class="sample mesh-bg">
+      <div class="s5-wrap">
+        <header class="s5-header">
+          <div class="brand-row" data-logo></div>
+          <button type="button" class="vid-ctrl">Open Sign in →</button>
+        </header>
+        <div class="s5-hero">
+          <div>
+            <h1>Every seat accounted for.</h1>
+            <p>Show your intro film on the showcase page so visitors enjoy it, while daily staff and students jump straight to Sign in with zero wait.</p>
+            <div style="display:flex;gap:10px;flex-wrap:wrap">
+              <button type="button" class="vid-ctrl" onclick="toggleMute('v5', this)">Play with sound</button>
+              <button type="button" class="vid-ctrl dark" onclick="togglePlay('v5', this)">Pause</button>
+            </div>
+          </div>
+          <div class="s5-stage">
+            <video id="v5" src="./intro.mp4" poster="./poster.jpg" muted autoplay loop playsinline></video>
+          </div>
+        </div>
+        <div class="s5-cards">
+          <div class="s5-card l"><h3>Live hall seating</h3><p>QR check-ins and circular neon seat grids filling in real time.</p></div>
+          <div class="s5-card o"><h3>Face-checked exams</h3><p>Server-timed online papers with local webcam face monitoring.</p></div>
+          <div class="s5-card b"><h3>Student portal</h3><p>Published results, attendance, and exam history behind role login.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STYLE 6: Scroll-scrubbed / click-to-play -->
+    <section id="style-6" class="sample mesh-bg">
+      <div class="s6-wrap" id="s6-scroller">
+        <div class="s6-track">
+          <div class="s6-sticky">
+            <div class="s6-video-box" onclick="clickPlayS6()">
+              <video id="v6" src="./intro.mp4" poster="./poster.jpg" muted playsinline preload="auto"></video>
+              <div class="s6-play-center" id="s6-play-ui">
+                <span class="vid-ctrl" style="font-size:15px;padding:12px 22px">▶ Play with sound</span>
+              </div>
+            </div>
+            <div>
+              <div class="brand-row" style="margin-bottom:10px" data-logo></div>
+              <h2 style="font-family:var(--display);font-size:28px;margin:0 0 8px">Scroll to scrub</h2>
+              <p style="margin:0;color:var(--muted);font-size:13.5px">Scroll down inside this page to step smoothly through the video frames, or click the video to play with audio. Great for low-bandwidth Wi-Fi.</p>
+              <div class="s6-meter"><span id="s6-bar"></span></div>
+              <p id="s6-time" style="margin:0;font-size:12.5px;font-weight:700;color:var(--ink)">0.0s / 46.8s</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STYLE 7: Split-screen 50/50 edge-to-edge -->
+    <section id="style-7" class="sample">
+      <div class="s7-grid">
+        <div class="s7-left">
+          <video id="v7" src="./intro.mp4" poster="./poster.jpg" muted autoplay loop playsinline></video>
+          <div class="s7-left-scrim">
+            <div class="brand-row" style="color:#fff" data-logo></div>
+            <div>
+              <h2 style="font-family:var(--display);font-size:clamp(34px,3.8vw,52px);line-height:0.98;margin:0 0 12px;letter-spacing:-0.04em">Every seat accounted for.</h2>
+              <button type="button" class="vid-ctrl dark" onclick="toggleMute('v7', this)">Unmute</button>
+            </div>
+          </div>
+        </div>
+        <div class="s7-right mesh-bg">
+          <div class="signin-card" data-signin></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STYLE 8: Ambient blurred background + sharp 16:9 frame -->
+    <section id="style-8" class="sample">
+      <div class="s8-wrap">
+        <video id="v8a" class="s8-ambient" src="./intro.mp4" poster="./poster.jpg" muted autoplay loop playsinline aria-hidden="true"></video>
+        <div class="s8-sharp-box">
+          <video id="v8" src="./intro.mp4" poster="./poster.jpg" muted autoplay loop playsinline></video>
+        </div>
+        <div class="s8-bar">
+          <div class="brand-row" style="color:#fff;font-size:18px" data-logo></div>
+          <button type="button" class="vid-ctrl dark" onclick="toggleMute('v8', this)">Unmute</button>
+          <button type="button" class="vid-ctrl" onclick="showStyle('3')">Enter ExamNova →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- STYLE 9: Text-mask title intro (EXAMNOVA) -->
+    <section id="style-9" class="sample">
+      <div class="s9-wrap">
+        <video id="v9" class="s9-video" src="./intro.mp4" poster="./poster.jpg" muted autoplay loop playsinline></video>
+        <div class="s9-mask-layer">
+          <div class="s9-mask-word">EXAM<br />NOVA</div>
+        </div>
+        <div class="s9-controls">
+          <button type="button" class="vid-ctrl dark" onclick="toggleMute('v9', this)">Unmute</button>
+          <button type="button" class="vid-ctrl" onclick="showStyle('3')">Enter ExamNova →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- STYLE 10: Non-blocking floating mini-player -->
+    <section id="style-10" class="sample mesh-bg">
+      <div class="login-grid">
+        <aside class="hall-panel">
+          <div class="brand-row" data-logo></div>
+          <h2>Every seat<br />accounted for.</h2>
+          <div class="motif" data-motif></div>
+        </aside>
+        <div class="signin-card" data-signin style="justify-self:center"></div>
+      </div>
+
+      <div class="s10-mini" id="s10-mini">
+        <video id="v10" src="./intro.mp4" poster="./poster.jpg" muted autoplay loop playsinline></video>
+        <div class="s10-mini-foot">
+          <span>Campus intro (46s)</span>
+          <div style="display:flex;gap:5px">
+            <button type="button" class="mini-btn" onclick="toggleMute('v10', this)">Unmute</button>
+            <button type="button" class="mini-btn" onclick="document.getElementById('s10-mini').style.display='none'">✕</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STYLE 11: Circular iris wipe reveal -->
+    <section id="style-11" class="sample mesh-bg">
+      <div class="login-grid">
+        <aside class="hall-panel">
+          <div class="brand-row" data-logo></div>
+          <h2>Every seat<br />accounted for.</h2>
+          <div class="motif" data-motif></div>
+        </aside>
+        <div class="signin-card" data-signin style="justify-self:center"></div>
+      </div>
+
+      <div class="s11-iris" id="s11-iris">
+        <div class="s11-circle">
+          <video id="v11" src="./intro.mp4" poster="./poster.jpg" muted autoplay loop playsinline></video>
+        </div>
+        <div class="s11-controls">
+          <button type="button" class="vid-ctrl dark" onclick="toggleMute('v11', this)">Unmute</button>
+          <button type="button" class="vid-ctrl" onclick="document.getElementById('s11-iris').classList.add('hidden')">
+            Expand to Sign in →
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- STYLE 12: Short muted teaser loop + full-audio modal -->
+    <section id="style-12" class="sample mesh-bg">
+      <div class="login-grid">
+        <aside class="hall-panel">
+          <div class="brand-row" data-logo></div>
+          <h2>Every seat<br />accounted for.</h2>
+          <div class="motif" data-motif></div>
+          <div class="s12-teaser" onclick="openS12Modal()" role="button" tabindex="0">
+            <video id="v12" src="./intro.mp4" poster="./poster.jpg" muted autoplay loop playsinline></video>
+            <div>
+              <strong>Watch full intro ▶</strong>
+              <small>46.8s campus skit · opens with sound</small>
+            </div>
+          </div>
+        </aside>
+        <div class="signin-card" data-signin style="justify-self:center"></div>
+      </div>
+
+      <div class="s12-modal" id="s12-modal" onclick="if(event.target===this)closeS12Modal()">
+        <div class="s12-modal-box">
+          <video id="v12-full" src="./intro.mp4" poster="./poster.jpg" controls playsinline></video>
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 16px;color:#fff">
+            <span style="font-weight:700;font-size:13px">ExamNova — Full Intro</span>
+            <button type="button" class="vid-ctrl" onclick="closeS12Modal()">Close</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STYLE 13: Hover-to-preview panel -->
+    <section id="style-13" class="sample mesh-bg">
+      <div class="login-grid">
+        <aside class="hall-panel s13-panel" id="s13-panel">
+          <video id="v13" class="s13-hover-vid" src="./intro.mp4" poster="./poster.jpg" muted autoplay loop playsinline></video>
+          <div class="s13-scrim"></div>
+          <div class="s13-content">
+            <div class="brand-row" data-logo></div>
+            <h2>Every seat<br />accounted for.</h2>
+            <div class="motif s13-motif" data-motif></div>
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+              <button type="button" class="vid-ctrl" onclick="document.getElementById('s13-panel').classList.toggle('previewing')">
+                Hover / toggle intro preview
+              </button>
+              <button type="button" class="vid-ctrl dark" onclick="toggleMute('v13', this)">Unmute</button>
+            </div>
+          </div>
+        </aside>
+        <div class="signin-card" data-signin style="justify-self:center"></div>
+      </div>
+    </section>
+
+    <!-- STYLE 14: Cinema header strip -->
+    <section id="style-14" class="sample mesh-bg">
+      <div class="s14-banner">
+        <video id="v14" src="./intro.mp4" poster="./poster.jpg" muted autoplay loop playsinline></video>
+        <div class="s14-scrim">
+          <div style="max-width:1080px;width:100%;margin:0 auto;display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap">
+            <div>
+              <div class="brand-row" style="color:#fff;margin-bottom:10px" data-logo></div>
+              <h1 style="margin:0;font-family:var(--display);font-size:clamp(34px,4.2vw,54px);line-height:0.96;letter-spacing:-0.04em">Every seat accounted for.</h1>
+            </div>
+            <button type="button" class="vid-ctrl dark" onclick="toggleMute('v14', this)">Unmute strip</button>
+          </div>
+        </div>
+      </div>
+      <div class="s14-below">
+        <div class="s14-card s14-card--admin">
+          <div>
+            <h3>Administrator sign-in</h3>
+            <p>Manage halls, QR cards, Face ID enrollment, online papers, and result publication.</p>
+          </div>
+          <span class="vid-ctrl" style="background:#fff;width:fit-content">Open admin portal →</span>
+        </div>
+        <div class="s14-card s14-card--student">
+          <div>
+            <h3>Student sign-in</h3>
+            <p>Take assigned online exams and review published results, attendance, and exam history.</p>
+          </div>
+          <span class="vid-ctrl" style="background:#fff;border-color:var(--blue-border);width:fit-content">Open student portal →</span>
+        </div>
+      </div>
+    </section>
+
+    <div class="caption-bar">
+      <strong id="cap-title">1 · Fullscreen splash</strong>
+      <span id="cap-desc">Plays once before Sign in with Skip button; saved in sessionStorage.</span>
+      <button type="button" class="mini-btn" id="replay-btn" onclick="replayOverlay()">Replay</button>
+    </div>
+
+    <script>
+      const LOGO_SVG = `
+        <svg width="34" height="34" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <rect x="1.5" y="1.5" width="37" height="37" rx="10.5" fill="#C6F432" stroke="#0F1315" stroke-width="2.5"/>
+          <rect x="9.5" y="10" width="16.5" height="3.8" rx="1.9" fill="#0F1315"/>
+          <rect x="9.5" y="17.8" width="11" height="3.8" rx="1.9" fill="#0F1315"/>
+          <rect x="9.5" y="25.6" width="7.2" height="3.8" rx="1.9" fill="#0F1315"/>
+          <path d="M20.4 25.2L24.5 29.4L31.4 18" stroke="#0F1315" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg><span>ExamNova</span>`;
+
+      const SIGNIN_HTML = `
+        <h1>Sign in</h1>
+        <p class="signin-sub">Choose the portal matching your college account.</p>
+        <div class="portal-list">
+          <a href="#admin" class="portal-btn" onclick="return false">
+            <div><strong>Administrator sign-in</strong><small>Halls, QR, Face ID, exams, and results</small></div>
+            <span>→</span>
+          </a>
+          <a href="#student" class="portal-btn portal-btn--student" onclick="return false">
+            <div><strong>Student sign-in</strong><small>My exams, marks, attendance, and history</small></div>
+            <span>→</span>
+          </a>
+        </div>
+        <p class="portal-note">Accounts are provisioned by your college examination office.</p>`;
+
+      const LIVE = new Set([3, 9, 20, 26, 30, 39, 45]);
+      const BLUE = new Set([0, 2, 5, 6, 11, 13, 16, 18, 19, 22, 24, 28, 33, 35, 37, 41, 43, 46]);
+
+      document.querySelectorAll("[data-logo]").forEach((el) => { el.innerHTML = LOGO_SVG; });
+      document.querySelectorAll("[data-signin]").forEach((el) => { el.innerHTML = SIGNIN_HTML; });
+      document.querySelectorAll("[data-motif]").forEach((el) => {
+        el.innerHTML = Array.from({ length: 48 }).map((_, i) =>
+          `<span class="dot${LIVE.has(i) ? " g" : BLUE.has(i) ? " b" : ""}"></span>`
+        ).join("");
+      });
+
+      const META = {
+        "1": ["1 · Fullscreen splash", "Plays once before Sign in with Skip button; fades straight to login."],
+        "2": ["2 · Full-bleed loop (Ferrari)", "Runs muted behind Sign in with a soft scrim keeping green & blue cards crisp."],
+        "3": ["3 · Left panel card", "16:9 video sits inside the left glass card; Sign in stays completely still."],
+        "4": ["4 · Window reveal", "Centered rounded video frame expands away to reveal Sign in underneath."],
+        "5": ["5 · Landing hero", "Video plays on /landing.html showcase so daily Sign in loads instantaneously."],
+        "6": ["6 · Scroll / click-to-play", "Scroll smoothly scrubs frames; click plays with audio (low-bandwidth friendly)."],
+        "7": ["7 · Split 50/50", "Edge-to-edge video on the left half; calm frosted Sign in on the right half."],
+        "8": ["8 · Ambient blur + sharp frame", "Twin-layer synced blur fills the screen while keeping 848×478 razor sharp."],
+        "9": ["9 · Text mask (EXAMNOVA)", "Video plays live inside giant bold EXAMNOVA letters using multiply blending."],
+        "10": ["10 · Floating mini-player", "Sign in works immediately; video plays quietly in a dismissible corner card."],
+        "11": ["11 · Circular iris wipe", "Matches ExamNova's circular neon seat motif; expands outward into Sign in."],
+        "12": ["12 · Teaser + audio modal", "Silent teaser preview on Sign in; click opens all 46.8s with sound in a modal."],
+        "13": ["13 · Hover preview", "Stays minimal with seat motif until you hover or click the preview pill."],
+        "14": ["14 · Cinema header strip", "Full-width banner video across the top with green/blue portal cards below."],
+      };
+
+      let currentStyle = "1";
+
+      function showStyle(id) {
+        currentStyle = String(id);
+        document.querySelectorAll(".sample").forEach((s) => s.classList.remove("active"));
+        document.getElementById("style-" + id).classList.add("active");
+        document.querySelectorAll(".switcher button").forEach((b) =>
+          b.classList.toggle("active", b.dataset.style === currentStyle)
+        );
+        document.getElementById("cap-title").textContent = META[id][0];
+        document.getElementById("cap-desc").textContent = META[id][1];
+        document.getElementById("replay-btn").style.display = (id === "1" || id === "4" || id === "11") ? "inline-block" : "none";
+
+        document.querySelectorAll("video").forEach((v) => { v.pause(); });
+        const vid = document.getElementById("v" + id);
+        if (vid && id !== "6") {
+          vid.currentTime = 0;
+          vid.play().catch(() => {});
+        }
+        if (id === "8") {
+          const amb = document.getElementById("v8a");
+          amb.currentTime = 0;
+          amb.play().catch(() => {});
+        }
+        if (id === "1") document.getElementById("s1-splash").classList.remove("hidden");
+        if (id === "4") document.getElementById("s4-curtain").classList.remove("hidden");
+        if (id === "10") document.getElementById("s10-mini").style.display = "block";
+        if (id === "11") document.getElementById("s11-iris").classList.remove("hidden");
+      }
+
+      function openS12Modal() {
+        document.getElementById("s12-modal").classList.add("open");
+        const vf = document.getElementById("v12-full");
+        vf.currentTime = 0;
+        vf.play().catch(() => {});
+      }
+
+      function closeS12Modal() {
+        document.getElementById("s12-modal").classList.remove("open");
+        document.getElementById("v12-full").pause();
+      }
+
+      document.querySelectorAll(".switcher button").forEach((btn) => {
+        btn.addEventListener("click", () => showStyle(btn.dataset.style));
+      });
+
+      function replayOverlay() { showStyle(currentStyle); }
+
+      function toggleMute(id, btn) {
+        const v = document.getElementById(id);
+        v.muted = !v.muted;
+        if (!v.muted) v.play().catch(() => {});
+        btn.textContent = v.muted ? "Unmute" : "Mute";
+      }
+
+      function togglePlay(id, btn) {
+        const v = document.getElementById(id);
+        if (v.paused) { v.play().catch(() => {}); btn.textContent = "Pause"; }
+        else { v.pause(); btn.textContent = "Play"; }
+      }
+
+      function clickPlayS6() {
+        const v = document.getElementById("v6");
+        const ui = document.getElementById("s6-play-ui");
+        if (v.paused) {
+          v.muted = false;
+          v.play().catch(() => {});
+          ui.classList.add("playing");
+        } else {
+          v.pause();
+          ui.classList.remove("playing");
+        }
+      }
+
+      const v1 = document.getElementById("v1");
+      v1.addEventListener("timeupdate", () => {
+        if (v1.duration) document.getElementById("s1-bar").style.width = `${(v1.currentTime / v1.duration) * 100}%`;
+      });
+      v1.addEventListener("ended", () => document.getElementById("s1-splash").classList.add("hidden"));
+      document.getElementById("v4").addEventListener("ended", () => document.getElementById("s4-curtain").classList.add("hidden"));
+
+      const scroller = document.getElementById("s6-scroller");
+      const v6 = document.getElementById("v6");
+      scroller.addEventListener("scroll", () => {
+        if (!v6.paused) v6.pause();
+        document.getElementById("s6-play-ui").classList.remove("playing");
+        const max = scroller.scrollHeight - scroller.clientHeight;
+        const pct = max > 0 ? Math.min(1, Math.max(0, scroller.scrollTop / max)) : 0;
+        const dur = v6.duration || 46.8;
+        v6.currentTime = pct * dur;
+        document.getElementById("s6-bar").style.width = `${pct * 100}%`;
+        document.getElementById("s6-time").textContent = `${(pct * dur).toFixed(1)}s / ${dur.toFixed(1)}s`;
+      });
+
+      const param = new URLSearchParams(location.search).get("style");
+      if (param && META[param]) showStyle(param);
+    </script>
+  </body>
+</html>

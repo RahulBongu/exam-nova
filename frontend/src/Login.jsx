@@ -254,6 +254,9 @@ export default function Login({ portal = null, onLoginSuccess }) {
                     onChange={(event) => setUsername(event.target.value)}
                     placeholder={portalMeta.usernamePlaceholder}
                     autoComplete="username"
+                    autoCapitalize="none"
+                    autoCorrect="off"
+                    spellCheck={false}
                     required
                   />
                 </div>
@@ -442,6 +445,17 @@ export default function Login({ portal = null, onLoginSuccess }) {
           <p className="login-footer">
             ExamNova <a href="/landing.html">Showcase</a>
           </p>
+        </div>
+
+        <div className="login-signature-etch" aria-hidden="true">
+          <svg viewBox="0 0 320 68" fill="none" stroke="#0f1315">
+            <path fill="none" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.6" d="M16 54 C21 36, 26 16, 30 10 C42 6, 56 10, 52 21 C49 29, 34 32, 24 31 C34 33, 44 45, 56 52 C60 54, 65 50, 68 45" />
+            <path fill="none" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.6" d="M79 38 C72 34, 64 41, 66 48 C68 54, 78 51, 82 42 C82 47, 83 51, 88 49 C93 47, 98 30, 102 15 C99 28, 96 42, 96 49 C100 41, 106 34, 110 38 C113 42, 111 49, 116 49 C121 49, 125 41, 127 36 C126 44, 128 50, 134 49 C139 48, 143 41, 145 36 C144 44, 147 50, 152 48 C158 45, 165 25, 168 12 C164 29, 160 46, 165 50 C170 53, 178 46, 183 39" />
+            <path fill="none" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.6" d="M196 53 C202 35, 206 16, 211 9 C225 5, 237 11, 233 21 C229 29, 215 30, 207 30 C223 29, 238 35, 234 45 C230 53, 211 55, 198 52" />
+            <path fill="none" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.6" d="M244 41 C238 45, 238 53, 245 53 C252 53, 256 45, 253 40 C249 36, 243 38, 241 42 M259 49 C261 43, 264 38, 267 38 C270 38, 270 49, 274 49 C279 49, 285 38, 289 37 C282 40, 281 48, 286 50 C291 51, 297 43, 299 38 C297 46, 295 57, 288 61 C282 64, 283 54, 294 49 C300 46, 306 40, 308 38 C306 45, 309 50, 315 47" />
+            <path fill="none" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.6" opacity="0.55" d="M14 59 C96 53, 210 54, 312 52" />
+          </svg>
+          <span>&apos;26</span>
         </div>
       </main>
     </div>
