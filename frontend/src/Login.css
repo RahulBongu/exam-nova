@@ -221,10 +221,12 @@
 }
 
 .login-form-panel {
+  position: relative;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   justify-content: center;
-  padding: 40px 38px;
+  padding: 40px 38px 62px;
   background: rgba(255, 255, 255, 0.56);
   backdrop-filter: blur(26px) saturate(180%);
   -webkit-backdrop-filter: blur(26px) saturate(180%);
@@ -237,9 +239,40 @@
 }
 
 .login-form-inner {
+  position: relative;
+  z-index: 2;
   width: 100%;
   max-width: 360px;
   margin: 0 auto;
+}
+
+.login-signature-etch {
+  position: absolute;
+  right: 22px;
+  bottom: 10px;
+  z-index: 1;
+  display: flex;
+  align-items: flex-end;
+  gap: 5px;
+  transform: rotate(-6deg);
+  opacity: 0.28;
+  pointer-events: none;
+  user-select: none;
+}
+
+.login-signature-etch svg {
+  width: 196px;
+  height: auto;
+  display: block;
+}
+
+.login-signature-etch span {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #0f1315;
+  margin-bottom: 8px;
 }
 
 .login-form-panel h1 {
@@ -536,9 +569,18 @@
   }
 
   .login-form-panel {
-    padding: 28px 20px;
+    padding: 28px 20px 58px;
     border-radius: 22px;
     max-width: none;
+  }
+
+  .login-signature-etch {
+    right: 16px;
+    bottom: 8px;
+  }
+
+  .login-signature-etch svg {
+    width: 164px;
   }
 
   .login-footer {
