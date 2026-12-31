@@ -9,7 +9,8 @@ const POSTER_SRC = "/media/intro-poster.jpg";
 function readInitialStage() {
   try {
     const saved = sessionStorage.getItem(STAGE_KEY);
-    if (saved === "mini" || saved === "done") return saved;
+    // Re-show the mini-player after a reload even if it was closed earlier in this tab.
+    if (saved === "mini" || saved === "done") return "mini";
   } catch {
     // ignore storage errors
   }
